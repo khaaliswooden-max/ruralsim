@@ -2,6 +2,8 @@
 
 Decision **D-111** (`docs/DECISIONS.md`), spec `specs/ai_infra_engine.yaml` v0.2 (`proposal_card_intake`). Applies D-420 (tribal lands) and D-430 (fiscal scope F1). It takes effect when this PR merges. Step 2 implements the intake.
 
+Amended by **D-117** (spec v0.3): fiscal ranges under D-431 (§F, §H, machine form). Engine work is plan item PR F; until it merges, no result carries fiscal ranges.
+
 A proposal card lets a county, a resident or anyone else put **their own** proposal in front of RuralSim's screening engine. RuralSim's ten seed cards and EXP-0011 to EXP-0014 are RuralSim's questions. A proposal card is the community's question.
 
 Downstream users of this file: the request form (it collects this card; turnaround D-410), the county brief (it prints this card's result), and step 2 (the engine compiles this card).
@@ -82,7 +84,7 @@ Tick "use RuralSim defaults", or replace any of them. The card records which app
 | Worst-off rule | The worst-off 10% must not be made worse off. Always on; the submitter can't turn it off. |
 
 ### F. Stated by the submitter, not checked by RuralSim
-These are optional. They are carried into the result under that exact label and never scored: announced investment, jobs, tax abatement or PILOT terms, construction schedule, and other claims. Under D-430 none of them becomes a modelled input. No revenue or net fiscal figure is computed.
+These are optional. They are carried into the result under that exact label and never scored: announced investment, jobs, tax abatement or PILOT terms, construction schedule, and other claims. Two of them feed the fiscal ranges (D-431, D-117), still labelled stated and never checked: the announced investment (otherwise investment is assumed from the IT load), and abatement terms given in structured form (`abatement_terms`: share, years, which taxing units), which add a fourth scenario beside the 0, 50 and 100% ones. Nothing else here becomes a modelled input. No net fiscal figure is computed.
 
 ### G. The county's own rules
 These are optional and recorded. They are not modelled in v0.2 and are listed under "not modelled": setback (m), noise limit (dBA, day and night), height limit, lighting rules.
@@ -91,7 +93,8 @@ These are optional and recorded. They are not modelled in v0.2 and are listed un
 - Every option side by side. Each build option's difference from no build is computed per seed.
 - Misses first, with the bar and the value. Then indeterminate and blocked results. Then passes.
 - **Fiscal facts (D-430):** public facts only, labelled observed, no grade and no dollar figure. They are each taxing unit's current rate and levy; whether the state taxes business personal property (equipment); state sales-tax exemptions for data centers; and local agreements found in public registries, where absence isn't evidence there are none. Plus the fixed questions to demand (below). Texas and Kansas first. Elsewhere the block is empty and says so.
-- The **not modelled** block in full: fiscal impact (revenue, incentives, service costs and school-finance offsets are not estimated), noise, emissions, setbacks, appearance, jobs and traffic, timeline, which utility serves the site, N-1, middle-mile fiber, groundwater yield, property values, ecology and cultural resources, and contract terms. Plus, where it applies, "tribal land masked (D-420)", naming the nation. Each entry says who can answer it.
+- **Fiscal ranges (D-431):** for each build option, property-tax revenue and abatement value per taxing unit, as a low–high range over the horizon (the stated abatement term, else 10 years) and for year 1, under 0, 50 and 100% abated, plus the stated terms if given. Built only from the observed rates above, the state's assessment rules, and an investment range (stated, or assumed from the IT load) split into building and equipment by assumed ranges. Graded SPECULATIVE. **Never one figure:** no midpoint, average or total is shown; each end names the assumptions that produce it, with provenance. No build has no range, because the site's current levy isn't observed (no parcel data, by rule). Not estimated: public-service costs, school-finance and other state offsets, sales-tax revenue, and any net figure. The range is always shown with its grade, its assumptions and the questions below, never alone.
+- The **not modelled** block in full: fiscal impact (public-service costs, school-finance and other state offsets, sales-tax revenue and any net figure are not estimated), noise, emissions, setbacks, appearance, jobs and traffic, timeline, which utility serves the site, N-1, middle-mile fiber, groundwater yield, property values, ecology and cultural resources, and contract terms. Plus, where it applies, "tribal land masked (D-420)", naming the nation. Each entry says who can answer it.
 - The grade, SPECULATIVE, and both disclosure lines word for word:
   - "RuralSim is a free, open-source project by Aldrich K. Wooden, Sr., founder of Get Rural America Done."
   - "Simulated, screening-grade results with assumed parameters. Decision support, not a finding."
@@ -165,13 +168,15 @@ county_rules: {setback_m: null, noise_dba_day: null, noise_dba_night: null, heig
 stated_not_checked:                    # carried verbatim, labelled, never scored
   announced_investment_usd: null
   announced_jobs: null
-  tax_terms: null
+  tax_terms: null                      # free text, carried verbatim
+  abatement_terms: null                # optional, D-431: {share: 0-1, years: int, taxing_units: all | [names]}; a fourth fiscal scenario, labelled stated
 seeds: 20
 # Filled by the engine, not the submitter:
 # fiscal_facts: {...}                  # D-430, observed, no grade, no dollar figure
+# fiscal_ranges: {...}                 # D-431/D-117, SPECULATIVE, low-high ranges only, no midpoint
 # tribal_mask: null                    # D-420; non-null in partly tribal counties
 ```
 
 ## Related decisions
-- **D-420** tribal lands. **D-430** fiscal F1. **D-400** pending public decision: a proposal card is a public-data screen, not calibrated work, but the card's decision block records whether D-400's trigger is met (`pending_public_decision`), so any later calibrated work on it is caught. **D-307:** partner calibration waits for a filed card and its published screen. **D-410:** turnaround.
+- **D-420** tribal lands. **D-430** fiscal F1, extended by **D-431** (F1.5 ranges; spec D-117). **D-400** pending public decision: a proposal card is a public-data screen, not calibrated work, but the card's decision block records whether D-400's trigger is met (`pending_public_decision`), so any later calibrated work on it is caught. **D-307:** partner calibration waits for a filed card and its published screen. **D-410:** turnaround.
 - **Contact handling and publication timing:** the request-form spec and triage SOP.

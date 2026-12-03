@@ -7,10 +7,10 @@
 # graded SPECULATIVE: screening-grade, reduced-order, assumed parameters.
 # Decision support, not a finding.
 
-version: "0.2-draft"
+version: "0.3-draft"
 status: draft          # draft -> accepted (on merge) -> superseded
 decision: D-100
-amended_by: [D-111]    # D-111: proposal-card intake, options with no-build, not_modelled block; applies D-420 and D-430
+amended_by: [D-111, D-117]    # D-111: proposal-card intake, options with no-build, not_modelled block; applies D-420 and D-430. D-117: fiscal_ranges (D-431)
 engine_module: tools/engines/ai_infra/     # planned location; not created by this PR
 reads_from: "R2 public snapshot: worlds/<dir>/snapshots/<snapshot>/ (manifest.json pins sha256 per file)"
 target_population: "nonmetro counties (RUCC 2023 4-9; 1,958 counties). Metro counties run only as contrast cases."
@@ -312,7 +312,7 @@ output_schema:
     publication: "default | nation_terms"   # D-111/D-420; nation_terms only for a card from a nation's government
     tribal_mask: "null, or {nations: [names], sites_masked: bool, population_masked: bool, households_removed: int}"   # D-111/D-420
     engine_version: string               # git commit of tools/engines/ai_infra
-    spec_version: "0.2"
+    spec_version: "0.3"
     grade: SPECULATIVE                   # fixed
     disclosure: "Simulated, screening-grade results with assumed parameters. Decision support, not a finding."
     county: {fips5: string, snapshot: string, manifest_sha256: string, rucc_2023: int}
@@ -347,8 +347,47 @@ output_schema:
       local_agreements_found [{type, parties, date, terms_as_recorded, source}] with the
       label "found in public registries; absence is not evidence there is none";
       questions_to_demand: the fixed checklist (specs/proposal_card.md), never edited per card.
-      No revenue, incentive value, service cost or net figure is computed (D-430); a revenue
-      screen (F2) needs a published fiscal back-test first, and F3 is never a free public screen.
+      No revenue, incentive value, service cost or net figure is computed in this block (D-430);
+      tax and abatement ranges are in fiscal_ranges (D-431). A graded revenue screen (F2) needs a
+      published fiscal back-test first, and F3 is never a free public screen.
+    fiscal_ranges: >
+      D-117/D-431. Required in every proposal_card record; null elsewhere, and null (listed under
+      not_modelled with the reason) when fiscal_facts is null or its taxing_units are missing.
+      Grade SPECULATIVE. dollar_figures: "ranges only, no midpoint (D-431)". A range is a pair
+      {low, high}; no p50, mean, midpoint or single total is written anywhere in the record,
+      summary or brief, and no consumer may compute one for display.
+      Fields:
+        state, horizon_years (the stated abatement term if given, else 10), rates_held_at:
+          "current rate_year of each taxing unit, nominal, undiscounted";
+        assessment {basis, ratio_real, ratio_equipment, rate_unit, source} from
+          reference/fiscal_state_facts.yaml (observed law; e.g. TX 100% of market value, rate per
+          $100; KS commercial and industrial real property 25%, mills; KS new equipment exempt);
+        inputs: list of {name, low, high, unit, provenance (observed | stated | assumed), source}.
+          investment_usd is stated when the card gives stated_not_checked.announced_investment_usd
+          (then low = high = the stated figure), otherwise assumed as it_load_mw x the capex range;
+          every other non-rate input is assumed, from params/fiscal_assumed.yaml;
+        params_fiscal_sha256: sha256 of params/fiscal_assumed.yaml (a separate file, so
+          params_sha256 and every grid, rate and water result are unchanged);
+        per_option: one entry per build option, {option_id, scenarios}. No build carries
+          {option_id: no_build, scenarios: null, reason: "the site's current levy is not
+          observed (no parcel data, by rule); ask the appraisal district"}.
+        scenarios: abated_0, abated_50, abated_100 (the share applied to every taxing unit for
+          the whole horizon, labelled "illustrative: which units may abate, and for how long,
+          differs by state and unit type; see question 3"), and stated_terms when the card gives
+          stated_not_checked.abatement_terms (labelled stated, never checked). Each scenario:
+          {abatement_share, abatement_years, applies_to, by_taxing_unit: [{name, type,
+          revenue_over_horizon_usd {low, high}, revenue_year1_usd {low, high},
+          abatement_value_over_horizon_usd {low, high}}]}.
+        end_assumptions: {low: {input: value}, high: {input: value}}, the input values that
+          produce each end, per option (the ends are the extremes over every corner of the
+          assumption box, not sampled quantiles; no seeds are used).
+      Computed per year t in 1..horizon: real value = investment x real_share x appraisal_real;
+      equipment value = investment x (1 - real_share) x appraisal_equipment x max(floor,
+      (1 - depreciation)^age), age resetting at each refresh; taxable = value x assessment ratio
+      (equipment 0 where the state exempts it); tax = taxable x rate in its unit; abated tax =
+      tax x (1 - share) in the abatement years.
+      Still not estimated (not_modelled): public-service costs, school-finance and other state
+      offsets, sales-tax revenue, and any net fiscal figure.
     inputs: "list of {name, value_or_range, unit, provenance, source, sampled: bool}"
     modules:
       power_flow:    {status: "computed | indeterminate | blocked", reason: string, outputs: "see modules.power_flow.outputs, p10/p50/p90 where sampled"}
@@ -372,6 +411,10 @@ output_schema:
     - {topic: "fiscal impact: revenue, incentives, service costs and school-finance offsets are not estimated",
        status: not_modelled, who_can_answer: "county appraisal district or assessor; state comptroller or revenue department; school district business office",
        note: "D-430 (F1): public tax facts and the questions to demand are reported in fiscal_facts; no dollar figure"}
+      # D-117: PR F replaces this entry, in the same commit that writes fiscal_ranges, with
+      # topic "fiscal impact: public-service costs, school-finance and other state offsets, sales-tax
+      # revenue and any net fiscal figure are not estimated" and a note naming fiscal_facts (D-430)
+      # and fiscal_ranges (D-431). Until then no record carries fiscal_ranges and this text stands.
     - {topic: noise (cooling plant, backup generators, substation), status: not_modelled, who_can_answer: "applicant's acoustic study; county noise ordinance"}
     - {topic: air emissions (backup generators, on-site combustion, grid-attributable), status: not_modelled, who_can_answer: "state air permit (generators); EPA eGRID for grid emissions"}
     - {topic: setbacks and distance to homes, schools and other buildings, status: not_modelled, who_can_answer: "county ordinance; site plan"}
@@ -387,7 +430,8 @@ output_schema:
     - {topic: actual contract and tariff terms between the site and its utility, status: not_observed, who_can_answer: "the utility; state commission filings"}
   # Conditional entries appended by the run, never removed when they apply:
   #   tribal land masked (D-420), naming the nation(s), whenever tribal_mask is non-null;
-  #   fiscal_facts not yet built for this state, whenever fiscal_facts is null.
+  #   fiscal_facts not yet built for this state, whenever fiscal_facts is null;
+  #   fiscal_ranges not computed, with the reason, whenever fiscal_ranges is null (D-117).
 
 # ---------------------------------------------------------------------------
 # Layer requests for the step-1 chat (Khaalis carries these over)
@@ -418,3 +462,4 @@ plan:
   - "PR D: flood once LR-8 lands, or on a decision superseding D-013"
   - "Back-test runs only after step 3's PREREGISTRATION.md is merged"
   - "PR E (D-111): proposal-card intake (schema + compiler to the existing card format), options and comparison block, structured not_modelled block in every record and summary; fiscal_facts (D-430, TX and KS first); D-420 tribal-land site and population masking. No change to existing module outputs or params"
+  - "PR F (D-117): fiscal_ranges (D-431) from fiscal_facts, the card's stated investment and abatement terms, and params/fiscal_assumed.yaml; assessment rules added to reference/fiscal_state_facts.yaml; core fiscal not_modelled entry narrowed. No change to any other module output, to params/assumed.yaml or to params_sha256"
