@@ -101,6 +101,18 @@ def tx_columns(headers: list[str], unit_type: str = "") -> dict[str, int]:
     return {"county": county, "name": name, "rate": rate, "levy": levy}
 
 
+def tx_fips(cname, cmap: dict[str, str]) -> str | None:
+    """A Texas county by name, or by the Comptroller's county number (001-254). The numbers run in
+    the same order as the FIPS codes, so number n is FIPS 48 + (2n - 1): Harris 101 -> 48201,
+    Travis 227 -> 48453 (run 47100470683 found numbers, not names, in the county column)."""
+    s = str(cname).strip()
+    if re.fullmatch(r"\d{1,3}(\.0)?", s):
+        n = int(float(s))
+        f = f"48{2 * n - 1:03d}" if 1 <= n <= 254 else None
+        return f if f in cmap.values() else None
+    return cmap.get(norm(s))
+
+
 def _filled(row) -> list[str]:
     return [str(x).strip().lower() for x in row if x is not None and str(x).strip() not in ("", "nan", "None")]
 
@@ -141,7 +153,7 @@ def tx_frame(raw: pd.DataFrame, unit_type: str, year: int, url: str, cmap: dict[
         cname, uname = r[c["county"]], r[c["name"]]
         if uname is None or str(uname).strip() in ("", "nan") or cname is None or str(cname).strip() in ("", "nan"):
             continue
-        fips = cmap.get(norm(cname))
+        fips = tx_fips(cname, cmap)
         if fips is None:
             if "total" not in str(cname).lower():
                 unmatched.add(str(cname))
