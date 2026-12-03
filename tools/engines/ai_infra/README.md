@@ -7,6 +7,7 @@ Spec v0.2 (D-111, implemented in D-114):
 - `run_proposal.py` runs a proposal card (`specs/proposal_card.md`): `python3 -m tools.engines.ai_infra.run_proposal <PC-yyyy-nnnn.yaml> --seeds 20`. `proposal.py` checks refusals and holds and compiles the card; every option, no build included, runs all five modules.
 - Every record carries the structured `not_modelled` block (`not_modelled.py`, core list read from the spec); a record without it is not written.
 - `fiscal.py` builds `fiscal_facts` (D-430) for TX and KS from `reference/fiscal_state_facts.yaml` and LR-14.
+- `fiscal_ranges.py` builds `fiscal_ranges` (D-431, spec v0.3, D-118) on proposal-card runs: property-tax revenue and abatement value per taxing unit as `{low, high}` only, from the observed rates, the state's assessment rules and `params/fiscal_assumed.yaml` (its own sha256; `params_sha256` unchanged). Null, with a `not_modelled` entry, until LR-14 rates are in R2.
 - `tribal.py` applies D-420: no site on tribal land without the nation's request; tribal-land households masked from lowest-quintile outputs (LR-13).
 
 ```

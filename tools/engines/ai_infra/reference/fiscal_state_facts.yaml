@@ -6,6 +6,10 @@
 #
 # Per-county taxing units (rates, levies) and local agreements are data, not facts: they come from
 # LR-14 (fiscal/<ST>/taxing_units.parquet, fiscal/<ST>/local_agreements.parquet).
+#
+# assessment (D-431, D-117): how a market value becomes a taxable value and what unit an LR-14
+# `rate` is in. fiscal_ranges reads it; fiscal_facts does not. The appraiser classifies each
+# property; a data center classified otherwise than stated here would change the ratio.
 
 retrieved: "2026-11-22"
 
@@ -31,6 +35,13 @@ states:
       - statute: "Texas Tax Code §151.3595 (large data center project)"
         summary: "Same exemption for 20 years from certification. Thresholds: buildings of at least 250,000 sq ft; at least 40 qualifying jobs in the county at 120% or more of the county average weekly wage; at least $500 million capital investment over 5 years; a contract for at least 20 MW of transmission capacity."
         source: "https://law.justia.com/codes/texas/tax-code/title-2/subtitle-e/chapter-151/subchapter-h/section-151-3595 (Justia warns it may not be current)"
+    assessment:
+      basis: "100% of market value for real property and taxable business personal property"
+      ratio_real: 1.0
+      ratio_equipment: 1.0
+      equipment_taxable: true
+      rate_unit: per_100        # LR-14 rate is dollars per $100 of taxable value, as Texas publishes it
+      source: "Texas Tax Code §23.01 (appraisal at market value); rates are adopted per $100 of taxable value (Texas Comptroller, https://comptroller.texas.gov/taxes/property-tax/rates/)"
     local_agreement_registries:
       - {type: "Chapter 312 tax abatement", where: "Texas Comptroller Chapter 312 abatement search", source: "https://comptroller.texas.gov/economy/development/search-tools/ch312/abatements-simple.php"}
       - {type: "Chapter 403 JETI agreement (school district value limitation successor to Chapter 313)", where: "Texas Comptroller JETI applications and current agreements", source: "https://comptroller.texas.gov/economy/development/prop-tax/jeti/current-agreements.php"}
@@ -43,6 +54,13 @@ states:
       - statute: "Kansas SB 98 (2025), qualified data center sales tax exemption"
         summary: "Sales and use tax exemption for 20 years on purchases to develop, construct and operate a qualified data center (land and site improvements, buildings, data center equipment, lease payments, installation and maintenance labor); electricity is not exempt. Requires at least $250 million investment within 5 years of beginning operations and at least 20 new jobs within 2 years, approval including review by the Kansas Fusion Center Oversight Board, electricity bought for 10 years from the retail public utility, and water conservation practices. Administered by the Kansas Department of Commerce."
         source: "https://www.kslegislature.gov/li/b2025_26/measures/documents/summary_sb_98_2025 ; https://www.kansascommerce.gov/wp-content/uploads/2025/11/Data-Center-Sales-Tax-Exemption-Program-Guidelines_20251124_FINAL.pdf"
+    assessment:
+      basis: "commercial and industrial real property assessed at 25% of fair market value; new commercial and industrial machinery and equipment exempt"
+      ratio_real: 0.25
+      ratio_equipment: 0.0
+      equipment_taxable: false
+      rate_unit: mills          # LR-14 rate is the mill levy: dollars per $1,000 of assessed value
+      source: "Kan. Const. art. 11 §1(a) and K.S.A. 79-1439 (25% for commercial and industrial real property); K.S.A. 79-223 (equipment acquired after June 30, 2006 exempt); mill levies per Kansas Property Valuation Division"
     local_agreement_registries:
       - {type: "Industrial revenue bond (IRB) property tax exemption", where: "Kansas Board of Tax Appeals exemption orders; county appraiser", source: "https://www.ksrevenue.gov/prtaxincentives-proptaxabate.html"}
       - {type: "Constitutional economic development exemption (Kan. Const. art. 11 §13), up to 10 years", where: "Kansas Board of Tax Appeals exemption orders; county or city resolution or ordinance after a public hearing", source: "https://www.ksrevenue.gov/prtaxincentives-proptaxabate.html"}

@@ -1,0 +1,30 @@
+# Assumed fiscal parameters for fiscal_ranges (D-431; spec v0.3 output_schema.fiscal_ranges; D-117).
+# Every value is provenance `assumed`. Kept apart from assumed.yaml on purpose: its own sha256
+# (params_fiscal_sha256) is in every record, and params_sha256, with every grid, rate and water
+# result, is unchanged by it. The ranges are wide by design: the low and high ends of every
+# fiscal range are the extremes over the corners of this box, never sampled quantiles.
+# Changing a value changes every fiscal range; record why in docs/DECISIONS.md.
+
+horizon_years_default: 10       # used when the card gives no stated abatement term
+
+investment:
+  # Used only when the card gives no stated_not_checked.announced_investment_usd.
+  # Total capital cost per MW of IT load. The CityBase Texas fiscal model's default is
+  # $11.3M/MW (v1.0, Apr 2026); the range brackets it widely.
+  capex_usd_per_mw_it: [8000000, 15000000]
+
+split:
+  # Share of total investment that is real property (land, building, site improvements);
+  # the rest is equipment (servers, network, electrical and cooling plant). NACo (2026-10-20):
+  # "much of a data center's value may be tied to the equipment inside the facility".
+  real_property_share: [0.20, 0.40]
+
+appraisal:
+  # Appraised market value as a share of cost. Appraisal practice varies by district.
+  real_to_cost: [0.60, 1.00]
+  equipment_to_cost_new: [0.70, 1.00]
+
+equipment:
+  annual_depreciation: [0.15, 0.30]       # declining balance, per year of age
+  value_floor: [0.05, 0.20]               # share of new value below which appraised value does not fall
+  refresh_years: [4, 7]                   # equipment replaced (age reset to 0) every this many years
