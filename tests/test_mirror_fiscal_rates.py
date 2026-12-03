@@ -56,6 +56,33 @@ def test_ks_table_iv_one_combined_row_per_county_and_refuses_a_partial_table():
         m.ks_rows(text.splitlines()[1], ks, 2025, "u")
 
 
+def test_ks_rows_run_together_on_one_line_and_dashes_still_parse():
+    """Run 47101289053: pypdf ran neighbouring rows onto one line and 11 counties were lost."""
+    ks = {"greeley": "20071", "greenwood": "20073", "harper": "20077"}
+    text = ("Greeley 150.1 160.2 155.3 151.1 161.2 156.3 155.000 - 160.752 "
+            "Greenwood 140.0 150.0 145.0 141.0 151.0 146.0 142.000 152.000 147.123\n"
+            "Page 3 Harper\n101.5 102.5 103.5 104.5 105.5 106.5 107.5 108.5 1,109.5\n")
+    d = m.ks_rows(text, ks, 2025, "u").set_index("fips5")
+    assert d.loc["20071", "rate"] == 160.752 and "urban average None" in d.loc["20071", "note"]
+    assert d.loc["20073", "rate"] == 147.123 and d.loc["20077", "rate"] == 1109.5
+
+
+def test_ks_miss_prints_the_text_around_the_county(capsys):
+    with pytest.raises(m.LayoutChanged):
+        m.ks_rows("Harvey 1.0 2.0 n/a", {"harvey": "20079"}, 2025, "u")
+    assert "KS miss 20079 harvey: 'Harvey 1.0 2.0 n/a'" in capsys.readouterr().out
+
+
+def test_one_state_failing_does_not_block_the_other(monkeypatch, tmp_path):
+    import pandas as pd
+    monkeypatch.setattr(m, "texas", lambda: (pd.DataFrame(columns=m.COLUMNS), {"state": "TX"}))
+    monkeypatch.setattr(m, "kansas", lambda: (_ for _ in ()).throw(m.LayoutChanged("ks moved")))
+    with pytest.raises(SystemExit) as e:
+        m.main(["--state", "TX", "KS", "--local", str(tmp_path)])
+    assert e.value.code == 1
+    assert (tmp_path / "fiscal/TX/_meta.json").exists() and not (tmp_path / "fiscal/KS").exists()
+
+
 def test_counties_map_covers_both_states():
     assert len(m.counties("TX")) == 254 and len(m.counties("KS")) == 105
     assert m.counties("TX")[m.norm("HILL")] == "48217"
