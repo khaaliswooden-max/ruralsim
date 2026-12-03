@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""LR-14 taxing-unit rates for fiscal_facts and fiscal_ranges (D-430, D-431, D-118), in R2.
+
+    python3 tools/mirror_fiscal_rates.py                    # TX and KS -> R2
+    python3 tools/mirror_fiscal_rates.py --state TX --local out/   # no upload (testing)
+
+Writes fiscal/<ST>/taxing_units.parquet with the columns the engine reads (fips5, name, type, rate,
+rate_year, levy, levy_year, source), plus rate_unit and note, and a _meta.json beside it.
+
+Texas: the Comptroller's "Tax Rates and Levies" spreadsheets, one per unit type (county, city,
+school district, special district), https://comptroller.texas.gov/taxes/property-tax/rates .
+Rates are dollars per $100 of taxable value; levies are dollars. The Comptroller marks with an
+asterisk a unit whose appraisal district did not supply its rate: those rows keep their name and
+get rate null, never a guess. The sheets' header text is matched by keyword, not position; if a
+needed column is not found the run stops and prints every header it saw.
+
+Kansas: the Property Valuation Division publishes no per-unit mill levies online (checked
+2026-12-03: https://ksrevenue.gov/pvdstatistics.html). What it publishes is Table IV, the
+average levy on all tangible property per county, in mills, as a PDF. Each county therefore gets
+ONE row, type all_units_county_average, which stands for every taxing unit combined; its rural
+and urban averages are kept in the note. fiscal_ranges then shows one combined range per county,
+not one per unit. Per-unit levies would need the PVD's statistical report on request.
+
+Public domain (Texas Comptroller; Kansas Department of Revenue).
+"""
+from __future__ import annotations
+
+import argparse, datetime, json, pathlib, re, sys, tempfile
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "tools"))
+
+import pandas as pd  # noqa: E402
+
+TX_YEAR = 2025
+TX_URL = "https://comptroller.texas.gov/taxes/property-tax/docs/{y}-{kind}-rates-levies.xlsx"
+TX_KINDS = {"county": "county", "city": "city", "school-district": "school_district",
+            "special-district": "special_district"}
+KS_YEAR = 2025
+KS_URL = "https://ksrevenue.gov/pdf/23-25tableivavglevies.pdf"
+COLUMNS = ["fips5", "name", "type", "rate", "rate_year", "levy", "levy_year", "rate_unit", "source", "note"]
+
+
+class LayoutChanged(RuntimeError):
+    pass
+
+
+def counties(state: str) -> dict[str, str]:
+    """Normalised county name -> fips5, from the repo's national county table."""
+    t = pd.read_csv(REPO / "national" / "tier_a_county_stats.csv", dtype={"fips5": str},
+                    usecols=["fips5", "county_name", "state_abbr"])
+    t = t[t.state_abbr == state]
+    return {norm(n.removesuffix(" County")): f for n, f in zip(t.county_name, t.fips5)}
+
+
+def norm(s) -> str:
+    s = re.sub(r"^\s*\d+\s*[-.]?\s*", "", str(s))           # a leading county number, if any
+    s = s.replace("*", "").replace(" COUNTY", "").replace(" County", "")
+    return re.sub(r"[^a-z]", "", s.lower())
+
+
+def _num(v):
+    if v is None or (isinstance(v, float) and v != v):
+        return None
+    s = re.sub(r"[$,\s]", "", str(v))
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+# --- Texas -------------------------------------------------------------------------------------
+
+def tx_columns(headers: list[str], unit_type: str = "") -> dict[str, int]:
+    h = [str(x).strip().lower() for x in headers]
+
+    def find(pred, what):
+        hits = [i for i, x in enumerate(h) if pred(x)]
+        if not hits:
+            raise LayoutChanged(f"no {what} column; headers seen: {headers}")
+        return hits[0]
+    county = find(lambda x: "county" in x and "rate" not in x and "levy" not in x, "county")
+    rate_cols = [i for i, x in enumerate(h) if "rate" in x]
+    totals = [i for i in rate_cols if "total" in h[i]]
+    if not rate_cols:
+        raise LayoutChanged(f"no rate column; headers seen: {headers}")
+    rate = totals[0] if totals else rate_cols[0]
+    if len(rate_cols) > 1 and not totals:
+        raise LayoutChanged(f"several rate columns and none says total; headers seen: {headers}")
+    levy_cols = [i for i, x in enumerate(h) if "levy" in x]
+    levy_tot = [i for i in levy_cols if "total" in h[i]]
+    levy = (levy_tot or levy_cols or [None])[0]
+    try:
+        name = find(lambda x: x != h[county] and any(k in x for k in ("name", "unit", "district", "city", "jurisdiction"))
+                    and "rate" not in x and "levy" not in x, "unit name")
+    except LayoutChanged:
+        if unit_type != "county":
+            raise
+        name = county                                       # the county sheet: the unit is the county
+    
+    return {"county": county, "name": name, "rate": rate, "levy": levy}
+
+
+def tx_frame(raw: pd.DataFrame, unit_type: str, year: int, url: str, cmap: dict[str, str]) -> pd.DataFrame:
+    """raw: the sheet read with header=None. Finds the header row, then parses every unit row."""
+    hdr = None
+    for i in range(min(25, len(raw))):
+        row = [str(x).lower() for x in raw.iloc[i].tolist()]
+        if any("rate" in x for x in row) and any("county" in x for x in row):
+            hdr = i
+            break
+    if hdr is None:
+        raise LayoutChanged(f"{url}: no header row with 'county' and 'rate' in the first 25 rows")
+    headers = [str(x) for x in raw.iloc[hdr].tolist()]
+    c = tx_columns(headers, unit_type)
+    rows, unmatched = [], set()
+    for r in raw.iloc[hdr + 1:].itertuples(index=False):
+        r = list(r)
+        cname, uname = r[c["county"]], r[c["name"]]
+        if uname is None or str(uname).strip() in ("", "nan") or cname is None or str(cname).strip() in ("", "nan"):
+            continue
+        fips = cmap.get(norm(cname))
+        if fips is None:
+            if "total" not in str(cname).lower():
+                unmatched.add(str(cname))
+            continue
+        not_supplied = "*" in str(uname) and "**" not in str(uname)
+        rate = None if not_supplied else _num(r[c["rate"]])
+        levy = _num(r[c["levy"]]) if c["levy"] is not None else None
+        rows.append({"fips5": fips, "name": str(uname).replace("*", "").strip(), "type": unit_type,
+                     "rate": rate, "rate_year": year if rate is not None else None,
+                     "levy": levy, "levy_year": year if levy is not None else None,
+                     "rate_unit": "per_100", "source": url,
+                     "note": "appraisal district did not supply this unit's rate (Comptroller asterisk)" if not_supplied
+                     else ("community college district (Comptroller double asterisk)" if "**" in str(uname) else None)})
+    if unmatched:
+        raise LayoutChanged(f"{url}: county names not matched to FIPS: {sorted(unmatched)[:20]}")
+    if not rows:
+        raise LayoutChanged(f"{url}: header found ({headers}) but no unit rows parsed")
+    return pd.DataFrame(rows, columns=COLUMNS)
+
+
+def texas(year: int = TX_YEAR) -> tuple[pd.DataFrame, dict]:
+    from eia_files import ensure
+    cmap = counties("TX")
+    frames, files = [], {}
+    for kind, utype in TX_KINDS.items():
+        url = TX_URL.format(y=year, kind=kind)
+        path = ensure(url, sub="fiscal", name=f"tx-{year}-{kind}.xlsx")
+        raw = pd.read_excel(path, header=None, dtype=object)
+        f = tx_frame(raw, utype, year, url, cmap)
+        frames.append(f)
+        files[url] = int(len(f))
+    d = pd.concat(frames, ignore_index=True)
+    missing = sorted(set(cmap.values()) - set(d.fips5))
+    meta = {"state": "TX", "year": year, "rate_unit": "per_100", "sources": files,
+            "counties_with_rows": int(d.fips5.nunique()), "counties_without_rows": missing,
+            "units": int(len(d)), "units_rate_not_supplied": int(d.rate.isna().sum()),
+            "license": "public domain (Texas Comptroller of Public Accounts)"}
+    return d, meta
+
+
+# --- Kansas ------------------------------------------------------------------------------------
+
+KS_ROW = re.compile(r"^\s*([A-Za-z][A-Za-z .']*?)\s+((?:\d[\d,]*\.\d+\s+){8}\d[\d,]*\.\d+)\s*$")
+
+
+def ks_rows(text: str, cmap: dict[str, str], year: int, url: str) -> pd.DataFrame:
+    rows = {}
+    for line in text.splitlines():
+        m = KS_ROW.match(line)
+        if not m:
+            continue
+        fips = cmap.get(norm(m.group(1)))
+        if fips is None:
+            continue
+        v = [float(x.replace(",", "")) for x in m.group(2).split()]
+        rural, urban, county = v[6], v[7], v[8]     # the last three columns are the latest year
+        rows[fips] = {"fips5": fips, "name": "All taxing units combined (county average levy)",
+                      "type": "all_units_county_average", "rate": county, "rate_year": year,
+                      "levy": None, "levy_year": None, "rate_unit": "mills", "source": url,
+                      "note": (f"PVD Table IV average levy on all tangible property, in mills; rural average {rural}, "
+                               f"urban average {urban}. Not a single unit's levy: per-unit levies are not published online.")}
+    missing = sorted(set(cmap.values()) - set(rows))
+    if missing:
+        raise LayoutChanged(f"{url}: {len(rows)} of {len(cmap)} Kansas counties parsed; missing {missing[:10]}")
+    return pd.DataFrame(list(rows.values()), columns=COLUMNS)
+
+
+def kansas(year: int = KS_YEAR) -> tuple[pd.DataFrame, dict]:
+    from eia_files import ensure
+    from pypdf import PdfReader
+    path = ensure(KS_URL, sub="fiscal", name="ks-23-25-tableiv.pdf")
+    text = "\n".join(p.extract_text() or "" for p in PdfReader(str(path)).pages)
+    if f"{year} County Average Rate" not in re.sub(r"\s+", " ", text):
+        raise LayoutChanged(f"{KS_URL}: no '{year} County Average Rate' header; the table has moved on a year")
+    d = ks_rows(text, counties("KS"), year, KS_URL)
+    meta = {"state": "KS", "year": year, "rate_unit": "mills", "sources": {KS_URL: int(len(d))},
+            "counties_with_rows": int(len(d)), "granularity": "one combined row per county (county average levy)",
+            "license": "public domain (Kansas Department of Revenue, Property Valuation Division)"}
+    return d, meta
+
+
+# --- write -------------------------------------------------------------------------------------
+
+def write(df: pd.DataFrame, path: pathlib.Path) -> None:
+    import duckdb
+    path.parent.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect(); con.register("df", df)
+    con.sql(f"COPY df TO '{path}' (FORMAT parquet, COMPRESSION zstd)")
+
+
+def build(out: pathlib.Path, states: list[str]) -> dict:
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    written = {}
+    for st in states:
+        d, meta = {"TX": texas, "KS": kansas}[st]()
+        key = f"fiscal/{st}/"
+        write(d, out / key / "taxing_units.parquet")
+        meta = {**meta, "lr": "LR-14", "decisions": "D-430, D-431, D-118", "written_utc": now}
+        (out / key / "_meta.json").write_text(json.dumps(meta, indent=2)); written[key] = meta
+    return written
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--state", nargs="*", default=["TX", "KS"], choices=["TX", "KS"])
+    ap.add_argument("--local", metavar="DIR")
+    a = ap.parse_args(argv)
+    if a.local:
+        written = build(pathlib.Path(a.local), a.state)
+    else:
+        from publish_world import bucket, client
+        s3 = client()
+        with tempfile.TemporaryDirectory() as d:
+            out = pathlib.Path(d)
+            written = build(out, a.state)
+            for key in written:  # data first, _meta.json last
+                s3.upload_file(str(out / key / "taxing_units.parquet"), bucket(), key + "taxing_units.parquet",
+                               ExtraArgs={"ContentType": "application/octet-stream", "CacheControl": "public, max-age=86400"})
+                s3.upload_file(str(out / key / "_meta.json"), bucket(), key + "_meta.json",
+                               ExtraArgs={"ContentType": "application/json", "CacheControl": "public, max-age=300"})
+    print(json.dumps(written, indent=2))
+
+
+if __name__ == "__main__":
+    main()
