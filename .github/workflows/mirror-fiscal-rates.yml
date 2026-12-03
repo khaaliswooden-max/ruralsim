@@ -1,0 +1,33 @@
+# LR-14 taxing-unit rates for fiscal_facts and fiscal_ranges (D-430, D-431, D-118).
+# Manual: Actions -> "Mirror fiscal rates" -> Run workflow.
+name: Mirror fiscal rates
+
+on:
+  workflow_dispatch:
+    inputs:
+      states:
+        description: "States (TX, KS)"
+        default: "TX KS"
+
+permissions:
+  contents: read
+
+jobs:
+  fiscal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt pypdf==5.1.0
+      - name: Taxing-unit rates ${{ inputs.states }}
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ruralsim-data
+          PYTHONUNBUFFERED: "1"
+        run: python tools/mirror_fiscal_rates.py --state ${{ inputs.states }}
