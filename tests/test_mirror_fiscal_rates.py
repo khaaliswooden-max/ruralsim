@@ -1,0 +1,76 @@
+"""LR-14 mirror (D-118 follow-up): Texas sheets parsed by header keyword; Kansas Table IV one combined row per county."""
+import pandas as pd
+import pytest
+
+import sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))
+import mirror_fiscal_rates as m  # noqa: E402
+
+TX = {"anderson": "48001", "hill": "48217"}
+
+
+def sheet(rows):
+    return pd.DataFrame(rows, dtype=object)
+
+
+def test_tx_finds_header_below_a_title_and_reads_total_rate_and_levy():
+    raw = sheet([["2025 Special District Tax Rates and Levies", None, None, None, None],
+                 [None, None, None, None, None],
+                 ["County", "District Name", "M&O Rate", "Total Rate", "Total Levy"],
+                 ["001 ANDERSON", "Anderson ESD 1", "0.08", "0.10", "$1,234,567.89"],
+                 ["HILL", "Hill Hosp Dist*", "0.1", "0.2", "100"],
+                 ["Hill", "Hill College**", "0.05", "0.07", "2000"],
+                 ["Total", None, None, None, None]])
+    d = m.tx_frame(raw, "special_district", 2025, "u", TX)
+    assert list(d.fips5) == ["48001", "48217", "48217"]
+    assert d.loc[0, "rate"] == 0.10 and d.loc[0, "levy"] == 1234567.89 and d.loc[0, "rate_unit"] == "per_100"
+    assert pd.isna(d.loc[1, "rate"]) and "did not supply" in d.loc[1, "note"] and d.loc[1, "name"] == "Hill Hosp Dist"
+    assert d.loc[2, "rate"] == 0.07 and "community college" in d.loc[2, "note"]
+
+
+def test_tx_county_sheet_uses_county_as_the_unit():
+    raw = sheet([["County", "Tax Rate", "Levy"], ["Hill", "0.55", "9000"]])
+    d = m.tx_frame(raw, "county", 2025, "u", TX)
+    assert d.loc[0, "name"] == "Hill" and d.loc[0, "type"] == "county" and d.loc[0, "rate"] == 0.55
+
+
+def test_tx_layout_change_stops_the_run_and_names_the_headers():
+    with pytest.raises(m.LayoutChanged) as e:
+        m.tx_frame(sheet([["County", "Unit", "M&O Rate", "I&S Rate"], ["Hill", "X", "1", "2"]]), "city", 2025, "u", TX)
+    assert "none says total" in str(e.value)
+    with pytest.raises(m.LayoutChanged) as e:
+        m.tx_frame(sheet([["County", "Unit", "Total Rate"], ["Nowhere", "X", "1"]]), "city", 2025, "u", TX)
+    assert "not matched to FIPS" in str(e.value)
+
+
+def test_ks_table_iv_one_combined_row_per_county_and_refuses_a_partial_table():
+    ks = {"allen": "20001", "anderson": "20003"}
+    text = ("AVERAGE COUNTY LEVIES ON TANGIBLE PROPERTY VALUATION\n"
+            "Allen 150.1 160.2 155.3 151.1 161.2 156.3 155.000 165.500 160.752\n"
+            "Anderson 140.0 150.0 145.0 141.0 151.0 146.0 142.000 152.000 147.123\n")
+    d = m.ks_rows(text, ks, 2025, "u")
+    a = d.set_index("fips5").loc["20001"]
+    assert a["rate"] == 160.752 and a["rate_unit"] == "mills" and a["type"] == "all_units_county_average"
+    assert "rural average 155.0" in a["note"] and "Not a single unit's levy" in a["note"]
+    with pytest.raises(m.LayoutChanged):
+        m.ks_rows(text.splitlines()[1], ks, 2025, "u")
+
+
+def test_counties_map_covers_both_states():
+    assert len(m.counties("TX")) == 254 and len(m.counties("KS")) == 105
+    assert m.counties("TX")[m.norm("HILL")] == "48217"
+
+
+def test_mirrored_kansas_table_flows_through_fiscal_facts_into_ranges(monkeypatch):
+    pytest.importorskip("yaml")
+    from tools.engines.ai_infra import fiscal, fiscal_ranges
+    text = "Allen 150.1 160.2 155.3 151.1 161.2 156.3 155.000 165.500 160.752\n"
+    d = m.ks_rows(text, {"allen": "20001"}, 2025, "u")
+    monkeypatch.setattr(fiscal.data, "fiscal_table", lambda st, t: d if t == "taxing_units" else None)
+    ff, _ = fiscal.build("20001", "KS")
+    assert ff["taxing_units"][0]["rate"] == 160.752
+    fr, ent = fiscal_ranges.build(ff, [{"option_id": "a", "is_no_build": False, "it_load_mw": 10.0}], None)
+    u = fr["per_option"][0]["scenarios"]["abated_0"]["by_taxing_unit"][0]
+    assert ent == [] and u["type"] == "all_units_county_average"
+    # 10 MW x $8M x 0.20 x 0.60 x 25% x 160.752 mills = $385,805 a year at the low end
+    assert u["revenue_year1_usd"]["low"] == 385805
