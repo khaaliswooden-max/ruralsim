@@ -101,18 +101,40 @@ def tx_columns(headers: list[str], unit_type: str = "") -> dict[str, int]:
     return {"county": county, "name": name, "rate": rate, "levy": levy}
 
 
+def _filled(row) -> list[str]:
+    return [str(x).strip().lower() for x in row if x is not None and str(x).strip() not in ("", "nan", "None")]
+
+
+def header_row(raw: pd.DataFrame) -> int | None:
+    """The first row that reads like column headers: 3+ filled cells, one naming the county and a
+    different one naming a rate. A sheet title such as 'COUNTY RATES AND LEVIES' is one cell, so it
+    never qualifies (run 47097368766 stopped on exactly that)."""
+    for i in range(min(25, len(raw))):
+        cells = _filled(raw.iloc[i].tolist())
+        if len(cells) < 3:
+            continue
+        county = [j for j, x in enumerate(cells) if "county" in x and "rate" not in x and "levy" not in x]
+        rate = [j for j, x in enumerate(cells) if "rate" in x]
+        if county and rate and set(rate) - set(county):
+            return i
+    return None
+
+
+def preview(raw: pd.DataFrame, start: int = 0, n: int = 12) -> list[list[str]]:
+    return [_filled(raw.iloc[i].tolist()) for i in range(start, min(start + n, len(raw)))]
+
+
 def tx_frame(raw: pd.DataFrame, unit_type: str, year: int, url: str, cmap: dict[str, str]) -> pd.DataFrame:
     """raw: the sheet read with header=None. Finds the header row, then parses every unit row."""
-    hdr = None
-    for i in range(min(25, len(raw))):
-        row = [str(x).lower() for x in raw.iloc[i].tolist()]
-        if any("rate" in x for x in row) and any("county" in x for x in row):
-            hdr = i
-            break
+    hdr = header_row(raw)
     if hdr is None:
-        raise LayoutChanged(f"{url}: no header row with 'county' and 'rate' in the first 25 rows")
+        raise LayoutChanged(f"{url}: no header row (a 'county' cell and a separate 'rate' cell, 3+ filled cells) "
+                            f"in the first 25 rows; they read: {preview(raw)}")
     headers = [str(x) for x in raw.iloc[hdr].tolist()]
-    c = tx_columns(headers, unit_type)
+    try:
+        c = tx_columns(headers, unit_type)
+    except LayoutChanged as e:
+        raise LayoutChanged(f"{url}: {e}; rows around the header: {preview(raw, hdr, 4)}") from None
     rows, unmatched = [], set()
     for r in raw.iloc[hdr + 1:].itertuples(index=False):
         r = list(r)
