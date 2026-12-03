@@ -89,3 +89,14 @@ def test_tx_no_header_found_shows_the_rows_it_read():
     with pytest.raises(m.LayoutChanged) as e:
         m.tx_frame(sheet([["COUNTY RATES AND LEVIES", None, None], ["Hill", "1", "2"]]), "county", 2025, "u", TX)
     assert "they read" in str(e.value) and "county rates and levies" in str(e.value)
+
+
+def test_tx_county_numbers_map_to_fips():
+    # Run 47100470683: the Comptroller's county column holds numbers 001-254.
+    cm = m.counties("TX")
+    assert m.tx_fips("101", cm) == "48201" and m.tx_fips("227", cm) == "48453" and m.tx_fips(1, cm) == "48001"
+    assert m.tx_fips("254", cm) == "48507" and m.tx_fips("255", cm) is None
+    raw = sheet([["COUNTY RATES AND LEVIES", None, None, None], ["County", "County Name", "Total Rate", "Levy"],
+                 ["109", "HILL COUNTY", "0.55", "9000"]])
+    d = m.tx_frame(raw, "county", 2025, "u", cm)
+    assert d.loc[0, "fips5"] == "48217" and d.loc[0, "name"] == "HILL COUNTY"
