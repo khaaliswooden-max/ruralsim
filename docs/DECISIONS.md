@@ -522,3 +522,14 @@ Eight runs on the GitHub "Back-test run" workflow (D-209), from commit `1c60a12`
 - more large-share rate sites.
 
 *Invalidated by:* nothing for v2, which is frozen. A v3 result supersedes these grades for v3's sites only.
+
+## D-431 (2026-12-03, governance) — Fiscal impact scope: F1.5, tax and abatement shown as a range with its assumptions, never one figure
+Decided by Khaalis on 2026-12-03, extending D-430. Source: `strategy/COMPETITOR_ANALYSIS_FED_SLED.md` (adopt-list #3, open decision 1) and `rollout/FISCAL_IMPACT_OPTIONS.md`. Reason: every county hearing opens on tax base and abatements; F1 answers with facts and questions only, and free tools (Data Center Atlas, the CityBase Texas model) fill the slot with a single weak number. A range with its assumptions stated fits the grading rules; a single number does not.
+- **What a brief shows.** For each option in a proposal card, including no build: a low–high range of property-tax revenue per taxing unit over the abatement term, and the value of the abatement as a range, under three scenarios (0%, 50% and 100% abated, plus the stated terms where a public application or agreement gives them). Built only from observed rates (D-430 `fiscal_facts`) × an assessed-value range (submitter-stated or assumed investment, an assumed building/equipment split, and the state depreciation rule where published, otherwise a sampled range) × the abatement scenario.
+- **Never one figure.** No midpoint, p50, average or headline number is shown, in the brief, the resident view, captions or any summary. Each end of the range names the assumptions that produce it, with provenance (`observed`, `stated`, `assumed`). The range is never shown apart from its grade, its assumptions and D-430's questions to demand.
+- **Grade.** SPECULATIVE. It cannot earn PLAUSIBLE until a fiscal back-test is pre-registered (new D-2xx) and passed, as D-430 requires of F2.
+- **Still not modelled.** Public-service costs, school-finance offsets, state offsets and any net fiscal figure. F3 stays out of the free public screen (D-430).
+- **Unchanged.** `fiscal_facts` and the eight questions stay as built under D-430 and D-111; this adds to them. Texas and Kansas first. D-402 parity applies: the resident view carries the same ranges and assumptions.
+- **Before it ships.** A spec patch to `specs/ai_infra_engine.yaml` and `specs/proposal_card.md` (output block, provenance per input, the `dollar_figures` field and the narrowed `not_modelled` entry), then an engine PR. No brief shows a fiscal range until both merge.
+
+*Invalidated by:* a range being quoted publicly as a single figure attributed to RuralSim (then tighten display, or return to F1); a pre-registered fiscal back-test result, which sets the grade; evidence that the applicant-supplied investment input dominates the range so that it carries no independent information.
