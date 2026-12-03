@@ -196,20 +196,31 @@ def texas(year: int = TX_YEAR) -> tuple[pd.DataFrame, dict]:
 
 # --- Kansas ------------------------------------------------------------------------------------
 
-KS_ROW = re.compile(r"^\s*([A-Za-z][A-Za-z .']*?)\s+((?:\d[\d,]*\.\d+\s+){8}\d[\d,]*\.\d+)\s*$")
+KS_TOKEN = re.compile(r"[A-Za-z][A-Za-z.']*|\d[\d,]*(?:\.\d+)?|\.\d+|[-\u2013\u2014]|\S")
+KS_NUM = re.compile(r"\d[\d,]*(?:\.\d+)?|\.\d+")
+KS_VALUES = 9   # 3 years x (rural, urban, county average); the last three are the latest year
 
 
 def ks_rows(text: str, cmap: dict[str, str], year: int, url: str) -> pd.DataFrame:
+    """One row per county from PVD Table IV.
+
+    Reads the text as one token stream, not line by line: pypdf can run two table rows onto one
+    line (run 47101289053 lost 11 counties that way). A county name counts only when the next
+    nine tokens are all values; a dash is a value that was not published.
+    """
+    toks = KS_TOKEN.findall(text)
     rows = {}
-    for line in text.splitlines():
-        m = KS_ROW.match(line)
-        if not m:
+    for i, t in enumerate(toks):
+        fips = cmap.get(norm(t))
+        if fips is None or fips in rows:
             continue
-        fips = cmap.get(norm(m.group(1)))
-        if fips is None:
+        vals = toks[i + 1:i + 1 + KS_VALUES]
+        if len(vals) < KS_VALUES or not all(KS_NUM.fullmatch(v) or v in "-\u2013\u2014" for v in vals):
             continue
-        v = [float(x.replace(",", "")) for x in m.group(2).split()]
-        rural, urban, county = v[6], v[7], v[8]     # the last three columns are the latest year
+        v = [float(x.replace(",", "")) if KS_NUM.fullmatch(x) else None for x in vals]
+        rural, urban, county = v[6], v[7], v[8]
+        if county is None:
+            continue
         rows[fips] = {"fips5": fips, "name": "All taxing units combined (county average levy)",
                       "type": "all_units_county_average", "rate": county, "rate_year": year,
                       "levy": None, "levy_year": None, "rate_unit": "mills", "source": url,
@@ -217,7 +228,11 @@ def ks_rows(text: str, cmap: dict[str, str], year: int, url: str) -> pd.DataFram
                                f"urban average {urban}. Not a single unit's levy: per-unit levies are not published online.")}
     missing = sorted(set(cmap.values()) - set(rows))
     if missing:
-        raise LayoutChanged(f"{url}: {len(rows)} of {len(cmap)} Kansas counties parsed; missing {missing[:10]}")
+        names, flat = {f: n for n, f in cmap.items()}, re.sub(r"\s+", " ", text)
+        for f in missing:  # show the text around each miss, so the next fix is read from the log, not guessed
+            hits = [m.start() for m in re.finditer(names[f], flat, re.I)][:2]
+            print(f"KS miss {f} {names[f]}: " + (" | ".join(repr(flat[h:h + 120]) for h in hits) or "name not in text"))
+        raise LayoutChanged(f"{url}: {len(rows)} of {len(cmap)} Kansas counties parsed; missing {missing}")
     return pd.DataFrame(list(rows.values()), columns=COLUMNS)
 
 
@@ -244,37 +259,52 @@ def write(df: pd.DataFrame, path: pathlib.Path) -> None:
     con.sql(f"COPY df TO '{path}' (FORMAT parquet, COMPRESSION zstd)")
 
 
+def build_state(out: pathlib.Path, st: str, now: str) -> dict:
+    d, meta = {"TX": texas, "KS": kansas}[st]()
+    key = f"fiscal/{st}/"
+    write(d, out / key / "taxing_units.parquet")
+    meta = {**meta, "lr": "LR-14", "decisions": "D-430, D-431, D-118", "written_utc": now}
+    (out / key / "_meta.json").write_text(json.dumps(meta, indent=2))
+    return meta
+
+
 def build(out: pathlib.Path, states: list[str]) -> dict:
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    written = {}
-    for st in states:
-        d, meta = {"TX": texas, "KS": kansas}[st]()
-        key = f"fiscal/{st}/"
-        write(d, out / key / "taxing_units.parquet")
-        meta = {**meta, "lr": "LR-14", "decisions": "D-430, D-431, D-118", "written_utc": now}
-        (out / key / "_meta.json").write_text(json.dumps(meta, indent=2)); written[key] = meta
-    return written
+    return {f"fiscal/{st}/": build_state(out, st, now) for st in states}
 
 
 def main(argv=None):
+    """Each state is built and uploaded on its own: a layout change in one leaves the other published.
+    Exits non-zero if any state failed, after the others have uploaded."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", nargs="*", default=["TX", "KS"], choices=["TX", "KS"])
     ap.add_argument("--local", metavar="DIR")
     a = ap.parse_args(argv)
-    if a.local:
-        written = build(pathlib.Path(a.local), a.state)
-    else:
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    s3 = None
+    if not a.local:
         from publish_world import bucket, client
         s3 = client()
-        with tempfile.TemporaryDirectory() as d:
-            out = pathlib.Path(d)
-            written = build(out, a.state)
-            for key in written:  # data first, _meta.json last
+    written, failed = {}, {}
+    with tempfile.TemporaryDirectory() as d:
+        out = pathlib.Path(a.local) if a.local else pathlib.Path(d)
+        for st in a.state:
+            key = f"fiscal/{st}/"
+            try:
+                meta = build_state(out, st, now)
+            except LayoutChanged as e:
+                failed[st] = str(e)
+                print(f"{st} FAILED, not uploaded: {e}", file=sys.stderr)
+                continue
+            if s3 is not None:  # data first, _meta.json last
                 s3.upload_file(str(out / key / "taxing_units.parquet"), bucket(), key + "taxing_units.parquet",
                                ExtraArgs={"ContentType": "application/octet-stream", "CacheControl": "public, max-age=86400"})
                 s3.upload_file(str(out / key / "_meta.json"), bucket(), key + "_meta.json",
                                ExtraArgs={"ContentType": "application/json", "CacheControl": "public, max-age=300"})
-    print(json.dumps(written, indent=2))
+            written[key] = meta
+    print(json.dumps({"uploaded" if s3 else "written": written, "failed": failed}, indent=2))
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
