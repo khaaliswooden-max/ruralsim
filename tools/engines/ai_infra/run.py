@@ -749,6 +749,7 @@ def main(argv=None):
         "stated_not_checked": None,
         "tribal_mask": {r["county"]["fips5"]: r.get("tribal_mask") for r in recs},
         "fiscal_facts": {r["county"]["fips5"]: r.get("fiscal_facts") for r in recs},
+        "fiscal_ranges": None,   # D-117: proposal-card records only
         "engine": "tools/engines/ai_infra", "engine_version": git_commit(), "spec_version": SPEC_VERSION,
         "params_sha256": sha(HERE / "params" / "assumed.yaml"),
         "activsg_sha256": sha(HERE / "params" / "activsg_distributions.json"),

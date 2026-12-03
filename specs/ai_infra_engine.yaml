@@ -408,13 +408,9 @@ output_schema:
   # D-111 leaves this list, the output names in it and the backtest field unchanged.
 
   not_modelled_core:   # D-111. Printed in full on every output; a card cannot remove an entry.
-    - {topic: "fiscal impact: revenue, incentives, service costs and school-finance offsets are not estimated",
+    - {topic: "fiscal impact: public-service costs, school-finance and other state offsets, sales-tax revenue and any net fiscal figure are not estimated",
        status: not_modelled, who_can_answer: "county appraisal district or assessor; state comptroller or revenue department; school district business office",
-       note: "D-430 (F1): public tax facts and the questions to demand are reported in fiscal_facts; no dollar figure"}
-      # D-117: PR F replaces this entry, in the same commit that writes fiscal_ranges, with
-      # topic "fiscal impact: public-service costs, school-finance and other state offsets, sales-tax
-      # revenue and any net fiscal figure are not estimated" and a note naming fiscal_facts (D-430)
-      # and fiscal_ranges (D-431). Until then no record carries fiscal_ranges and this text stands.
+       note: "D-430 (F1) public tax facts and questions in fiscal_facts; D-431 property-tax and abatement ranges in fiscal_ranges, SPECULATIVE, never one figure (D-117, PR F)"}
     - {topic: noise (cooling plant, backup generators, substation), status: not_modelled, who_can_answer: "applicant's acoustic study; county noise ordinance"}
     - {topic: air emissions (backup generators, on-site combustion, grid-attributable), status: not_modelled, who_can_answer: "state air permit (generators); EPA eGRID for grid emissions"}
     - {topic: setbacks and distance to homes, schools and other buildings, status: not_modelled, who_can_answer: "county ordinance; site plan"}

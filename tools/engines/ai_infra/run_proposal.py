@@ -21,7 +21,7 @@ import yaml
 from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
-from tools.engines.ai_infra import (cooling_water, data, fiber, fiscal, flood, gate, network, power_flow,
+from tools.engines.ai_infra import (cooling_water, data, fiber, fiscal, fiscal_ranges, flood, gate, network, power_flow,
                                     proposal, rate_impact, run, tribal)
 from tools.engines.ai_infra.run import band
 
@@ -68,6 +68,10 @@ def run_card(ecard, seeds, cfg, activsg):
 
     pmask = tribal.population_mask(fips5, tstat)
     ff, ff_entries = fiscal.build(fips5, state)
+    try:   # D-431/D-117: ranges per build option at its full build-out; malformed stated terms refuse the card
+        fr, fr_entries = fiscal_ranges.build(ff, option_loads(ecard), ecard["stated_not_checked"])
+    except fiscal_ranges.StatedTermsInvalid as e:
+        raise proposal.Refused([f"stated_not_checked: {e}"])
     feats = county.json("layers_raw/osm/power.geojson")["features"]
     net = network.build(feats, f_enu, poly, cfg["network"])
     cands = rate_impact.candidates(fips5, state, run.eia_for(2024), 2024)
@@ -171,8 +175,18 @@ def run_card(ecard, seeds, cfg, activsg):
             "flood_context": {"county_status": fstat},
             "water_context": {oid: {k: v for k, v in c["water"].items() if k != "weather"} for oid, c in ctx.items()},
             "fiber_context": {"bdc_as_of": asof},
-            "tribal_mask": pmask["tribal_mask"], "fiscal_facts": ff,
-            "not_modelled_entries": pmask["entries"] + ff_entries, "scenarios": scen_out}
+            "tribal_mask": pmask["tribal_mask"], "fiscal_facts": ff, "fiscal_ranges": fr,
+            "not_modelled_entries": pmask["entries"] + ff_entries + fr_entries, "scenarios": scen_out}
+
+
+def option_loads(ecard) -> list[dict]:
+    """[{option_id, is_no_build, it_load_mw}], it_load_mw being the option's largest scenario (its full build-out)."""
+    out = []
+    for o in ecard["options"]:
+        mws = [sc["it_load_mw"] for sc in ecard["scenarios"] if sc["option_id"] == o["option_id"]]
+        out.append({"option_id": o["option_id"], "is_no_build": bool(o.get("is_no_build")),
+                    "it_load_mw": max(mws) if mws else 0.0})
+    return out
 
 
 def judge_card(ecard, rec):
@@ -294,7 +308,7 @@ def main(argv=None):
                "criterion": ecard["criterion"], "criteria_set_by": ecard["proposal_card"]["bars_set_by"],
                "options": [{k: v for k, v in o.items() if k != "site"} for o in ecard["options"]],
                "misses": misses, "passes": passes, "comparison": comparison(rec, ecard, misses),
-               "fiscal_facts": rec["fiscal_facts"],
+               "fiscal_facts": rec["fiscal_facts"], "fiscal_ranges": rec["fiscal_ranges"],
                "stated_not_checked": ({"label": "stated by the submitter, not checked by RuralSim",
                                        "items": ecard["stated_not_checked"]} if ecard["stated_not_checked"] else None),
                "decision": ecard["decision"], "county_rules": ecard["county_rules"],
