@@ -31,3 +31,11 @@ jobs:
           R2_BUCKET: ruralsim-data
           PYTHONUNBUFFERED: "1"
         run: python tools/mirror_fiscal_rates.py --state ${{ inputs.states }}
+      - name: Keep the source files when the layout check stops the run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fiscal-source-files
+          path: /tmp/ruralsim_cache/fiscal/
+          retention-days: 7
+          if-no-files-found: ignore

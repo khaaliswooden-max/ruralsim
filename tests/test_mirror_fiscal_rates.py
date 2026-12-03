@@ -74,3 +74,18 @@ def test_mirrored_kansas_table_flows_through_fiscal_facts_into_ranges(monkeypatc
     assert ent == [] and u["type"] == "all_units_county_average"
     # 10 MW x $8M x 0.20 x 0.60 x 25% x 160.752 mills = $385,805 a year at the low end
     assert u["revenue_year1_usd"]["low"] == 385805
+
+
+def test_tx_title_row_naming_county_and_rates_is_not_taken_for_the_header():
+    # Run 47097368766: the county sheet opens with the title 'COUNTY RATES AND LEVIES' in one cell.
+    title = ["COUNTY RATES AND LEVIES"] + [None] * 4
+    raw = sheet([title, [None] * 5, ["County", "Tax Rate", "Levy", None, None], ["Hill", "0.55", "9000", None, None]])
+    assert m.header_row(raw) == 2
+    d = m.tx_frame(raw, "county", 2025, "u", TX)
+    assert d.loc[0, "fips5"] == "48217" and d.loc[0, "rate"] == 0.55
+
+
+def test_tx_no_header_found_shows_the_rows_it_read():
+    with pytest.raises(m.LayoutChanged) as e:
+        m.tx_frame(sheet([["COUNTY RATES AND LEVIES", None, None], ["Hill", "1", "2"]]), "county", 2025, "u", TX)
+    assert "they read" in str(e.value) and "county rates and levies" in str(e.value)
