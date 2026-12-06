@@ -177,6 +177,7 @@ def gzip_viewer(html: str, vd) -> tuple[str, list]:
 # (site/vendor/three-r<rev>/), served compressed and cached across counties, instead of a
 # 1.27 MB uncompressed copy per county on R2.
 VIEWER_V2 = "RURALSIM_VIEWER v2"
+VIEWER_CURRENT = "RURALSIM_VIEWER v3"   # D-068: land-cover terrain and lake polygons
 GZ_OFF, GZ_ON = "const USE_GZ = false;", "const USE_GZ = true;"
 THREE_REV = "160"
 SHARED_VENDOR = f"/vendor/three-r{THREE_REV}/"
@@ -202,14 +203,18 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
         return html, "unrecognised"
     block = html[span[0]:span[1]]
     status = "current"
-    if VIEWER_V2 not in block:
+    if VIEWER_CURRENT not in block:
+        if VIEWER_V2 in block:                  # v2 (D-500): its one flag says whether it reads .gz
+            gz = GZ_ON in block
         # v1 viewers: generic script that reads ../viewer_data/ and sets __RURALSIM_READY
-        if "const DATA = '../viewer_data/';" not in block or "__RURALSIM_READY" not in block:
+        elif "const DATA = '../viewer_data/';" not in block or "__RURALSIM_READY" not in block:
             return html, "unrecognised"
+        else:
+            gz = "DecompressionStream" in block  # it was repacked for .gz files (D-055)
         tpl = (ROOT / "tools" / "viewer_template.html").read_text()
         t0, t1 = _script_block(tpl)
         new = tpl[t0:t1]
-        if "DecompressionStream" in block:      # it was repacked for .gz files (D-055)
+        if gz:
             new = new.replace(GZ_OFF, GZ_ON, 1)
         block, status = new, "upgraded"
     if three_base:

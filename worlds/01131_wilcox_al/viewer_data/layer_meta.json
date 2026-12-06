@@ -68,5 +68,82 @@
     "license": "public domain",
     "vintage": "3.0",
     "notes": "tribal fee parcels overlap tribal_boundaries; jurisdiction marker authoritative there"
+  },
+  "land_cover": {
+    "source": "USDA NASS Cropland Data Layer 2021 (non-crop classes from NLCD)",
+    "provenance": "observed",
+    "license": "public domain",
+    "vintage": "2021",
+    "notes": "classified 30 m satellite land cover folded to ten classes, majority-resampled to 60.0 m and draped on the terrain; crop-class accuracy is high, forest, shrub and wetland classes are less certain (NASS accuracy reports)",
+    "classes": [
+      {
+        "id": 1,
+        "name": "open water",
+        "color": "#3f77bd"
+      },
+      {
+        "id": 2,
+        "name": "wetland",
+        "color": "#5a9c88"
+      },
+      {
+        "id": 3,
+        "name": "forest",
+        "color": "#3d7442"
+      },
+      {
+        "id": 4,
+        "name": "shrubland",
+        "color": "#8f9a62"
+      },
+      {
+        "id": 5,
+        "name": "grassland and pasture",
+        "color": "#a3bd66"
+      },
+      {
+        "id": 6,
+        "name": "hay and alfalfa",
+        "color": "#b9c472"
+      },
+      {
+        "id": 7,
+        "name": "cropland",
+        "color": "#d4c078"
+      },
+      {
+        "id": 8,
+        "name": "developed",
+        "color": "#9a958f"
+      },
+      {
+        "id": 9,
+        "name": "barren",
+        "color": "#c0b090"
+      },
+      {
+        "id": 10,
+        "name": "snow and ice",
+        "color": "#e3e9ee"
+      }
+    ],
+    "shares": {
+      "open water": 0.0232,
+      "wetland": 0.2104,
+      "forest": 0.6285,
+      "shrubland": 0.0226,
+      "grassland and pasture": 0.0513,
+      "hay and alfalfa": 0.0282,
+      "cropland": 0.0239,
+      "developed": 0.0119,
+      "barren": 0.0
+    }
+  },
+  "waterbodies": {
+    "source": "USGS NHD waterbodies (lakes, ponds, reservoirs, estuaries)",
+    "provenance": "observed",
+    "license": "public domain",
+    "vintage": "2026-11-11",
+    "notes": "299 polygons of 2 ha or more, simplified to 12 m; smaller ponds and marshes show in the land-cover colour"
   }
 }
