@@ -31,7 +31,7 @@ under GitHub Actions, a job summary with misses first.
 from __future__ import annotations
 
 import argparse, contextlib, functools, gzip, http.server, json, os, pathlib, shutil, statistics
-import subprocess, sys, threading, time, urllib.request
+import subprocess, sys, threading, time, urllib.error, urllib.request
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools"))
@@ -41,6 +41,9 @@ import build_site as bs  # noqa: E402
 DATA_FILES = ["boundaries.json", "bridges.json", "buildings.json", "facilities.json", "hydrology.json",
               "layer_meta.json", "population_series.json", "power_lines.json", "power_points.json",
               "rail.json", "roads.json", "terrain_grid.f32", "terrain_meta.json"]
+# D-068: optional per county (none in Alaska and Hawaii, none until a county is republished or
+# upgraded by tools/add_land_water.py). land_cover.png is a PNG, served as stored, never .gz.
+OPTIONAL_FILES = ["land_cover.png", "waterbodies.json"]
 WORLD_PORT, SITE_PORT = 8761, 8762
 
 
@@ -114,6 +117,20 @@ def fetch_county(base: str, c: dict, cache: pathlib.Path) -> pathlib.Path:
                 if attempt == 3:
                     raise SystemExit(f"{c['dir']}: cannot download {f}.gz: {e}")
                 time.sleep(2 ** attempt)
+    for f in OPTIONAL_FILES:
+        name = f if f.endswith(".png") else f + ".gz"
+        dst = vd / name
+        if dst.exists():
+            continue
+        url = f"{base}/worlds/{c['dir']}/current/viewer_data/{name}"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "ruralsim-perf-check"}),
+                                        timeout=120) as r:
+                dst.write_bytes(r.read())
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 404):   # a missing key on R2 answers 404 (403 on some setups)
+                raise SystemExit(f"{c['dir']}: cannot download {name}: {e}")
+            print(f"{c['dir']}: no {name} published yet (D-068); measured without it")
     return vd
 
 

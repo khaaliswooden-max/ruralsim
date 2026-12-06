@@ -26,7 +26,7 @@ sys.path.insert(0, str(REPO / "tools"))
 
 
 def one(s3, bucket: str, entry: dict, dry: bool) -> tuple[str, str, int, int]:
-    from build_site import GZ_ON, SHARED_VENDOR, SITE_URL, VIEWER_V2, gzip_viewer, upgrade_viewer
+    from build_site import GZ_ON, SHARED_VENDOR, SITE_URL, VIEWER_CURRENT, gzip_viewer, upgrade_viewer
     from publish_world import SHORT
     base = f"worlds/{entry['dir']}/current"
     three = SITE_URL + SHARED_VENDOR
@@ -34,7 +34,7 @@ def one(s3, bucket: str, entry: dict, dry: bool) -> tuple[str, str, int, int]:
         html = s3.get_object(Bucket=bucket, Key=f"{base}/viewer/index.html")["Body"].read().decode()
     except Exception as e:
         return entry["fips5"], f"error: read html {str(e)[:100]}", 0, 0
-    if VIEWER_V2 in html and three in html and GZ_ON in html:
+    if VIEWER_CURRENT in html and three in html and GZ_ON in html:
         return entry["fips5"], "current", 0, 0
     gz, before, after = [], 0, 0
     with tempfile.TemporaryDirectory() as d:

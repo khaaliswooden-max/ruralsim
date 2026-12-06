@@ -1,0 +1,39 @@
+# Add greenery (land-cover terrain colour) and lakes to county viewers published before D-068.
+# Manual: Actions -> "Add land cover and lakes to published viewers" -> Run workflow; dry run first.
+# Resumable: a county already upgraded is skipped.
+name: Add land cover and lakes to published viewers
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build the files and report sizes without writing"
+        type: boolean
+        default: true
+      fips:
+        description: "Only these county FIPS codes, space-separated (blank = all published)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install boto3==1.44.3 rasterio==1.5.2 pyproj==3.8.0 shapely==2.2.0 numpy==2.5.3 scipy==1.18.1
+      - name: Add land_cover.png and waterbodies.json to current/viewer_data
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ruralsim-data
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python tools/add_land_water.py ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.fips && format('--fips {0}', inputs.fips) || '' }}

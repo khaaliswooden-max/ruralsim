@@ -9,8 +9,8 @@ TPL = (REPO / "tools" / "viewer_template.html").read_text()
 PILOT = (REPO / "worlds" / "01131_wilcox_al" / "viewer" / "index.html").read_text()   # a v1 viewer
 
 
-def test_template_is_v2_with_gz_off_and_local_vendor():
-    assert bs.VIEWER_V2 in TPL and bs.GZ_OFF in TPL
+def test_template_is_current_with_gz_off_and_local_vendor():
+    assert bs.VIEWER_CURRENT in TPL and bs.GZ_OFF in TPL
     assert '"./vendor/three.module.js"' in TPL and "'./vendor/OrbitControls.js'" in TPL
     # one importmap + module block, holding everything county-independent
     i, j = bs._script_block(TPL)
@@ -21,7 +21,7 @@ def test_template_is_v2_with_gz_off_and_local_vendor():
 
 def test_upgrade_v1_pilot_keeps_head_and_hud_and_swaps_script():
     html, st = bs.upgrade_viewer(PILOT, three_base="https://www.ruralsim.io" + bs.SHARED_VENDOR)
-    assert st == "upgraded" and bs.VIEWER_V2 in html and bs.GZ_OFF in html   # pilot read plain files
+    assert st == "upgraded" and bs.VIEWER_CURRENT in html and bs.GZ_OFF in html   # pilot read plain files
     assert html[:html.index('<script type="importmap">')] == PILOT[:PILOT.index('<script type="importmap">')]
     assert '"https://www.ruralsim.io/vendor/three-r160/three.module.js"' in html
     assert "'https://www.ruralsim.io/vendor/three-r160/OrbitControls.js'" in html
@@ -55,3 +55,21 @@ def test_shared_vendor_files_match_the_world_copies():
         shared = (REPO / "site" / "vendor" / f"three-r{bs.THREE_REV}" / f).read_bytes()
         assert shared == (REPO / "worlds" / "01131_wilcox_al" / "viewer" / "vendor" / f).read_bytes()
     assert f"REVISION = '{bs.THREE_REV}'" in (REPO / "site" / "vendor" / f"three-r{bs.THREE_REV}" / "three.module.js").read_text()
+
+
+def _as_v2(gz_flag: str) -> str:
+    """A published D-500 (v2) viewer: same page, older script block, its own gzip flag."""
+    i, j = bs._script_block(PILOT)
+    block = ('<script type="importmap">{"imports": {"three": "./vendor/three.module.js"}}</script>\n'
+             "<script type=\"module\">// RURALSIM_VIEWER v2\n" + gz_flag +
+             "\nconst getData = f => fetch(f).then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))));"
+             "\nconst DATA = '../viewer_data/'; window.__RURALSIM_READY = true;\n</script>")
+    return PILOT[:i] + block + PILOT[j:]
+
+
+def test_upgrade_v2_to_current_keeps_its_gzip_flag():
+    # D-068: v2 always mentions DecompressionStream, so its flag, not that word, decides .gz
+    for flag in (bs.GZ_ON, bs.GZ_OFF):
+        html, st = bs.upgrade_viewer(_as_v2(flag))
+        assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
+        assert "land_cover.png" in html and "waterbodies.json" in html

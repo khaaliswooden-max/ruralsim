@@ -765,5 +765,16 @@ final_dir = W / "stage"; final_dir.mkdir(parents=True, exist_ok=True)
 for f in STAGE_TMP.glob("*.usda"):
     shutil.copyfile(f, final_dir / f.name)
 print("stage copied to", final_dir)
+# greenery and water for the viewer (D-068): land-cover texture + lake polygons, from layers
+# already fetched (CDL, NHD waterbodies). A failure here is reported in the layer panel and the
+# log; it does not stop a county build, because every other layer is still good.
+try:
+    import land_water
+    LAYER_META.update(land_water.build(W, VIEWER_DATA))
+    print("land cover + waterbodies:", ", ".join(sorted(k for k in ("land_cover", "waterbodies") if k in LAYER_META)))
+except Exception as e:  # noqa: BLE001
+    print(f"LAND_WATER FAILED: {type(e).__name__}: {e}")
+    LAYER_META["land_cover"] = {"source": "USDA NASS Cropland Data Layer", "provenance": "missing",
+                                "license": "public domain", "vintage": "", "notes": f"build failed: {e}"[:300]}
 (VIEWER_DATA / "layer_meta.json").write_text(json.dumps(LAYER_META, indent=2))
 print("stage assembly complete")
