@@ -8,7 +8,7 @@ rural quality-of-life index (RQLI), always as a distribution with hard equity co
 experiment result is a finding until confirmed with full-physics models. See `docs/LIMITS.md`.
 
 RuralSim is built by RuralSim, LLC (in formation), a wholly owned subsidiary of Get Rural America
-Done, LLC. Code is Apache-2.0 (`LICENSE`, `NOTICE`); data terms are in `DATA_LICENSE.md`; contributions
+Done, LLC (in formation). Code is Apache-2.0 (`LICENSE`, `NOTICE`); data terms are in `DATA_LICENSE.md`; contributions
 follow `CONTRIBUTING.md`.
 
 ## Quickstart

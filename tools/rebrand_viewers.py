@@ -30,7 +30,7 @@ import argparse, collections, concurrent.futures as cf, json, pathlib, sys
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
 
-NEW = "RuralSim is built by RuralSim, LLC (in formation), a wholly owned subsidiary of Get Rural America Done, LLC."
+NEW = "RuralSim is built by RuralSim, LLC (in formation), a wholly owned subsidiary of Get Rural America Done, LLC (in formation)."
 # earlier sentences as published: the founder line (D-048) and the line before it, with HTML-escaped
 # and raw ampersands in case any viewer has either form (D-409)
 OLD = ("RuralSim is a free, open-source project by Aldrich K. Wooden, Sr., founder of Get Rural America Done.",
