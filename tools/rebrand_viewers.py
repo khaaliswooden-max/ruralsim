@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replace the founder disclosure line in county viewers already published to R2 (D-048).
+"""Replace the first disclosure line in county viewers already published to R2 (D-048, D-409).
 
     python3 tools/rebrand_viewers.py --dry-run          # report what would change, write nothing
     python3 tools/rebrand_viewers.py                    # rewrite every published viewer
@@ -18,6 +18,10 @@ Safe to run more than once: a viewer that already has the new line is skipped. R
 any build batch that started before PR #41 has finished, or that batch's late publishes will
 put the old line back. Needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET.
 Run by .github/workflows/rebrand-viewers.yml (manual).
+
+D-409: the line is now the ownership line. Every older form (the founder line and the line
+before it) is in OLD, so one run brings every published viewer to the current wording. Run
+it only after the D-409 change is merged, which waits for the Texas filing to be accepted.
 """
 from __future__ import annotations
 
@@ -26,9 +30,11 @@ import argparse, collections, concurrent.futures as cf, json, pathlib, sys
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
 
-NEW = "RuralSim is a free, open-source project by Aldrich K. Wooden, Sr., founder of Get Rural America Done."
-# the old sentence as published: HTML-escaped ampersand, and the raw form in case any viewer has it
-OLD = ("RuralSim is a free, open-source project by Grid &amp; Grain's founder.",
+NEW = "RuralSim is built by RuralSim, LLC (in formation), a wholly owned subsidiary of Get Rural America Done, LLC (in formation)."
+# earlier sentences as published: the founder line (D-048) and the line before it, with HTML-escaped
+# and raw ampersands in case any viewer has either form (D-409)
+OLD = ("RuralSim is a free, open-source project by Aldrich K. Wooden, Sr., founder of Get Rural America Done.",
+       "RuralSim is a free, open-source project by Grid &amp; Grain's founder.",
        "RuralSim is a free, open-source project by Grid & Grain's founder.",
        "RuralSim is a free, open-source project by Grid &amp; Grain’s founder.",
        "RuralSim is a free, open-source project by Grid & Grain’s founder.")

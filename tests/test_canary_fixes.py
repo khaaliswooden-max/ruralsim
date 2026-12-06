@@ -308,8 +308,12 @@ def test_rebrand_replaces_only_the_founder_line():
     html = f"<html><body>\n{old}\n<script>var a=1;</script></body></html>"
     out, status = rv.rebrand(html)
     assert status == "updated" and rv.NEW in out and "Grain's founder" not in out
-    assert out.replace(rv.NEW, "X") == html.replace(rv.OLD[0], "X")  # nothing else changed
+    assert out.replace(rv.NEW, "X") == html.replace(rv.OLD[1], "X")  # nothing else changed
     assert rv.rebrand(out) == (out, "current")
+    # the founder line (D-048) is replaced the same way (D-409)
+    founder = html.replace(rv.OLD[1], rv.OLD[0])
+    out2, status2 = rv.rebrand(founder)
+    assert status2 == "updated" and out2 == out
     assert rv.rebrand("<html></html>")[1] == "missing"
 
     class S3:

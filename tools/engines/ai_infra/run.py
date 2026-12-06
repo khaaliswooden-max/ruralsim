@@ -27,7 +27,7 @@ from shapely.ops import nearest_points, unary_union
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from tools.engines.ai_infra import (cooling_water, data, fiber, fiscal, flood, gate, network, not_modelled,  # noqa: E402
                                     power_flow, rate_impact, tribal)
-DISCLOSURE_PROJECT = "RuralSim is a free, open-source project by Aldrich K. Wooden, Sr., founder of Get Rural America Done."
+DISCLOSURE_PROJECT = "RuralSim is built by RuralSim, LLC (in formation), a wholly owned subsidiary of Get Rural America Done, LLC (in formation)."
 SPEC_VERSION = "0.2"
 
 HERE = Path(__file__).resolve().parent
