@@ -1,0 +1,129 @@
+# SKETCH. Not submitted, not run, not a request from anyone, not published as a screen.
+# A scenario outline for Cochise County AZ case SU26-22 (SpaceX / Tombstone Resources), written
+# 2026-12-07 from public documents, two days before the Planning and Zoning Commission hearing.
+# It follows the proposal-card machine form (specs/proposal_card.md v0.2/v0.3) so it can become a
+# real card later. As written it would be REFUSED by proposal.validate(): the site cell is not
+# resolved yet (site_default.geography_id is null). See OPEN ITEMS at the end before any run.
+#
+# Out of scope for a free public screen today: Arizona is not a covered state under D-410 (Texas
+# and Kansas first), and a screen could not land 5 business days before Dec 9 anyway.
+# Cochise is RUCC 3 (metro, data/county_master.csv), so the agenda watch logs it as context only.
+card_id: PC-2026-0000                 # placeholder; a number is assigned only if this becomes a card
+card_version: 1
+supersedes: null
+run_kind: proposal_card
+grade: SPECULATIVE
+sketch: true
+information_cutoff: "2026-12-07"
+decision:
+  county_fips5: "04003"               # Cochise County, AZ (RUCC 2023: 3, metro)
+  public_body: "Cochise County Planning and Zoning Commission"
+  kind: rezoning_permit               # special use authorization, case SU26-22, Sec. 2.51.040 (Ord. 26-09), RU-4 Rural zoning
+  date: "2026-12-09"                  # 2:00 PM MST, Bisbee and online
+  stage: hearing_scheduled
+  public_documents:
+    - https://www.cochise.az.gov/DocumentCenter/View/29426/SU26-22-Application-November-30-2026-PDF
+    - https://www.cochise.az.gov/DocumentCenter/View/29401   # SSVEC CEO letter to the county, 2026-11-30
+    - https://public.destinyhosted.com/cochidocs/2026/PZC/20261209_3377/9904_01%20SU26-22%20Staff%20Memo.pdf
+    - https://public.destinyhosted.com/cochidocs/2026/PZC/20261209_3377/9904_County%20conditions%20SU26-22%20-%20Exhibit%20A.pdf
+    - https://public.destinyhosted.com/cochidocs/2026/PZC/20261209_3377/9904_DEVELOPMENT%20AGREEMENT%20FRAMEWORK_final.pdf
+  notes: >
+    The commission's decision is final unless appealed to the Board of Supervisors. Staff
+    (planning manager) recommend approval with 13 conditions; the staff memo and Exhibit A were
+    read only through press accounts (Tucson Daily Brief, 2026-12-02), not directly. Conditions
+    reported: power-availability letters from SSVEC and AEPCO before each phase connects; no new
+    wells in the Willcox basin and no groundwater for cooling; county-approved fire and emergency
+    plan; an on-site electrical and battery fire crew before batteries are energized; wildlife
+    surveys and Game and Fish consultation; Apache Station Wildlife Viewing Area kept open; bird
+    flight diverters on new overhead lines inside the site; a development agreement with the Board
+    of Supervisors before the first building permit (not on the Dec 9 agenda); height, coverage and
+    construction-hour deviations. Approval covers 747 of about 1,351 acres; staff may add land
+    without a new commission vote if neighbors are not noticeably worse off. The county says it is
+    not judging whether the grid can carry the load. The Attorney General asked for delay
+    (letter of 2026-11-19); the supervisors declined (letter of 2026-12-01).
+  power_terms: >
+    Three-party Electric Energy Services Agreement among SpaceX, Sulphur Springs Valley Electric
+    Cooperative (SSVEC) and Arizona Electric Power Cooperative (AEPCO), subject to Arizona
+    Corporation Commission review under its August 2026 large-load framework, Docket
+    E-01773A-26-0123. Application p.4: "approximately 6 gigawatts of interruptible, non-firm load
+    at full build-out". SSVEC letter: "The proposed service structure is fully interruptible and
+    non-firm"; about 1,500 MW initially, possible expansion to about 6,000 MW; SpaceX must bear
+    the costs of serving its load with financial security; existing members protected against
+    unpaid costs or unrecovered investment if the project is delayed, reduced or abandoned; SSVEC
+    "has made no final commitment to provide service", and county land-use approval "would not
+    establish electric-service availability".
+  # pending_public_decision is derived from stage (hearing_scheduled): true.
+submitter:
+  role: other                         # RuralSim itself, sketch only; no real submitter
+  financial_interest: false
+  contact_ref: "none:sketch"
+site_default:
+  resolution: h3_r8
+  geography_id: null                  # OPEN: resolve to the r8 cell covering the northern property, which the
+                                      # application says adjoins AEPCO's Apache Generating Station lands,
+                                      # east of US-191 near Cochise AZ. Public geography only.
+  location_basis: public_document
+options:
+  - {option_id: no_build, label: "No build", is_no_build: true}
+  - option_id: as_filed
+    label: "As filed: 1,500 MW first phase, about 6,000 MW at full build-out (filed load, interruptible)"
+    it_load_mw: 6000                  # OPEN: the filing states grid load, not IT load. The engine multiplies
+                                      # it_load_mw by its PUE draw (params/assumed.yaml, 1.1-1.5), so 6,000
+                                      # here overstates grid load by that factor. Dry cooling, so IT load is
+                                      # roughly 6,000 / 1.1-1.5 = about 4,000-5,450 MW (arithmetic, not filed).
+    phases:
+      - {phase: 1, year_offset: 0, it_load_mw_cumulative: 1500}     # construction planned to start Apr 2027
+      - {phase: 4, year_offset: null, it_load_mw_cumulative: 6000}  # phases 2-3 MW and years not stated
+    cooling: dry                      # closed liquid loops and fan-cooled dry coolers, no towers (application pp.4, 35)
+    water_source: {kind: reclaimed, note: "non-potable from the adjoining station's wastewater or other lawful sources; about 7-10 acre-feet a year at full build-out; no new well (application pp.4, 13)"}
+    onsite: {solar_mw: 0, storage_mwh: 24000, firm_mw: 0, firm_fuel: null}   # BESS about 24 GWh at full build-out; "no on-site power plant, aside from BESS"
+    backup_generation: {mw: null, fuel: natural_gas}   # about 10 MW per building for critical loads only, pipeline gas (p.36)
+    cost_allocation: unknown          # SSVEC's stated position is direct assignment, but terms are not final and go to the ACC; runs all three
+    interconnection: null             # utility-owned substation and off-site transmission are under separate review; no voltage seen
+  - option_id: phase1_only
+    label: "First phase only, 1,500 MW (filed load)"
+    suggested_by: ruralsim
+    ticked_by_submitter: true         # sketch: RuralSim is both, so this is ticked
+    it_load_mw: 1500
+    cooling: dry
+    water_source: {kind: reclaimed}
+    onsite: {solar_mw: 0, storage_mwh: 6000, firm_mw: 0, firm_fuel: null}   # pro-rata assumption, not filed
+    backup_generation: {mw: null, fuel: natural_gas}
+    cost_allocation: unknown
+criteria:
+  set_by: ruralsim_defaults
+  grid_clean_seed_share: 0.9
+  rate_change_pct_max: 2.0
+  peak_day_share_of_low_flow_max: 0.10
+  annual_share_of_public_supply_max: 0.10
+  footprint_share_sfha_max: 0.10
+  nearest_fiber_hex_km_max: 5.0
+  county_fiber_providers_min: 2
+  worst_off_not_worse_off: true
+county_rules:
+  setback_m: null
+  noise_dba_day: null
+  noise_dba_night: null
+  height_m: 9.1                       # usual 30 ft limit; the request is up to 40 ft for computer buildings and 80 ft for cooling equipment and tanks
+  other: "Usual lot coverage 25%, requested 50%. Data-center construction normally 6 AM-7 PM weekdays; requested 24/7 with night lighting (blasting and pile driving stay daytime)."
+stated_not_checked:
+  announced_investment_usd: null      # press cites about $50B; not found in the county documents read
+  announced_jobs: "About 5,500 construction workers at peak; about 250 operations jobs in phase 1; about 1,000 permanent at full build-out including contractors (application p.4, 12)."
+  tax_terms: "Applicant projects $34M-$103M of new annual property tax and a one-time sales-tax benefit of about $250M, several subject to approvals (application pp.3-5). A development agreement with the Board of Supervisors is required before the first building permit."
+  abatement_terms: null
+  other: "Applicant says it will fund about $3.6B of grid and substation improvements (application p.3). The Attorney General's office says the facility could use nearly 20% of Arizona's power supply."
+seeds: 20
+
+# OPEN ITEMS before this could run
+# 1. Site: resolve geography_id to an H3 r8 cell from public geography (needs the h3 package in the
+#    engine environment) and check it against the tribal layer (D-420); not checked here.
+# 2. Load basis: decide whether it_load_mw takes the filed grid load or a derived IT load (see note).
+# 3. Interruptible service is not expressible. The card schema and power_flow treat site load as firm.
+#    Under SSVEC's terms the binding questions shift from "do lines overload" to how often and how long
+#    the load is curtailed, whether 24 GWh of storage rides through it, and who carries stranded cost if
+#    the load shrinks. A field such as `service: {firm | interruptible}` with curtailment hours would be
+#    a spec change (a D-entry), not part of this sketch.
+# 4. Scale: 1,500-6,000 MW is far beyond any co-op's sales here, so the rate module would run its
+#    large-load method (D-102 validity limit), never a pass.
+# 5. Fiscal: fiscal_facts and fiscal_ranges cover Texas and Kansas only (D-430, D-431); Arizona is empty.
+# 6. Read the staff memo and Exhibit A directly; the 13 conditions above come from press accounts.
