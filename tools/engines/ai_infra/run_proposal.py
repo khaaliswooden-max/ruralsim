@@ -209,8 +209,11 @@ def judge_card(ecard, rec):
         for p in parts:
             m, ps = run.judge(ecard, {"county": rec["county"], "site": {"note": ""},
                                       "scenarios": {name: {"summary": p}}})
-            misses += [{**x, "option_id": oid} for x in m]
-            passes += [{**x, "option_id": oid} for x in ps]
+            hyp = sc["scenario"].get("hypothetical_allocations") or {}
+            tag = lambda x: {**x, "option_id": oid, **({"hypothetical": hyp[x["allocation"]]}
+                                                          if x.get("allocation") in hyp else {})}
+            misses += [tag(x) for x in m]
+            passes += [tag(x) for x in ps]
     order = {"miss": 0, "indeterminate": 1, "blocked": 1, "not_applicable": 3}
     misses.sort(key=lambda m: order.get(m["status"], 2))
     return misses, passes
@@ -268,6 +271,10 @@ def comparison(rec, ecard, misses):
                     basis = "no build, same seed"
                 d = [a - b_ for a, b_ in zip(xs, base) if isinstance(a, (int, float)) and isinstance(b_, (int, float))]
                 row.update(difference_from_no_build=band(d), difference_basis=basis)
+            hyp = sc["scenario"].get("hypothetical_allocations") or {}
+            a = k.split(".")[1] if k.startswith("rate_impact.") else None
+            if a in hyp:
+                row["hypothetical"] = hyp[a]   # D-120: shown, never the default verdict
             rows[k] = row
         out[name] = {"option_id": oid, "misses_first": [m for m in misses if m.get("scenario") == name
                                                          and m["status"] != "not_applicable"],
