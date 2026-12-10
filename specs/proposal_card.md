@@ -62,6 +62,7 @@ The card is refused, with the reason given, if the site falls outside the county
 | Backup generators | no | MW and fuel. Recorded and listed under "not modelled" (emissions, noise). No module reads it yet. |
 | Who pays for grid upgrades | no | Direct assignment · large-load tariff · socialized · unknown. Unknown is judged under direct assignment and large-load tariff; socialized is computed and shown, labelled hypothetical, because federal law bars it for sites connecting on or after 2026-12-03 (D-120). |
 | Interconnection | no | A substation or voltage, only if it's in a public document. |
+| Large-load terms | no | Terms the law now allows (D-122, BAAJA sec. 229): share of peak on power that can be cut (0–1); a state rate premium or auction clearing premium in $/MWh, credited to other customers, with its basis (state rate · open season · competitive solicitation); exit liability (true by law for new sites); security posted, as a share of upgrade cost; an exit year for the stress case. Stated terms only; RuralSim never infers them. |
 
 **Suggested alternatives.** These are off by default, and each runs only if ticked:
 - first phase only
@@ -146,6 +147,13 @@ options:
     onsite: {solar_mw: 0, storage_mwh: 0, firm_mw: 0, firm_fuel: null}
     backup_generation: {mw: null, fuel: null}
     cost_allocation: unknown           # judged: direct_assignment, large_load_tariff; socialized shown as hypothetical (D-120)
+    large_load_terms:                  # optional, D-122; omit when none are stated
+      curtailable_share_of_peak: 0.2
+      premium_usd_per_mwh: 5.0
+      premium_basis: open_season       # state_rate | open_season | competitive_solicitation
+      exit_liability: true
+      financial_security_share_of_upgrades: 0.25
+      exit_year: 5                     # stress case only; omitted: 3-10 years
   - option_id: phase1_dry              # a suggested alternative, ticked by the submitter
     label: "First phase only, dry cooling"
     suggested_by: ruralsim

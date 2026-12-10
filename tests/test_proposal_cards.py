@@ -115,3 +115,28 @@ def test_judge_card_labels_hypothetical_allocation_and_keeps_it_out_of_the_defau
     seen.clear()
     m, _ = run_proposal.judge_card({}, rec)
     assert seen == ["socialized"] and all("D-120" in x["hypothetical"] for x in m if x.get("allocation"))
+
+
+@pytest.mark.parametrize("terms,reason", [
+    ({"curtailable_share_of_peak": 1.5}, "between 0 and 1"),
+    ({"premium_usd_per_mwh": 5}, "premium_basis"),
+    ({"premium_usd_per_mwh": -1, "premium_basis": "state_rate"}, "0 or more"),
+    ({"exit_year": 0}, "whole number"),
+    ({"exit_liability": "yes"}, "true or false"),
+    ({"surprise": 1}, "not a known term"),
+])
+def test_malformed_large_load_terms_refuse_the_card(terms, reason):
+    c = copy.deepcopy(card())
+    c["options"][1]["large_load_terms"] = terms
+    with pytest.raises(proposal.Refused) as e:
+        proposal.compile_card(c, "x")
+    assert any(reason in r for r in e.value.reasons)
+
+
+def test_large_load_terms_reach_the_scenario():
+    c = copy.deepcopy(card())
+    t = {"curtailable_share_of_peak": 0.2, "premium_usd_per_mwh": 4.0, "premium_basis": "competitive_solicitation"}
+    c["options"][1]["large_load_terms"] = t
+    e = proposal.compile_card(c, "x")
+    oid = c["options"][1]["option_id"]
+    assert all(s["large_load_terms"] == t for s in e["scenarios"] if s["option_id"] == oid)
