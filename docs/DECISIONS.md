@@ -625,7 +625,7 @@ The Bipartisan American Affordability and Jobs Act of 2026 (BAAJA; enrolled H.R.
 *Invalidated by:* enrolled text that differs from the summaries on any of the three checks above; S.5848 or a later law changing sec. 229; a FERC rule or court ruling on 201(f) entities or ERCOT; a proposal card for a site that connected before 2026-12-03 (judge it as a back-test site: all three splits).
 
 ## D-121 (2026-12-10, rollout step 2) — Enrolled-text check of Sec. 2107: the retail floor reaches co-ops, municipal utilities and ERCOT (corrects D-120's inferences 2 and 3)
-**Status: draft, awaiting Khaalis's approval.** D-120 stays as written; this entry records where the enrolled text differs from it.
+**Approved by Khaalis on 2026-12-10 (merge of PR #118).** D-120 stays as written; this entry records where the enrolled text differs from it.
 
 The word-for-word check D-120 required, made against the enrolled H.R. 2347 (Sec. 2107, the new FPA sec. 229 it adds, Sec. 2101 and Sec. 2118).
 
@@ -656,7 +656,7 @@ The word-for-word check D-120 required, made against the enrolled H.R. 2347 (Sec
 *Invalidated by:* S.5848 or a later law amending sec. 229 or sec. 201(b)(2); a FERC order or court ruling narrowing sec. 229's reach or its enforcement against retail rates.
 
 ## D-122 (2026-12-10, rollout step 2) — Large-load terms: four cost levers from sec. 229 on proposal cards
-**Status: draft, awaiting Khaalis's approval.** Builds the levers D-120 specified, on the reach D-121 confirmed: since sec. 229 binds every electric utility, these terms are available to any state commission, co-op board or city council, inside or outside ERCOT.
+**Approved by Khaalis on 2026-12-10 (merge of PR #118).** Builds the levers D-120 specified, on the reach D-121 confirmed: since sec. 229 binds every electric utility, these terms are available to any state commission, co-op board or city council, inside or outside ERCOT.
 
 **Card.** An optional `large_load_terms` block on a build option, `stated` only (RuralSim never infers a term):
 - `curtailable_share_of_peak` (0–1), from sec. 229(c)(1)(E) and the non-firm discount in Sec. 2107(a)(3)(A)(i)(III).
