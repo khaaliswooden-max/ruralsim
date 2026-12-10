@@ -30,8 +30,8 @@ DEFAULT_ALLOCATIONS = ("direct_assignment", "large_load_tariff")
 HYPOTHETICAL_ALLOCATIONS = {
     "socialized": ("hypothetical (D-120): for a site interconnecting on or after 2026-12-03, federal law "
                    "(BAAJA, new FPA sec. 229) bars recovering its retail incremental cost from other customers. "
-                   "Shown as a stress case, not a lawful default. The bar's reach to electric cooperatives and "
-                   "municipal utilities (FPA sec. 201(f)) and inside ERCOT is unsettled; see D-120."),
+                   "Shown as a stress case, not a lawful default. The bar binds every electric utility, including "
+                   "cooperatives, municipal utilities and ERCOT utilities (FPA sec. 201(b)(2) as amended; D-121)."),
 }
 FORBIDDEN_SITE_KEYS = {"address", "street", "street_address", "parcel", "parcel_id", "parcel_number", "apn",
                        "owner", "owner_name", "landowner", "lat", "lon", "latitude", "longitude"}

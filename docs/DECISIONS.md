@@ -623,3 +623,34 @@ The Bipartisan American Affordability and Jobs Act of 2026 (BAAJA; enrolled H.R.
 - *Follow-up bill.* S.5848, a second manager's amendment, passed the Senate by unanimous consent on 2026-12-03 and needs the House. It would exclude internet-access, cable and telecommunications facilities from "computational load site" (Akin Gump; Hill Heat). If enacted it narrows coverage; it does not change this decision.
 
 *Invalidated by:* enrolled text that differs from the summaries on any of the three checks above; S.5848 or a later law changing sec. 229; a FERC rule or court ruling on 201(f) entities or ERCOT; a proposal card for a site that connected before 2026-12-03 (judge it as a back-test site: all three splits).
+
+## D-121 (2026-12-10, rollout step 2) — Enrolled-text check of Sec. 2107: the retail floor reaches co-ops, municipal utilities and ERCOT (corrects D-120's inferences 2 and 3)
+**Status: draft, awaiting Khaalis's approval.** D-120 stays as written; this entry records where the enrolled text differs from it.
+
+The word-for-word check D-120 required, made against the enrolled H.R. 2347 (Sec. 2107, the new FPA sec. 229 it adds, Sec. 2101 and Sec. 2118).
+
+**What matches D-120.**
+- *Deadlines.* Sec. 2107(a)(3)(A): "Not later than 90 days after the date of enactment of this Act, the Commission shall— (i) revise the 1994 transmission pricing policy statement … and (ii) issue a notice of proposed rulemaking". (B): "Not later than 1 year after the date on which the notice of proposed rulemaking … is issued, the Commission shall issue a final rule". Enactment 2026-12-03, so the policy statement and proposed rule are due by 2027-03-03.
+- *Non-firm.* (a)(3)(A)(i)(III): "a lower cost of transmission service for eligible computational load customers … that elect non-firm transmission service".
+- *Who decides eligibility.* (a)(2)(F): "eligible computational load customer" has "the meaning given the term by the Commission by rule or order".
+- *The floor.* Sec. 229(b)(1): "No portion of the retail incremental cost may be allocated to, or recovered in the rates of, any customer other than a computational load owner or a computational load operator."
+- *Exit, security, state tools.* 229(b)(3) continuing recovery on exit; 229(b)(4) "an electric utility shall require … reasonable financial assurances or contributions" before building or upgrading; 229(c)(1)(A)–(E) rates above embedded and incremental cost, crediting the excess to other customers, open seasons or competitive solicitations awarded by "greatest benefit to other ratepayers on a net present value basis", new-generation conditions, and limited transmission service categories; 229(d) a separate, less favorable class.
+- *Applicability.* 229(f)(1): "Subsections (b) and (c) apply to any computational load site that interconnects on or after the date of enactment of this section." 229(f)(2): arrangements a State approved before enactment "shall remain in effect", subject to State revision.
+- *No megawatt threshold* anywhere in Sec. 2107.
+
+**What differs.**
+1. **The retail floor binds co-ops and municipal utilities (D-120 inference 2 was wrong).** Sec. 2118(a)(1) amends FPA sec. 201(b)(2) by striking "and 222" and inserting "222, 225, 226, 226A, 227, 228, **229**, 230, 231, 232, 233, and 234". Sec. 201(b)(2) opens "Notwithstanding subsection (f)" and makes the listed sections apply to the entities they describe, with Commission jurisdiction to carry out and enforce them. Sec. 229's duties fall on the "electric utility", which FPA sec. 3(22) defines as including "an entity described in section 824(f)". So 201(f)'s "unless such provision makes specific reference thereto" carve-out does not shield co-ops or municipal utilities from sec. 229.
+2. **No ERCOT carve-out in sec. 229, by design (D-120 inference 3 understated it).** Where Congress meant to exclude ERCOT or 201(f) entities in this bill it said so: amended FPA sec. 216(k)(1), "This section shall not apply within the area referred to in section 212(k)(2)(A)" (ERCOT), repeated for sec. 225; and sec. 231(f), whose requirements "shall be voluntary with respect to distribution utilities that are entities described in section 201(f)". Sec. 229 has neither. An ERCOT utility is an electric utility, so the floor applies to it too.
+3. **The retail definition has no bulk-power-system prong.** Sec. 2107(a)(2)(E) (transmission) requires the site be "supplied through electrical equipment that is connected to the bulk-power system"; sec. 229(a)(4) (retail) does not. The retail floor therefore covers a distribution-served data center as well.
+
+**What still limits it (text).** Sec. 229(e)(1): "Nothing in this section expands or diminishes the jurisdiction of the Commission or any State". Sec. 2118(b): nothing in the title "grants authority to the Federal Energy Regulatory Commission … over sales of electric energy at retail or the local distribution of electricity." Inference: FERC can enforce sec. 229 as a duty (via 201(b)(2)) but cannot set the retail rates; the PUCT, a co-op board or a city council still sets them and must keep them within the floor. How FERC enforcement works against a retail rate is untested.
+
+**Transmission pricing (Sec. 2107(a)) in ERCOT: D-120 inference 1 stands.** It is directed at "public utilities and transmitting utilities" and FERC's 1994 policy statement; ERCOT transmission rates are not on file with FERC (sec. 229(a)(8) ties "transmission service category" to "a tariff on file with the Commission"). Inference, unchanged: little practical reach inside ERCOT.
+
+**Decision.**
+- The D-120 default is unchanged and now rests on firmer ground: for a site interconnecting on or after 2026-12-03, socialized cost is barred whoever the utility is, inside or outside ERCOT.
+- The `hypothetical` label in `tools/engines/ai_infra/proposal.py` is corrected: it no longer says the reach to co-ops, municipal utilities and ERCOT is unsettled.
+- Texas briefs (Eastland, Hill): the federal floor does protect residents of co-op- and municipal-served areas as written; what is uncertain is enforcement, not coverage. Briefs say that.
+- S.5848 (Senate-passed 2026-12-03, House pending) is not in the enrolled text and changes nothing here.
+
+*Invalidated by:* S.5848 or a later law amending sec. 229 or sec. 201(b)(2); a FERC order or court ruling narrowing sec. 229's reach or its enforcement against retail rates.
