@@ -76,3 +76,42 @@ def test_fiscal_facts_ks_and_null_elsewhere(monkeypatch):
     assert "absence is not evidence" in f["local_agreements_found"]["label"]
     f, ent = fiscal.build("01131", "AL")
     assert f is None and "not yet built" in ent[0]["topic"]
+
+
+def test_unknown_cost_split_is_judged_under_lawful_splits_and_socialized_is_hypothetical():
+    """D-120: new sites fall under BAAJA's retail floor, so unknown no longer judges socialized cost."""
+    e = proposal.compile_card(card(), "x")
+    built = [s for s in e["scenarios"] if not s.get("no_build")]
+    assert built and all(s["allocations"] == ["direct_assignment", "large_load_tariff"] for s in built)
+    assert all("D-120" in s["hypothetical_allocations"]["socialized"] for s in built)
+    c = copy.deepcopy(card())
+    c["options"][1]["cost_allocation"] = "socialized"        # a submitter may still ask; it stays labelled
+    s = next(x for x in proposal.compile_card(c, "x")["scenarios"] if x["option_id"] == c["options"][1]["option_id"])
+    assert s["allocations"] == ["socialized"] and "socialized" in s["hypothetical_allocations"]
+
+
+def test_judge_card_labels_hypothetical_allocation_and_keeps_it_out_of_the_default_verdict(monkeypatch):
+    from tools.engines.ai_infra import run, run_proposal
+    seen = []
+
+    def fake_judge(ecard, rec):
+        (sc,) = rec["scenarios"].values()
+        ri = sc["summary"].get("rate_impact")
+        if ri is None:
+            return [], []
+        seen.extend(ri)
+        return [{"scenario": "s", "allocation": a, "status": "miss"} for a in ri], []
+    monkeypatch.setattr(run, "judge", fake_judge)
+    hyp = dict(proposal.HYPOTHETICAL_ALLOCATIONS)
+    rec = {"county": {"fips5": "20019"},
+           "scenarios": {"s": {"scenario": {"option_id": "o", "allocations": ["direct_assignment", "large_load_tariff"],
+                                            "hypothetical_allocations": hyp},
+                               "summary": {"power_rates": {"rate_impact": {a: {} for a in proposal.ALLOCATIONS}},
+                                           "cooling_water": run_proposal.NOT_APPLICABLE,
+                                           "flood": run_proposal.NOT_APPLICABLE, "fiber": run_proposal.NOT_APPLICABLE}}}}
+    m, _ = run_proposal.judge_card({}, rec)
+    assert "socialized" not in seen
+    rec["scenarios"]["s"]["scenario"]["allocations"] = ["socialized"]
+    seen.clear()
+    m, _ = run_proposal.judge_card({}, rec)
+    assert seen == ["socialized"] and all("D-120" in x["hypothetical"] for x in m if x.get("allocation"))

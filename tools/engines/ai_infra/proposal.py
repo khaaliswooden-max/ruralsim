@@ -22,6 +22,17 @@ from tools.engines.ai_infra import gate
 MODULES = ["power_flow", "rate_impact", "cooling_water", "flood", "fiber"]
 COOLING = ("evaporative", "adiabatic_hybrid", "dry")
 ALLOCATIONS = ("direct_assignment", "large_load_tariff", "socialized")
+# D-120: BAAJA (signed 2026-12-03) new FPA sec. 229 bars recovering a computational load site's retail
+# incremental cost from other customers, for sites interconnecting on or after enactment. A proposal card
+# is a new site, so an unknown cost split is judged under the two splits the law allows. Socialized cost
+# is still computed and shown, labelled hypothetical; back-tests (pre-law sites) are unchanged.
+DEFAULT_ALLOCATIONS = ("direct_assignment", "large_load_tariff")
+HYPOTHETICAL_ALLOCATIONS = {
+    "socialized": ("hypothetical (D-120): for a site interconnecting on or after 2026-12-03, federal law "
+                   "(BAAJA, new FPA sec. 229) bars recovering its retail incremental cost from other customers. "
+                   "Shown as a stress case, not a lawful default. The bar's reach to electric cooperatives and "
+                   "municipal utilities (FPA sec. 201(f)) and inside ERCOT is unsettled; see D-120."),
+}
 FORBIDDEN_SITE_KEYS = {"address", "street", "street_address", "parcel", "parcel_id", "parcel_number", "apn",
                        "owner", "owner_name", "landowner", "lat", "lon", "latitude", "longitude"}
 POLITICAL = re.compile(r"\b(party|partisan|vote[sd]?|voter|election|democrat\w*|republican\w*|ballot|turnout)\b", re.I)
@@ -162,7 +173,8 @@ def compile_card(card, sha256) -> dict:
                 scenarios.append({"name": name, "option_id": oid, "it_load_mw": float(mw), "cooling": c,
                                   "onsite": {k: v for k, v in (o.get("onsite") or {}).items()
                                              if k in ("solar_mw", "storage_mwh", "firm_mw") and v},
-                                  "allocations": list(ALLOCATIONS) if alloc == "unknown" else [alloc],
+                                  "allocations": list(DEFAULT_ALLOCATIONS) if alloc == "unknown" else [alloc],
+                                  "hypothetical_allocations": dict(HYPOTHETICAL_ALLOCATIONS),
                                   "site": site, "phase": ph,
                                   "water_source": o.get("water_source"), "backup_generation": o.get("backup_generation")})
         options.append({"option_id": oid, "label": o.get("label"), "is_no_build": False, "scenario_name": names,

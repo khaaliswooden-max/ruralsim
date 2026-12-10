@@ -60,7 +60,7 @@ The card is refused, with the reason given, if the site falls outside the county
 | Water source | yes | Public water system (named from the county's list) · groundwater (aquifer, if known) · surface water (stream, if known) · reclaimed · none (dry) · unknown. |
 | On-site generation | no | Solar MW, storage MWh, firm MW and fuel. |
 | Backup generators | no | MW and fuel. Recorded and listed under "not modelled" (emissions, noise). No module reads it yet. |
-| Who pays for grid upgrades | no | Direct assignment · large-load tariff · socialized · unknown. Unknown runs all three. |
+| Who pays for grid upgrades | no | Direct assignment · large-load tariff · socialized · unknown. Unknown is judged under direct assignment and large-load tariff; socialized is computed and shown, labelled hypothetical, because federal law bars it for sites connecting on or after 2026-12-03 (D-120). |
 | Interconnection | no | A substation or voltage, only if it's in a public document. |
 
 **Suggested alternatives.** These are off by default, and each runs only if ticked:
@@ -77,7 +77,7 @@ Tick "use RuralSim defaults", or replace any of them. The card records which app
 | Channel | Default bar (from the card that set it) |
 |---|---|
 | Grid | No voltage or thermal violation in at least 90% of seeds (EXP-0011, D-101) |
-| Rates, lowest-income households | p50 rate change ≤ 2% for every candidate utility under every cost allocation (EXP-0011). Above the D-102 site-share limit the result is indeterminate, never a pass. |
+| Rates, lowest-income households | p50 rate change ≤ 2% for every candidate utility under every cost allocation judged for the card (EXP-0011; D-120: socialized is shown, not judged, unless the submitter chose it). Above the D-102 site-share limit the result is indeterminate, never a pass. |
 | Water | p50 peak-day draw ≤ 10% of the source gauge's dry-season low flow, and p50 annual draw ≤ 10% of county public supply (EXP-0012, D-106) |
 | Flood | Site outside the 1% annual-chance zone, and p50 footprint share in it ≤ 10% (EXP-0013, D-107) |
 | Fiber | Nearest fiber hexagon within 5 km and at least 2 county providers (EXP-0014, D-108). Shown, but this one bears on site viability more than on residents. |
@@ -145,7 +145,7 @@ options:
     water_source: {kind: public_system, pwsid_or_name: null}
     onsite: {solar_mw: 0, storage_mwh: 0, firm_mw: 0, firm_fuel: null}
     backup_generation: {mw: null, fuel: null}
-    cost_allocation: unknown           # runs all three
+    cost_allocation: unknown           # judged: direct_assignment, large_load_tariff; socialized shown as hypothetical (D-120)
   - option_id: phase1_dry              # a suggested alternative, ticked by the submitter
     label: "First phase only, dry cooling"
     suggested_by: ruralsim
