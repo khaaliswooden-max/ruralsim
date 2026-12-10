@@ -124,6 +124,12 @@ scenario_inputs:
   onsite_generation: {provenance: hypothetical, fields: [solar_mw, storage_mwh, firm_mw], default: {solar_mw: 0, storage_mwh: 0, firm_mw: 0}}
   cost_allocation: {provenance: hypothetical, values: [direct_assignment, large_load_tariff, socialized],
                     note: "who pays for grid upgrades and on-site generation; run all three unless the card fixes one. Proposal cards (new sites, D-120): unknown is judged under direct_assignment and large_load_tariff; socialized is computed and labelled hypothetical. Back-test and experiment cards unchanged."}
+  large_load_terms: {provenance: stated, card_kinds: [proposal_card],
+                     fields: [curtailable_share_of_peak, premium_usd_per_mwh, premium_basis, exit_liability,
+                              financial_security_share_of_upgrades, exit_year],
+                     note: "D-122 (BAAJA sec. 229 levers). Curtailable share scales the unrecovered-capacity term only;
+                            premium x grid MWh is credited to other customers; exit stress is reported as ends over
+                            params/large_load_terms_assumed.yaml, never scored. Absent: every result unchanged."}
   # --- D-111: fields a proposal card can set. Experiment and back-test cards
   # --- keep the fields above unchanged; these are optional and ignored when absent.
   site_resolution:  {provenance: hypothetical, values: [point, h3_r8, blockgroup_2020, plss_section],

@@ -654,3 +654,26 @@ The word-for-word check D-120 required, made against the enrolled H.R. 2347 (Sec
 - S.5848 (Senate-passed 2026-12-03, House pending) is not in the enrolled text and changes nothing here.
 
 *Invalidated by:* S.5848 or a later law amending sec. 229 or sec. 201(b)(2); a FERC order or court ruling narrowing sec. 229's reach or its enforcement against retail rates.
+
+## D-122 (2026-12-10, rollout step 2) — Large-load terms: four cost levers from sec. 229 on proposal cards
+**Status: draft, awaiting Khaalis's approval.** Builds the levers D-120 specified, on the reach D-121 confirmed: since sec. 229 binds every electric utility, these terms are available to any state commission, co-op board or city council, inside or outside ERCOT.
+
+**Card.** An optional `large_load_terms` block on a build option, `stated` only (RuralSim never infers a term):
+- `curtailable_share_of_peak` (0–1), from sec. 229(c)(1)(E) and the non-firm discount in Sec. 2107(a)(3)(A)(i)(III).
+- `premium_usd_per_mwh` (≥ 0) with `premium_basis`: `state_rate` (229(c)(1)(A)–(B)), `open_season` or `competitive_solicitation` (229(c)(1)(C)).
+- `exit_liability` (true or false; true is the law for a new site, 229(b)(3)).
+- `financial_security_share_of_upgrades` (0–1), from 229(b)(4).
+- `exit_year` (whole years ≥ 1) for the stress case.
+A malformed block refuses the card with the reason, never patched.
+
+**Engine** (`rate_impact.run`, new `terms` argument; `None` gives every earlier result bit for bit).
+- *Curtailable share* scales the unrecovered-capacity term by (1 − share). The grid screen still solves the full peak: a curtailment contract does not change the physical load the feeder sees when it is not curtailed, so the screen stays conservative.
+- *Premium* × the site's annual grid energy is a credit to other customers, a new `premium_credit` component, applied in the main model and in the large-load class output.
+- *Exit stress.* The site's own share of upgrade cost (cap × (1 − allocation share)) still unrecovered at the exit year, straight line over the recovery period, less posted security. Reported as `exit_stress`: `stranded_cost_to_others_usd` (zero when the site is liable, as the law requires) and `if_owner_defaults_usd` (what security alone leaves), each as `{low, high}` with the inputs behind each end. Not scored: the engine has no default probability.
+- *No new draws.* Lever arithmetic runs after the seed draws, and the exit stress uses the ends of `params/large_load_terms_assumed.yaml` (recovery 20–40 years, exit year 3–10 when none is stated; all `assumed`). That file has its own `params_large_load_terms_sha256`, so `params_sha256` and every earlier grid, rate and water result stay unchanged.
+
+**What is still not modelled.** The size of a state premium or auction clearing price (stated only); how a competitive solicitation ranks bidders; any change to grid upgrades from curtailment; the probability that an owner defaults.
+
+**Checked.** 7 new tests (lever arithmetic, the exit-stress ends, unchanged results with no terms, 6 refusals, terms reaching the scenario); `tests/test_ai_infra.py` and `tests/test_proposal_cards.py` 48 passed. The 7 failures elsewhere in `tests/` (`test_canary_fixes.py`, `test_mirror_fiscal_rates.py`) fail identically on `main` in this sandbox and are not touched by this change. No end-to-end card run (R2 not reachable here).
+
+*Invalidated by:* a FERC rule that defines non-firm service so that curtailment changes required upgrades (then move the curtailable share into the grid screen); an observed default or stranded-cost case that supports a probability; S.5848 or a later law amending sec. 229.

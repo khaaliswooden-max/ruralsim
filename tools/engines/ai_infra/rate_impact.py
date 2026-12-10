@@ -157,12 +157,12 @@ LARGE_LOAD_METHOD = (
     "share by energy, as in the main model")
 
 
-def large_load(cases, cap, crf, alloc, share, rev, bill, inc, site_share):
+def large_load(cases, cap, crf, alloc, share, rev, bill, inc, site_share, premium=0.0):
     """Rate effect for a site above the validity limit (D-102), from the same draws as the main model.
     Valid at any site share: nothing in it scales with the site's sales."""
     by_case = {}
     for name, retail in cases.items():
-        net = cap * crf * alloc * retail
+        net = cap * crf * alloc * retail - premium
         d_rate = 100 * net * share / rev
         d_bill = bill * d_rate / 100
         by_case[name] = {"lowest_quintile_rate_change_pct": d_rate, "lowest_quintile_bill_change_usd_per_yr": d_bill,
@@ -175,8 +175,39 @@ def large_load(cases, cap, crf, alloc, share, rev, bill, inc, site_share):
     return out
 
 
-def run(cands, upgrades, site, onsite, allocation, acs_row, cfg, rng):
-    """site: {peak_mw_net, grid_mwh}. Returns one result per candidate utility."""
+TERMS_BASES = ("state_rate", "open_season", "competitive_solicitation")
+TERMS_METHOD = (
+    "D-122 (BAAJA sec. 229 levers): curtailable_share_of_peak removes that share of the site's peak from "
+    "the unrecovered-capacity term (the grid screen still uses the full peak); premium_usd_per_mwh x the "
+    "site's grid energy is credited to other customers (sec. 229(b)(2), (c)(1)(B)); exit stress: the site's "
+    "own share of upgrade cost still unrecovered at the exit year (straight line), less posted security. "
+    "With exit liability (sec. 229(b)(3)) a solvent owner keeps paying, so others pay nothing; "
+    "`if_owner_defaults` is what security alone leaves.")
+
+
+def _exit_stress(cap, alloc, terms, llp):
+    """Ends over the assumption box; no draws. Upgrade cost the site carries is cap * (1 - alloc)."""
+    site_cap = cap * (1.0 - alloc)
+    sec = terms.get("financial_security_share_of_upgrades") or 0.0
+    ks = [terms["exit_year"]] if terms.get("exit_year") else llp["exit_year"]
+    vals = []
+    for n in llp["upgrade_recovery_years"]:
+        for k in ks:
+            unrec = max(0.0, 1.0 - k / n) * site_cap
+            vals.append((max(0.0, unrec - sec * site_cap), {"recovery_years": n, "exit_year": k}))
+    lo, hi = min(vals, key=lambda v: v[0]), max(vals, key=lambda v: v[0])
+    liable = terms.get("exit_liability", True)
+    return {"exit_liability": liable,
+            "stranded_cost_to_others_usd": ({"low": 0.0, "high": 0.0} if liable
+                                            else {"low": lo[0], "high": hi[0]}),
+            "if_owner_defaults_usd": {"low": lo[0], "high": hi[0]},
+            "inputs_at_low": lo[1], "inputs_at_high": hi[1],
+            "security_share_of_upgrades": sec, "provenance": "assumed ends; not scored"}
+
+
+def run(cands, upgrades, site, onsite, allocation, acs_row, cfg, rng, terms=None, llp=None):
+    """site: {peak_mw_net, grid_mwh}. Returns one result per candidate utility.
+    terms: a proposal card's `large_load_terms` (D-122); None leaves every result as before."""
     r = cfg["rates"]
     r_cost, rng = rng.spawn(2)
     cap, items = upgrade_cost_usd(upgrades, cfg, r_cost)
@@ -185,6 +216,9 @@ def run(cands, upgrades, site, onsite, allocation, acs_row, cfg, rng):
              "socialized": 1.0}[allocation]
     capacity = site["peak_mw_net"] * u(rng, r["capacity_cost_usd_per_mw_yr"]) * u(rng, r["capacity_cost_unrecovered_share"])
     margin_share = u(rng, r["margin_on_new_sales_share"])
+    terms = terms or {}
+    capacity *= 1.0 - (terms.get("curtailable_share_of_peak") or 0.0)   # after the draws: streams unchanged
+    premium = site["grid_mwh"] * (terms.get("premium_usd_per_mwh") or 0.0)
     q1_share = u(rng, r["lowest_quintile_kwh_share"])
     inc = q1_income(acs_row, rng)
     dist_share = u(rng, r["retail_share_if_distribution_only"])
@@ -211,7 +245,7 @@ def run(cands, upgrades, site, onsite, allocation, acs_row, cfg, rng):
         bill = kwh * q1_share * rate
         by_case = {}
         for name, retail in cases.items():
-            net = cap * crf * alloc * retail + capacity - margin
+            net = cap * crf * alloc * retail + capacity - margin - premium
             d_rate = 100 * net * share / rev
             d_bill = bill * d_rate / 100
             by_case[name] = {
@@ -221,7 +255,8 @@ def run(cands, upgrades, site, onsite, allocation, acs_row, cfg, rng):
                 "lowest_quintile_energy_cost_share_change_pp": (100 * d_bill / inc) if inc else INCOME_MISSING,
                 "net_annual_cost_to_customers_usd": net,
                 "components_usd_per_yr": {"upgrades": cap * crf * alloc * retail, "capacity_unrecovered": capacity,
-                                          "margin_on_site_sales": -margin}}
+                                          "margin_on_site_sales": -margin,
+                                          **({"premium_credit": -premium} if terms else {})}}
         # Headline fields: the single case, or, when ownership is unknown, the case with the larger
         # rate change (the upper end of the range). The range itself is in `cases` (D-110).
         top = max(by_case.values(), key=lambda v: v["lowest_quintile_rate_change_pct"])
@@ -233,7 +268,7 @@ def run(cands, upgrades, site, onsite, allocation, acs_row, cfg, rng):
         if owner is None:
             x["cases"] = by_case
         if x["outside_validity"]:
-            x["large_load"] = large_load(cases, cap, crf, alloc, share, rev, bill, inc, site_share)
+            x["large_load"] = large_load(cases, cap, crf, alloc, share, rev, bill, inc, site_share, premium)
         res.append(x)
     draws = {"capital_recovery_factor": crf, "allocation_ratepayer_share": alloc,
              "margin_on_new_sales_share": margin_share, "lowest_quintile_kwh_share": q1_share,
@@ -242,4 +277,6 @@ def run(cands, upgrades, site, onsite, allocation, acs_row, cfg, rng):
     return {"upgrade_capex_usd": cap, "upgrade_items": items, "crf": crf, "allocation": allocation, "draws": draws,
             "allocation_ratepayer_share": alloc, "q1_mean_income_usd": inc, "per_utility": res,
             "onsite_capex_usd_site_owned": onsite.get("capex_usd", 0.0),
-            "local_tax_effect": "not_modelled"}
+            "local_tax_effect": "not_modelled",
+            **({"large_load_terms": {"applied": terms, "method": TERMS_METHOD,
+                                     "exit_stress": _exit_stress(cap, alloc, terms, llp)}} if terms else {})}

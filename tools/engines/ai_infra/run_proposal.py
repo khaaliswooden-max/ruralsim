@@ -26,6 +26,8 @@ from tools.engines.ai_infra import (cooling_water, data, fiber, fiscal, fiscal_r
 from tools.engines.ai_infra.run import band
 
 NOT_APPLICABLE = "not applicable: no build places no site"
+LLP_PATH = run.HERE / "params" / "large_load_terms_assumed.yaml"   # D-122; own sha, params_sha256 unchanged
+LLP = yaml.safe_load(LLP_PATH.read_text())
 
 
 def _site_xy(county, f_enu, site):
@@ -133,7 +135,8 @@ def run_card(ecard, seeds, cfg, activsg):
                 if pfo.get("status") == "computed":
                     rates[alloc] = rate_impact.run(cands, pfo.get("required_upgrades"),
                                                    {"peak_mw_net": 0.0 if nb else net_peak, "grid_mwh": 0.0 if nb else grid_mwh},
-                                                   {"capex_usd": onsite_capex}, alloc, arow, cfg, rr)
+                                                   {"capex_usd": onsite_capex}, alloc, arow, cfg, rr,
+                                                   terms=None if nb else sc.get("large_load_terms"), llp=LLP)
                 else:
                     rates[alloc] = {"status": "blocked", "reason": f"power_flow {pfo.get('status')}"}
             seed_rec = {"seed": seed, "inputs": {"it_load_mw": it, "pue": pue, "facility_load_factor": lf,
@@ -298,6 +301,7 @@ def main(argv=None):
             "engine": "tools/engines/ai_infra", "engine_version": run.git_commit(), "spec_version": run.SPEC_VERSION,
             "params_sha256": run.sha(run.HERE / "params" / "assumed.yaml"),
             "activsg_sha256": run.sha(run.HERE / "params" / "activsg_distributions.json"),
+            "params_large_load_terms_sha256": run.sha(LLP_PATH),
             "environment": run.environment(), "card_sha256": sha}
     recs, status = [], "run"
     try:

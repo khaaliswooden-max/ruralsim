@@ -75,6 +75,34 @@ def site_of(card, option) -> dict:
             "location_basis": s.get("location_basis")}
 
 
+TERMS_KEYS = {"curtailable_share_of_peak", "premium_usd_per_mwh", "premium_basis", "exit_liability",
+              "financial_security_share_of_upgrades", "exit_year"}
+
+
+def terms_problems(o) -> list[str]:
+    """D-122: `large_load_terms` must be well formed; a malformed block refuses the card, never patched."""
+    t = o.get("large_load_terms")
+    if t is None:
+        return []
+    oid = o.get("option_id")
+    if not isinstance(t, dict) or o.get("is_no_build"):
+        return [f"option {oid}: large_load_terms must be a mapping on a build option"]
+    why = [f"option {oid}: large_load_terms.{k} is not a known term" for k in sorted(set(t) - TERMS_KEYS)]
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+    for k in ("curtailable_share_of_peak", "financial_security_share_of_upgrades"):
+        if k in t and not (num(t[k]) and 0 <= t[k] <= 1):
+            why.append(f"option {oid}: large_load_terms.{k} must be between 0 and 1")
+    if "premium_usd_per_mwh" in t and not (num(t["premium_usd_per_mwh"]) and t["premium_usd_per_mwh"] >= 0):
+        why.append(f"option {oid}: large_load_terms.premium_usd_per_mwh must be 0 or more")
+    if "premium_usd_per_mwh" in t and t.get("premium_basis") not in ("state_rate", "open_season", "competitive_solicitation"):
+        why.append(f"option {oid}: large_load_terms.premium_basis must be state_rate, open_season or competitive_solicitation")
+    if "exit_liability" in t and not isinstance(t["exit_liability"], bool):
+        why.append(f"option {oid}: large_load_terms.exit_liability must be true or false")
+    if "exit_year" in t and not (isinstance(t["exit_year"], int) and not isinstance(t["exit_year"], bool) and t["exit_year"] >= 1):
+        why.append(f"option {oid}: large_load_terms.exit_year must be a whole number of years, 1 or more")
+    return why
+
+
 def validate(card) -> list[str]:
     """Reasons to refuse, in the spec's order. Empty means the card may compile."""
     why = []
@@ -109,6 +137,8 @@ def validate(card) -> list[str]:
         elif not (isinstance(s["geography_id"], str) and h3.is_valid_cell(s["geography_id"])
                   and h3.get_resolution(s["geography_id"]) == 8):
             why.append(f"option {o.get('option_id')}: {s['geography_id']!r} is not a valid H3 resolution-8 cell")
+    for o in opts:
+        why += terms_problems(o)
     crit = card.get("criteria") or {}
     if crit.get("worst_off_not_worse_off") is not True:
         why.append("the worst-off rule cannot be turned off (worst_off_not_worse_off must be true)")
@@ -175,6 +205,7 @@ def compile_card(card, sha256) -> dict:
                                              if k in ("solar_mw", "storage_mwh", "firm_mw") and v},
                                   "allocations": list(DEFAULT_ALLOCATIONS) if alloc == "unknown" else [alloc],
                                   "hypothetical_allocations": dict(HYPOTHETICAL_ALLOCATIONS),
+                                  "large_load_terms": o.get("large_load_terms"),
                                   "site": site, "phase": ph,
                                   "water_source": o.get("water_source"), "backup_generation": o.get("backup_generation")})
         options.append({"option_id": oid, "label": o.get("label"), "is_no_build": False, "scenario_name": names,
