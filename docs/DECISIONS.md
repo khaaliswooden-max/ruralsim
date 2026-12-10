@@ -591,7 +591,7 @@ Each county's 3D viewer now shows what covers the ground and where the standing 
 *Invalidated by:* an NLCD or other land-cover mirror that also covers Alaska and Hawaii, or a measured D-500 regression.
 
 ## D-120 (2026-12-10, rollout step 2) — Cost split after the federal large-load law: socialized cost becomes a labelled hypothetical for new sites
-**Status: draft, awaiting Khaalis's approval. Nothing here is merged until he approves.**
+**Approved by Khaalis on 2026-12-10 (merge of PR #117).** The verbatim check of the enrolled text listed under "Sources and limits" was still open at approval; if it finds a difference, record it as a new entry.
 
 The Bipartisan American Affordability and Jobs Act of 2026 (BAAJA; enrolled H.R. 2347, signed 2026-12-03) Sec. 2107 changes who may pay for serving a data center. Proposal cards screen new sites, and until now they ran socialized cost by default whenever the cost split was unknown (`cost_allocation: unknown` ran all three splits and judged all three). For a site that connects after enactment, that default now models a split the law bars where it applies.
 
