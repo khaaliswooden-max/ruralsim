@@ -1,6 +1,7 @@
 # SKETCH. Not submitted, not run, not a request from anyone, not published as a screen.
 # A scenario outline for Cochise County AZ case SU26-22 (SpaceX / Tombstone Resources), written
-# 2026-12-07 from public documents, two days before the Planning and Zoning Commission hearing.
+# 2026-12-07 from public documents, two days before the Planning and Zoning Commission hearing;
+# updated 2026-12-12 with the commission's Dec 9 decision from the county's own record.
 # It follows the proposal-card machine form (specs/proposal_card.md v0.2/v0.3) so it can become a
 # real card later. As written it would be REFUSED by proposal.validate(): the site cell is not
 # resolved yet (site_default.geography_id is null). See OPEN ITEMS at the end before any run.
@@ -14,33 +15,48 @@ supersedes: null
 run_kind: proposal_card
 grade: SPECULATIVE
 sketch: true
-information_cutoff: "2026-12-07"
+information_cutoff: "2026-12-12"
 decision:
   county_fips5: "04003"               # Cochise County, AZ (RUCC 2023: 3, metro)
   public_body: "Cochise County Planning and Zoning Commission"
   kind: rezoning_permit               # special use authorization, case SU26-22, Sec. 2.51.040 (Ord. 26-09), RU-4 Rural zoning
   date: "2026-12-09"                  # 2:00 PM MST, Bisbee and online
-  stage: hearing_scheduled
+  stage: decided                      # approved with 13 conditions, 7-2, 2026-12-09 (county Data Centers page, updated 2026-12-11)
+  pending_public_decision: true      # explicit until the appeal window closes: appeals to the Board of Supervisors
+                                     # are due by 2026-12-24 5:00 PM MST (15-day period). Drop this line after that
+                                     # if no appeal is filed, and the stage derives false.
   public_documents:
+    - https://www.cochise.az.gov/1014/Data-Centers                 # county status page: approved with conditions, 7-2, appeal deadline
+    - https://www.cochise.az.gov/DocumentCenter/View/29535         # Exhibit A, conditions of approval (county copy)
     - https://www.cochise.az.gov/DocumentCenter/View/29426/SU26-22-Application-November-30-2026-PDF
     - https://www.cochise.az.gov/DocumentCenter/View/29401   # SSVEC CEO letter to the county, 2026-11-30
     - https://public.destinyhosted.com/cochidocs/2026/PZC/20261209_3377/9904_01%20SU26-22%20Staff%20Memo.pdf
-    - https://public.destinyhosted.com/cochidocs/2026/PZC/20261209_3377/9904_County%20conditions%20SU26-22%20-%20Exhibit%20A.pdf
+    - https://public.destinyhosted.com/cochidocs/2026/PZC/20261209_3377/9904_County%20conditions%20SU26-22%20-%20Exhibit%20A.pdf   # staff draft as posted for the hearing
     - https://public.destinyhosted.com/cochidocs/2026/PZC/20261209_3377/9904_DEVELOPMENT%20AGREEMENT%20FRAMEWORK_final.pdf
   notes: >
-    The commission's decision is final unless appealed to the Board of Supervisors. Staff
-    (planning manager) recommend approval with 13 conditions; the staff memo and Exhibit A were
-    read only through press accounts (Tucson Daily Brief, 2026-12-02), not directly. Conditions
-    reported: power-availability letters from SSVEC and AEPCO before each phase connects; no new
-    wells in the Willcox basin and no groundwater for cooling; county-approved fire and emergency
-    plan; an on-site electrical and battery fire crew before batteries are energized; wildlife
-    surveys and Game and Fish consultation; Apache Station Wildlife Viewing Area kept open; bird
-    flight diverters on new overhead lines inside the site; a development agreement with the Board
-    of Supervisors before the first building permit (not on the Dec 9 agenda); height, coverage and
-    construction-hour deviations. Approval covers 747 of about 1,351 acres; staff may add land
-    without a new commission vote if neighbors are not noticeably worse off. The county says it is
-    not judging whether the grid can carry the load. The Attorney General asked for delay
-    (letter of 2026-11-19); the supervisors declined (letter of 2026-12-01).
+    Decided 2026-12-09: the Planning and Zoning Commission approved SU26-22 7-2 with 13 conditions
+    (county Data Centers page, updated 2026-12-11; Exhibit A read directly from the county's copy).
+    The decision is final unless appealed to the Board of Supervisors by 2026-12-24 5:00 PM MST; no
+    appeal reported as of 2026-12-12. Conditions, in short: (1) updated SSVEC and AEPCO service letters
+    before each phase's first building permit and written utility confirmation before final electrical
+    inspection, up to 6,000 MW in phases under the three-party agreement; (2) fire and emergency plan,
+    battery safety plan, on-site response team before the first battery is energized (site is outside a
+    fire district); (3) routine operating water capped at 15 acre-feet per 12 months and 20,000 gallons
+    a day, initial cooling and fire-water fills excluded, no new project wells in the Willcox AMA, no
+    groundwater for cooling or process, net-zero water by verified offsets, no cooling towers or routine
+    evaporative cooling; (4) wildlife surveys, Apache Station Wildlife Viewing Area kept open; (5) traffic
+    plan per phase, ADOT access approval, road repair, possible bond; (6) construction impact plan,
+    daytime-only blasting and pile driving; (7) predictive noise study, no numeric dBA limit set;
+    (8) computing buildings to 40 ft, dry coolers and tanks to 80 ft, 50% site coverage, setbacks of
+    100 ft from exterior lines and 150-200 ft from existing dwellings, screening along US-191;
+    (9) baseline soil testing; (10) approval covers 31 parcels, about 747 acres (Concept Plan A), with
+    administrative adjustments; (11) decommissioning under Zoning Sec. 2.51.240, no dollar amount stated;
+    (12) development agreement approved by the supervisors, executed and recorded before the first
+    building permit, covering water, public safety and fiscal terms such as a PILOT; (13) height,
+    coverage and 24/7 construction modifications approved. Exhibit A is internally inconsistent on spray
+    cooling: 3(b) allows intermittent hot-weather spray, 3(i) bars spray and misting. The county says
+    it is not judging whether the grid can carry the load. The Attorney General asked for delay (letter
+    of 2026-11-19) and asked SpaceX directly on 2026-12-08; the supervisors declined (letter of 2026-12-01).
   power_terms: >
     Three-party Electric Energy Services Agreement among SpaceX, Sulphur Springs Valley Electric
     Cooperative (SSVEC) and Arizona Electric Power Cooperative (AEPCO), subject to Arizona
@@ -52,7 +68,7 @@ decision:
     unpaid costs or unrecovered investment if the project is delayed, reduced or abandoned; SSVEC
     "has made no final commitment to provide service", and county land-use approval "would not
     establish electric-service availability".
-  # pending_public_decision is derived from stage (hearing_scheduled): true.
+  # pending_public_decision is set explicitly above while the appeal window is open.
 submitter:
   role: other                         # RuralSim itself, sketch only; no real submitter
   financial_interest: false
@@ -75,7 +91,7 @@ options:
       - {phase: 1, year_offset: 0, it_load_mw_cumulative: 1500}     # construction planned to start Apr 2027
       - {phase: 4, year_offset: null, it_load_mw_cumulative: 6000}  # phases 2-3 MW and years not stated
     cooling: dry                      # closed liquid loops and fan-cooled dry coolers, no towers (application pp.4, 35)
-    water_source: {kind: reclaimed, note: "non-potable from the adjoining station's wastewater or other lawful sources; about 7-10 acre-feet a year at full build-out; no new well (application pp.4, 13)"}
+    water_source: {kind: reclaimed, note: "non-potable from the adjoining station's wastewater or other lawful sources; about 7-10 acre-feet a year at full build-out; no new well (application pp.4, 13). Adopted cap: 15 acre-feet per 12 months, 20,000 gal/day, initial fills excluded (Exhibit A, cond. 3)"}
     onsite: {solar_mw: 0, storage_mwh: 24000, firm_mw: 0, firm_fuel: null}   # BESS about 24 GWh at full build-out; "no on-site power plant, aside from BESS"
     backup_generation: {mw: null, fuel: natural_gas}   # about 10 MW per building for critical loads only, pipeline gas (p.36)
     cost_allocation: unknown          # SSVEC's stated position is direct assignment, but terms are not final and go to the ACC; runs all three
@@ -101,15 +117,15 @@ criteria:
   county_fiber_providers_min: 2
   worst_off_not_worse_off: true
 county_rules:
-  setback_m: null
-  noise_dba_day: null
+  setback_m: 30.5                     # adopted: 100 ft from exterior property lines to computing buildings, substations, water treatment (cond. 8)
+  noise_dba_day: null                 # adopted conditions set no numeric limit; criteria come from the required noise study (cond. 7)
   noise_dba_night: null
-  height_m: 9.1                       # usual 30 ft limit; the request is up to 40 ft for computer buildings and 80 ft for cooling equipment and tanks
-  other: "Usual lot coverage 25%, requested 50%. Data-center construction normally 6 AM-7 PM weekdays; requested 24/7 with night lighting (blasting and pile driving stay daytime)."
+  height_m: 12.2                      # adopted: 40 ft for computing buildings (usual limit 30 ft); dry coolers and tanks to 80 ft (24.4 m) (cond. 8, 13)
+  other: "Adopted: 50% site coverage (usual 25%); 150 ft from existing dwellings to computing buildings, 200 ft to cooling yards and transformers; 24/7 construction allowed, blasting and pile driving daytime only (cond. 6, 8, 13)."
 stated_not_checked:
   announced_investment_usd: null      # press cites about $50B; not found in the county documents read
   announced_jobs: "About 5,500 construction workers at peak; about 250 operations jobs in phase 1; about 1,000 permanent at full build-out including contractors (application p.4, 12)."
-  tax_terms: "Applicant projects $34M-$103M of new annual property tax and a one-time sales-tax benefit of about $250M, several subject to approvals (application pp.3-5). A development agreement with the Board of Supervisors is required before the first building permit."
+  tax_terms: "Applicant projects $34M-$103M of new annual property tax and a one-time sales-tax benefit of about $250M, several subject to approvals (application pp.3-5). Adopted condition 12: a development agreement covering fiscal terms such as a PILOT must be approved by the supervisors and recorded before the first building permit."
   abatement_terms: null
   other: "Applicant says it will fund about $3.6B of grid and substation improvements (application p.3). The Attorney General's office says the facility could use nearly 20% of Arizona's power supply."
 seeds: 20
@@ -126,4 +142,6 @@ seeds: 20
 # 4. Scale: 1,500-6,000 MW is far beyond any co-op's sales here, so the rate module would run its
 #    large-load method (D-102 validity limit), never a pass.
 # 5. Fiscal: fiscal_facts and fiscal_ranges cover Texas and Kansas only (D-430, D-431); Arizona is empty.
-# 6. Read the staff memo and Exhibit A directly; the 13 conditions above come from press accounts.
+# 6. Exhibit A read directly (county copy, 2026-12-12); the staff memo still has not been. Exhibit A does not
+#    say whether the commission amended any condition at the hearing; check the minutes when posted.
+# 7. Appeal window closes 2026-12-24 5:00 PM MST. After that, drop the explicit pending_public_decision.
