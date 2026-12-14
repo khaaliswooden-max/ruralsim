@@ -201,18 +201,27 @@ KS_NUM = re.compile(r"\d[\d,]*(?:\.\d+)?|\.\d+")
 KS_VALUES = 9   # 3 years x (rural, urban, county average); the last three are the latest year
 
 
-def ks_rows(text: str, cmap: dict[str, str], year: int, url: str) -> pd.DataFrame:
+def ks_rows(text: str, cmap: dict[str, str], year: int, url: str, strict: bool = True) -> pd.DataFrame:
     """One row per county from PVD Table IV.
 
     Reads the text as one token stream, not line by line: pypdf can run two table rows onto one
     line (run 47101289053 lost 11 counties that way). A county name counts only when the next
     nine tokens are all values; a dash is a value that was not published.
+
+    A county name next to another county name is skipped: pypdf's plain extraction can emit a
+    block of names and then all their values (run 47104682931: Greeley..Harvey, Osborne..
+    Pottawatomie), and the last name of the block would otherwise take the first county's
+    numbers. Those counties come from the layout-mode text instead (see kansas()).
+    With strict=False, missing counties are returned short instead of raising.
     """
     toks = KS_TOKEN.findall(text)
+    is_name = [cmap.get(norm(t)) is not None for t in toks]
     rows = {}
     for i, t in enumerate(toks):
         fips = cmap.get(norm(t))
         if fips is None or fips in rows:
+            continue
+        if (i > 0 and is_name[i - 1]) or (i + 1 < len(toks) and is_name[i + 1]):
             continue
         vals = toks[i + 1:i + 1 + KS_VALUES]
         if len(vals) < KS_VALUES or not all(KS_NUM.fullmatch(v) or v in "-\u2013\u2014" for v in vals):
@@ -227,23 +236,54 @@ def ks_rows(text: str, cmap: dict[str, str], year: int, url: str) -> pd.DataFram
                       "note": (f"PVD Table IV average levy on all tangible property, in mills; rural average {rural}, "
                                f"urban average {urban}. Not a single unit's levy: per-unit levies are not published online.")}
     missing = sorted(set(cmap.values()) - set(rows))
-    if missing:
-        names, flat = {f: n for n, f in cmap.items()}, re.sub(r"\s+", " ", text)
-        for f in missing:  # show the text around each miss, so the next fix is read from the log, not guessed
-            hits = [m.start() for m in re.finditer(names[f], flat, re.I)][:2]
-            print(f"KS miss {f} {names[f]}: " + (" | ".join(repr(flat[h:h + 120]) for h in hits) or "name not in text"))
-        raise LayoutChanged(f"{url}: {len(rows)} of {len(cmap)} Kansas counties parsed; missing {missing}")
+    if missing and strict:
+        ks_missing(text, cmap, missing, url)
     return pd.DataFrame(list(rows.values()), columns=COLUMNS)
+
+
+def ks_missing(text: str, cmap: dict[str, str], missing: list[str], url: str):
+    """Print the text around each missed county, so the next fix is read from the log, not guessed."""
+    names, flat = {f: n for n, f in cmap.items()}, re.sub(r"\s+", " ", text)
+    for f in missing:
+        hits = [m.start() for m in re.finditer(names[f], flat, re.I)][:2]
+        print(f"KS miss {f} {names[f]}: " + (" | ".join(repr(flat[h:h + 120]) for h in hits) or "name not in text"))
+    raise LayoutChanged(f"{url}: {len(cmap) - len(missing)} of {len(cmap)} Kansas counties parsed; missing {missing}")
+
+
+def ks_merge(layout: str, plain: str, cmap: dict[str, str], year: int, url: str) -> pd.DataFrame:
+    """Rows from the layout-mode text (which keeps each printed row on its own line), filled in from
+    the plain text. A county read from both must give the same numbers, or the run stops: two
+    readings that disagree mean one of them took another county's values."""
+    a = ks_rows(layout, cmap, year, url, strict=False).set_index("fips5")
+    b = ks_rows(plain, cmap, year, url, strict=False).set_index("fips5")
+    both = a.index.intersection(b.index)
+    differ = [f for f in both if a.at[f, "rate"] != b.at[f, "rate"] or a.at[f, "note"] != b.at[f, "note"]]
+    if differ:
+        raise LayoutChanged(f"{url}: layout and plain readings disagree for {sorted(differ)[:10]}, e.g. "
+                            f"{differ[0]}: {a.at[differ[0], 'rate']} vs {b.at[differ[0], 'rate']}")
+    d = pd.concat([a, b.drop(both)]).reset_index()
+    missing = sorted(set(cmap.values()) - set(d.fips5))
+    if missing:
+        print("Layout-mode text around the misses:")
+        try:
+            ks_missing(layout, cmap, missing, url)
+        except LayoutChanged:
+            pass
+        print("Plain text around the misses:")
+        ks_missing(plain, cmap, missing, url)
+    return d[COLUMNS].sort_values("fips5").reset_index(drop=True)
 
 
 def kansas(year: int = KS_YEAR) -> tuple[pd.DataFrame, dict]:
     from eia_files import ensure
     from pypdf import PdfReader
     path = ensure(KS_URL, sub="fiscal", name="ks-23-25-tableiv.pdf")
-    text = "\n".join(p.extract_text() or "" for p in PdfReader(str(path)).pages)
+    pages = PdfReader(str(path)).pages
+    text = "\n".join(p.extract_text() or "" for p in pages)
     if f"{year} County Average Rate" not in re.sub(r"\s+", " ", text):
         raise LayoutChanged(f"{KS_URL}: no '{year} County Average Rate' header; the table has moved on a year")
-    d = ks_rows(text, counties("KS"), year, KS_URL)
+    layout = "\n".join(p.extract_text(extraction_mode="layout") or "" for p in pages)
+    d = ks_merge(layout, text, counties("KS"), year, KS_URL)
     meta = {"state": "KS", "year": year, "rate_unit": "mills", "sources": {KS_URL: int(len(d))},
             "counties_with_rows": int(len(d)), "granularity": "one combined row per county (county average levy)",
             "license": "public domain (Kansas Department of Revenue, Property Valuation Division)"}
