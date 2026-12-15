@@ -1,7 +1,6 @@
 # Contributing to RuralSim
 
-RuralSim is built by RuralSim, LLC (in formation), a wholly owned subsidiary of Get Rural America
-Done, LLC (in formation). The code is licensed under the Apache License, Version 2.0 (`LICENSE`); data terms are in
+RuralSim is built by the team behind Get Rural America Done. The code is licensed under the Apache License, Version 2.0 (`LICENSE`); data terms are in
 `DATA_LICENSE.md`. By contributing, you agree that your contribution is licensed under those same
 terms.
 
@@ -62,7 +61,7 @@ as you wrote them.
 
 RuralSim is Apache-2.0, a permissive license, so a sign-off is enough: it certifies that you had
 the right to submit your work, and Apache-2.0 already lets everyone use it. A sign-off does not let
-RuralSim, LLC relicense your work. If RuralSim ever moved to a copyleft license with a separately
+RuralSim relicense your work. If RuralSim ever moved to a copyleft license with a separately
 sold commercial license, it would adopt a contributor license agreement before accepting any
 outside contribution under that model. No such change is planned (D-409).
 
