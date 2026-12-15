@@ -7,6 +7,9 @@ rural quality-of-life index (RQLI), always as a distribution with hard equity co
 **Results are screening-grade.** Engines are reduced-order with assumed device parameters; no
 experiment result is a finding until confirmed with full-physics models. See `docs/LIMITS.md`.
 
+RuralSim is built by the team behind Get Rural America Done. Code is Apache-2.0 (`LICENSE`, `NOTICE`); data terms are in `DATA_LICENSE.md`; contributions
+follow `CONTRIBUTING.md`.
+
 ## Quickstart
 
 ```bash
