@@ -67,6 +67,35 @@ def test_ks_rows_run_together_on_one_line_and_dashes_still_parse():
     assert d.loc["20073", "rate"] == 147.123 and d.loc["20077", "rate"] == 1109.5
 
 
+def test_ks_name_block_is_not_given_another_countys_numbers():
+    """Run 47104682931: plain text gave 'Greeley Greenwood Hamilton Harper Harvey <values>', and
+    Harvey took the first nine values. Names next to names are skipped; layout text fills them."""
+    ks = {"greeley": "20071", "harvey": "20079"}
+    vals = "228.681 158.505 185.265 140.375 124.268 286.828 213.637 216.125 206.691"
+    plain = f"Greeley Harvey {vals} 1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0\n"
+    short = m.ks_rows(plain, ks, 2025, "u", strict=False)
+    assert short.empty
+    with pytest.raises(m.LayoutChanged):
+        m.ks_rows(plain, ks, 2025, "u")
+    layout = f"  Greeley     {vals}\n  Harvey      1.0 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0\n"
+    d = m.ks_merge(layout, plain, ks, 2025, "u").set_index("fips5")
+    assert d.loc["20071", "rate"] == 206.691 and d.loc["20079", "rate"] == 9.0
+
+
+def test_ks_merge_fills_from_plain_and_stops_when_the_readings_disagree(capsys):
+    ks = {"allen": "20001", "anderson": "20003"}
+    allen = "Allen 150.1 160.2 155.3 151.1 161.2 156.3 155.000 165.500 160.752\n"
+    anderson = "Anderson 140.0 150.0 145.0 141.0 151.0 146.0 142.000 152.000 147.123\n"
+    d = m.ks_merge(allen, allen + anderson, ks, 2025, "u")
+    assert list(d.fips5) == ["20001", "20003"]
+    with pytest.raises(m.LayoutChanged) as e:
+        m.ks_merge(allen.replace("160.752", "999.0"), allen + anderson, ks, 2025, "u")
+    assert "disagree" in str(e.value)
+    with pytest.raises(m.LayoutChanged) as e:
+        m.ks_merge(allen, allen, ks, 2025, "u")
+    assert "missing ['20003']" in str(e.value) and "KS miss 20003 anderson" in capsys.readouterr().out
+
+
 def test_ks_miss_prints_the_text_around_the_county(capsys):
     with pytest.raises(m.LayoutChanged):
         m.ks_rows("Harvey 1.0 2.0 n/a", {"harvey": "20079"}, 2025, "u")
