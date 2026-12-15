@@ -1,0 +1,6 @@
+# D-122: assumptions for the large-load terms levers (BAAJA sec. 229). All `assumed`.
+# Kept apart from assumed.yaml so params_sha256 and every earlier grid, rate and water result
+# stay unchanged (same pattern as fiscal_assumed.yaml, D-118). Ends, not draws: the exit stress
+# reports the corners of this box, so no seed stream changes.
+upgrade_recovery_years: [20, 40]   # straight-line recovery period of site-driven upgrades
+exit_year: [3, 10]                 # year the site stops buying power, when the card states none

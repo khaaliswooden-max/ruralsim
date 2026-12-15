@@ -60,8 +60,9 @@ The card is refused, with the reason given, if the site falls outside the county
 | Water source | yes | Public water system (named from the county's list) · groundwater (aquifer, if known) · surface water (stream, if known) · reclaimed · none (dry) · unknown. |
 | On-site generation | no | Solar MW, storage MWh, firm MW and fuel. |
 | Backup generators | no | MW and fuel. Recorded and listed under "not modelled" (emissions, noise). No module reads it yet. |
-| Who pays for grid upgrades | no | Direct assignment · large-load tariff · socialized · unknown. Unknown runs all three. |
+| Who pays for grid upgrades | no | Direct assignment · large-load tariff · socialized · unknown. Unknown is judged under direct assignment and large-load tariff; socialized is computed and shown, labelled hypothetical, because federal law bars it for sites connecting on or after 2026-12-03 (D-120). |
 | Interconnection | no | A substation or voltage, only if it's in a public document. |
+| Large-load terms | no | Terms the law now allows (D-122, BAAJA sec. 229): share of peak on power that can be cut (0–1); a state rate premium or auction clearing premium in $/MWh, credited to other customers, with its basis (state rate · open season · competitive solicitation); exit liability (true by law for new sites); security posted, as a share of upgrade cost; an exit year for the stress case. Stated terms only; RuralSim never infers them. |
 
 **Suggested alternatives.** These are off by default, and each runs only if ticked:
 - first phase only
@@ -77,7 +78,7 @@ Tick "use RuralSim defaults", or replace any of them. The card records which app
 | Channel | Default bar (from the card that set it) |
 |---|---|
 | Grid | No voltage or thermal violation in at least 90% of seeds (EXP-0011, D-101) |
-| Rates, lowest-income households | p50 rate change ≤ 2% for every candidate utility under every cost allocation (EXP-0011). Above the D-102 site-share limit the result is indeterminate, never a pass. |
+| Rates, lowest-income households | p50 rate change ≤ 2% for every candidate utility under every cost allocation judged for the card (EXP-0011; D-120: socialized is shown, not judged, unless the submitter chose it). Above the D-102 site-share limit the result is indeterminate, never a pass. |
 | Water | p50 peak-day draw ≤ 10% of the source gauge's dry-season low flow, and p50 annual draw ≤ 10% of county public supply (EXP-0012, D-106) |
 | Flood | Site outside the 1% annual-chance zone, and p50 footprint share in it ≤ 10% (EXP-0013, D-107) |
 | Fiber | Nearest fiber hexagon within 5 km and at least 2 county providers (EXP-0014, D-108). Shown, but this one bears on site viability more than on residents. |
@@ -96,7 +97,7 @@ These are optional and recorded. They are not modelled in v0.2 and are listed un
 - **Fiscal ranges (D-431):** for each build option, property-tax revenue and abatement value per taxing unit, as a low–high range over the horizon (the stated abatement term, else 10 years) and for year 1, under 0, 50 and 100% abated, plus the stated terms if given. Built only from the observed rates above, the state's assessment rules, and an investment range (stated, or assumed from the IT load) split into building and equipment by assumed ranges. Graded SPECULATIVE. **Never one figure:** no midpoint, average or total is shown; each end names the assumptions that produce it, with provenance. No build has no range, because the site's current levy isn't observed (no parcel data, by rule). Not estimated: public-service costs, school-finance and other state offsets, sales-tax revenue, and any net figure. The range is always shown with its grade, its assumptions and the questions below, never alone.
 - The **not modelled** block in full: fiscal impact (public-service costs, school-finance and other state offsets, sales-tax revenue and any net figure are not estimated), noise, emissions, setbacks, appearance, jobs and traffic, timeline, which utility serves the site, N-1, middle-mile fiber, groundwater yield, property values, ecology and cultural resources, and contract terms. Plus, where it applies, "tribal land masked (D-420)", naming the nation. Each entry says who can answer it.
 - The grade, SPECULATIVE, and both disclosure lines word for word:
-  - "RuralSim is built by RuralSim, LLC (in formation), a wholly owned subsidiary of Get Rural America Done, LLC (in formation)."
+  - "RuralSim is built by the team behind Get Rural America Done."
   - "Simulated, screening-grade results with assumed parameters. Decision support, not a finding."
 
 ## Fiscal questions to demand (fixed checklist, D-430)
@@ -145,7 +146,14 @@ options:
     water_source: {kind: public_system, pwsid_or_name: null}
     onsite: {solar_mw: 0, storage_mwh: 0, firm_mw: 0, firm_fuel: null}
     backup_generation: {mw: null, fuel: null}
-    cost_allocation: unknown           # runs all three
+    cost_allocation: unknown           # judged: direct_assignment, large_load_tariff; socialized shown as hypothetical (D-120)
+    large_load_terms:                  # optional, D-122; omit when none are stated
+      curtailable_share_of_peak: 0.2
+      premium_usd_per_mwh: 5.0
+      premium_basis: open_season       # state_rate | open_season | competitive_solicitation
+      exit_liability: true
+      financial_security_share_of_upgrades: 0.25
+      exit_year: 5                     # stress case only; omitted: 3-10 years
   - option_id: phase1_dry              # a suggested alternative, ticked by the submitter
     label: "First phase only, dry cooling"
     suggested_by: ruralsim

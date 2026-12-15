@@ -410,3 +410,32 @@ def test_large_load_output_above_the_validity_limit():
     assert ll["socialized"]["lowest_quintile_rate_change_pct"] == pytest.approx(expect)   # no margin, no capacity term
     s = rate_impact.run(_cand(True)[:1], ups, small, {}, "socialized", row, CFG, np.random.default_rng(7))
     assert "large_load" not in s["per_utility"][0]
+
+
+def test_large_load_terms_levers_d122():
+    """D-122: curtailable share, premium credit and exit stress; no terms leaves results unchanged."""
+    row = {"mean_q1": 8000.0, "mean_q1_moe": 1500.0}
+    ups = [{"type": "line_new", "kv": 115, "km": 10}]
+    site = {"peak_mw_net": 5, "grid_mwh": 30000}
+    llp = {"upgrade_recovery_years": [20, 40], "exit_year": [3, 10]}
+    go = lambda t, a="large_load_tariff": rate_impact.run(_cand(True)[:1], ups, site, {}, a, row, CFG,
+                                                          np.random.default_rng(3), terms=t, llp=llp)
+    base, none = go(None), go({})
+    assert base == none and "large_load_terms" not in base               # empty terms change nothing
+    b = base["per_utility"][0]
+    cur = go({"curtailable_share_of_peak": 0.5})["per_utility"][0]
+    assert cur["components_usd_per_yr"]["capacity_unrecovered"] == pytest.approx(
+        0.5 * b["components_usd_per_yr"]["capacity_unrecovered"])
+    pr = go({"premium_usd_per_mwh": 10.0, "premium_basis": "open_season"})
+    x = pr["per_utility"][0]
+    assert x["components_usd_per_yr"]["premium_credit"] == pytest.approx(-300000.0)
+    assert x["net_annual_cost_to_customers_usd"] == pytest.approx(b["net_annual_cost_to_customers_usd"] - 300000.0)
+    # exit stress: direct assignment, site carries all upgrade cost; exit year 5, 20-40 year recovery
+    d = go({"exit_year": 5, "financial_security_share_of_upgrades": 0.1}, "direct_assignment")
+    es = d["large_load_terms"]["exit_stress"]
+    cap = d["upgrade_capex_usd"]
+    assert es["stranded_cost_to_others_usd"] == {"low": 0.0, "high": 0.0}     # liable by law (sec. 229(b)(3))
+    assert es["if_owner_defaults_usd"]["high"] == pytest.approx((1 - 5 / 40 - 0.1) * cap)
+    assert es["if_owner_defaults_usd"]["low"] == pytest.approx((1 - 5 / 20 - 0.1) * cap)
+    nl = go({"exit_liability": False, "exit_year": 5}, "direct_assignment")["large_load_terms"]["exit_stress"]
+    assert nl["stranded_cost_to_others_usd"]["high"] == pytest.approx((1 - 5 / 40) * cap)
