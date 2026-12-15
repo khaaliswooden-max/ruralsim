@@ -9,6 +9,7 @@
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
 <!-- official RuralSim accounts: identity links for profile verification, not shown on the page -->
 <link rel="me" href="https://www.linkedin.com/company/ruralsimio">
 <link rel="me" href="https://www.youtube.com/@ruralsimio">
@@ -18,60 +19,31 @@
 <link rel="me" href="https://github.com/ruralsimio">
 <link rel="me" href="https://huggingface.co/ruralsimio">
 <style>
-  .hero { padding: 64px 0 8px; }
-  .hero h1 { font-size: clamp(40px, 6vw, 76px); letter-spacing: -.025em; max-width: 17ch; }
-  .hero .under { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 56px; align-items: end; margin-top: 30px; }
-  .hero .lede { margin: 0; color: var(--ink); max-width: 44ch; }
-  .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-  .specimens { margin: 52px 0 0; padding: 28px 0 0; border-top: 1px solid var(--rule); }
-
-  /* specimen row: county outlines at one shared scale */
-  .specimens { position: relative; }
-  .specimens svg { width: 100%; height: auto; display: block; overflow: visible; }
+  /* same-scale county outlines: navigation into each 3D world */
+  .specimens { margin: 0; position: relative; }
+  .specimens svg { width: 100%; height: auto; max-height: 170px; display: block; overflow: visible; }
   .specimens .county { cursor: pointer; }
-  .specimens .county path { fill: rgba(143,84,39,.07); stroke: var(--contour); stroke-width: 1.6; vector-effect: non-scaling-stroke;
+  .specimens .county path { fill: rgba(143,84,39,.07); stroke: var(--contour); stroke-width: 1.4; vector-effect: non-scaling-stroke;
                             transition: fill .18s, stroke .18s; }
-  .specimens .county:hover path, .specimens .county:focus-visible path { fill: rgba(143,84,39,.2); stroke-width: 2.4; }
+  .specimens .county:hover path, .specimens .county:focus-visible path { fill: rgba(143,84,39,.2); stroke-width: 2.2; }
   .specimens .county:hover text:first-of-type, .specimens .county:focus-visible text:first-of-type { fill: var(--contour); }
   .specimens .county:focus { outline: none; }
-  .specimens .baseline { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .specimens text { font: 500 13px var(--sans); fill: var(--ink); }
   .specimens text.sub { font-weight: 400; fill: var(--dim); }
-  .scale { font: 13px/1 var(--sans); color: var(--dim); margin-top: 14px; display: flex; align-items: center; gap: 10px; }
+  .scale { font: 13px/1 var(--sans); color: var(--dim); margin-top: 10px; display: flex; align-items: center; gap: 10px; }
   .scale i { display: inline-block; height: 6px; border: 1px solid var(--dim); border-top: 0; }
 
-  section { padding-top: 88px; }
-  section > h2 { font-size: 34px; margin-bottom: 10px; }
-  section > .intro { color: var(--dim); }
+  .pilots td.thumb { width: 92px; padding-right: 0; }
+  .pilots img { width: 80px; height: 50px; object-fit: cover; border-radius: 2px; display: block; background: var(--sheet-2); }
+  .pilots .arch { color: var(--dim); font-size: 13px; }
+  .pilots td.name, .pilots td.val { white-space: nowrap; }
+  .pilots td.open a { margin-right: 12px; white-space: nowrap; }
+  .pilots td.open a:last-child { margin-right: 0; }
 
-  .counties { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 36px 28px; margin-top: 34px; }
-  .cty { text-decoration: none; color: inherit; display: block; }
-  .cty img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 4px; display: block;
-             background: var(--sheet-2); box-shadow: 0 0 0 1px var(--rule); }
-  .cty:hover img { box-shadow: 0 0 0 2px var(--contour); }
-  .cty:hover h3 { color: var(--contour); }
-  .cty h3 { font-size: 24px; margin: 16px 0 2px; }
-  .cty .arch { font: 500 15px var(--sans); color: var(--contour); }
-  .cty dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 16px; margin: 12px 0 0; font: 14px/1.45 var(--sans); }
-  .cty dt { color: var(--dim); }
-  .cty dd { margin: 0; }
-
-  .findings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 30px; }
-  .findings div { border-top: 3px solid var(--rule); padding-top: 14px; }
-  .findings .met { border-color: var(--met); }
-  .findings .not { border-color: var(--miss); }
-  .findings b { font: 600 15px var(--sans); display: block; margin-bottom: 6px; }
-  .findings ul { margin: 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.5; }
-  .findings li { margin-bottom: 8px; }
-
-  .limits { background: var(--sheet-2); border-left: 3px solid var(--contour); padding: 26px 30px; margin-top: 30px; border-radius: 0 6px 6px 0; }
-  .limits p:last-child { margin-bottom: 0; }
-
-  @media (max-width: 900px) {
-    .hero { padding-top: 40px; }
-    .hero .under { grid-template-columns: 1fr; }
-    .findings { grid-template-columns: 1fr; }
-  }
+  .limits { margin: 0; padding-left: 20px; max-width: 100ch; font-size: 15px; }
+  .limits li { margin-bottom: 6px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 40px; }
+  @media (max-width: 960px) { .two { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -79,58 +51,58 @@
   <header class="bar">
     <a class="mark" href="/"><img src="/brand/ruralsim-wordmark.svg" alt="RuralSim" width="108" height="22"></a>
     <nav aria-label="Site">
-      <a href="/#counties">Counties</a>
+      <a href="/" aria-current="page">Overview</a>
       <a href="/experiments">Experiments</a>
-      <a href="/national">Every county</a>
+      <a href="/national">County table</a>
       <a href="/validation">Validation</a>
       <a href="/company">Company</a>
       <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>
     </nav>
   </header>
 
-  <div class="hero">
-    <h1>Five rural counties, rebuilt to test what would help.</h1>
-    <figure class="specimens">
-      <svg id="spec" role="group" aria-label="The five pilot counties drawn at the same scale"></svg>
-      <figcaption class="scale"><i id="scalebar"></i><span id="scalelabel"></span><span>All five drawn at the same scale from their real boundaries. Select one to open it in 3D.</span></figcaption>
-    </figure>
-    <div class="under">
-      <p class="lede">Each one is a 3D model built from public records: roads, buildings, terrain, power lines, water systems, hospitals and bridges. We use them to try ideas before anyone spends money on them.</p>
-      <div class="actions">
-        <a class="btn" href="#counties">Explore a county in 3D</a>
-        <a class="btn quiet" href="/experiments">See what the experiments found</a>
-      </div>
-    </div>
+  <div class="pagehead">
+    <h1>Overview</h1>
+    <p>Five rural U.S. counties rebuilt in 3D from public records, pre-registered experiments run on synthetic households, and a statistical table for all 3,144 U.S. counties. Screening-grade decision support: every result is graded SPECULATIVE.</p>
   </div>
 
-  <section id="counties">
-    <h2>The five counties</h2>
-    <p class="intro">Each was chosen by a written rule to represent a different kind of rural America. Open one to fly over it, switch data layers on and off, and see where every layer came from.</p>
-    <div class="counties" id="cards"></div>
-  </section>
+  <div class="kpis" id="kpis" aria-live="polite"></div>
 
-  <section>
-    <h2>What the experiments found</h2>
-    <p class="intro">Eight ideas, each run 20 times on simulated households, each judged against a success line written down before it ran. Misses come first. Every result is graded SPECULATIVE.</p>
-    <div class="findings" id="findings"></div>
-    <p class="intro" id="withdrawn" hidden style="margin-top:18px"></p>
-    <p style="margin-top:22px"><a href="/experiments">Read every result, with the spread across all 20 runs</a></p>
-  </section>
-
-  <section>
-    <h2>Every county in the country</h2>
-    <p class="intro">A companion table covers 3,144 U.S. counties with population history, income, poverty and hospital counts, built from Census, USDA and CMS data. 719 counties have no hospital at all; 477 of those are rural.</p>
-    <p><a href="/national">Search and sort the national table</a></p>
-  </section>
-
-  <section>
-    <h2>How to read this</h2>
-    <div class="limits">
-      <p>Every result is graded SPECULATIVE. These are screening results, not findings. The simulations are simplified models with assumed equipment numbers. They are good for deciding which ideas deserve a closer look, and not for making claims about real people.</p>
-      <p>Every household in the experiments is synthetic. No real person's records are used. Political and election data are excluded from every model.</p>
-      <p>Some layers are incomplete in ways we report rather than patch. OpenStreetMap misses many rural buildings, and federal water-system records have no locations, so some systems are counted but not placed on the map.</p>
+  <section class="panel" id="counties" aria-labelledby="pilots-h">
+    <header><h2 id="pilots-h">Pilot counties</h2><span class="meta">Each chosen by a written rule to represent a different kind of rural America</span></header>
+    <figure class="specimens">
+      <svg id="spec" role="group" aria-label="The five pilot counties drawn at the same scale"></svg>
+      <figcaption class="scale"><i id="scalebar"></i><span id="scalelabel"></span><span>Same scale, real boundaries. Select one to open it in 3D.</span></figcaption>
+    </figure>
+    <div class="gridwrap" style="margin-top:18px">
+      <table class="grid pilots">
+        <thead><tr><th scope="col"><span class="visually-hidden">3D view</span></th><th scope="col">County</th><th scope="col" class="n">People (2024)</th><th scope="col" class="n">Share of peak</th>
+          <th scope="col" class="n">Median income</th><th scope="col" class="n">Poverty</th><th scope="col">Hospital</th><th scope="col">Validation</th><th scope="col">Open</th></tr></thead>
+        <tbody id="pilotrows"></tbody>
+      </table>
     </div>
   </section>
+
+  <div class="two">
+    <section class="panel" aria-labelledby="exp-h">
+      <header><h2 id="exp-h">Experiment results</h2><span class="meta">20 runs each, success line set in advance, misses first</span><a href="/experiments">All results</a></header>
+      <div class="gridwrap">
+        <table class="grid">
+          <thead><tr><th scope="col">Result</th><th scope="col">Idea</th><th scope="col">County</th></tr></thead>
+          <tbody id="exprows"></tbody>
+        </table>
+      </div>
+      <p class="small" id="withdrawn" hidden style="margin-top:10px"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="limits-h">
+      <header><h2 id="limits-h">Read before use</h2></header>
+      <ul class="limits">
+        <li>These are screening results, not findings. The simulations are simplified models with assumed equipment numbers: good for deciding which ideas deserve a closer look, not for claims about real people.</li>
+        <li>Every household in the experiments is synthetic. No real person's records are used. Political and election data are excluded from every model.</li>
+        <li>Some layers are incomplete in ways we report rather than patch. OpenStreetMap misses many rural buildings, and federal water-system records have no locations, so some systems are counted but not placed on the map. See <a href="/validation">Validation</a>.</li>
+      </ul>
+    </section>
+  </div>
 
   <footer class="foot">
     <p class="disclose">RuralSim is a free, open-source project by Aldrich K. Wooden, Sr., founder of Get Rural America Done. Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</p>
@@ -140,10 +112,25 @@
 </div>
 
 <script type="module">
-const pilots = await (await fetch('/data/pilots.json')).json();
-const exps = await (await fetch('/data/experiments.json')).json();
-const fmt = n => n.toLocaleString('en-US');
+import { getJSON, esc } from '/app.js';
+const [pilots, exps, val, nat] = await Promise.all(['pilots', 'experiments', 'validation', 'national'].map(getJSON));
+const fmt = n => Number(n).toLocaleString('en-US');
 const viewer = p => `/worlds/${p.dir}/viewer/`;
+const valBy = Object.fromEntries((val?.counties || []).map(c => [c.fips5, c]));
+
+// headline figures, each a link to the page that explains it
+const g = { met: 0, not_met: 0, conditional: 0 };
+exps.forEach(e => g[e.verdict]++);
+const built = val?.counties?.length ?? 0, flagged = (val?.counties || []).filter(c => c.flag || c.fail).length;
+const noHosp = (nat || []).filter(r => r.hosp === 0);
+document.getElementById('kpis').innerHTML = [
+  ['#counties', pilots.length, 'pilot counties in 3D'],
+  ['/experiments', `${g.met} of ${exps.length}`, `ideas cleared the bar (${g.not_met} fell short)`],
+  ['/validation', `${fmt(built)} of ${fmt(val?.universe ?? 3144)}`, 'county worlds built and checked'],
+  ['/validation?status=flag', flagged, 'of them have open validation flags'],
+  ['/national', fmt(nat?.length ?? 3144), 'counties in the national table'],
+  ['/national?nohosp=1', fmt(noHosp.length), `counties with no hospital (${fmt(noHosp.filter(r => r.nonmetro === 1).length)} rural)`],
+].map(([h, b, t]) => `<a class="kpi" href="${h}"><b>${b}</b><span>${t}</span></a>`).join('');
 
 // specimen row: one shared km-per-unit scale, bottoms on a common baseline
 const svg = document.getElementById('spec');
@@ -155,14 +142,14 @@ const NS = 'http://www.w3.org/2000/svg';
 let x = 0;
 const pxPerKm = () => svg.getBoundingClientRect().width / totalW;
 for (const p of pilots) {
-  const g = document.createElementNS(NS, 'a');
-  g.setAttribute('href', viewer(p));
-  g.setAttribute('class', 'county');
-  g.setAttribute('aria-label', `${p.name}, ${p.state}: open in 3D`);
+  const a = document.createElementNS(NS, 'a');
+  a.setAttribute('href', viewer(p));
+  a.setAttribute('class', 'county');
+  a.setAttribute('aria-label', `${p.name}, ${p.state}: open in 3D`);
   const path = document.createElementNS(NS, 'path');
   path.setAttribute('d', p.path);
   path.setAttribute('transform', `translate(${x} ${maxH - p.height_km})`);
-  g.append(path);
+  a.append(path);
   const cx = x + p.width_km / 2;
   const t1 = document.createElementNS(NS, 'text');
   t1.setAttribute('x', cx); t1.setAttribute('y', maxH + 18); t1.setAttribute('text-anchor', 'middle');
@@ -170,13 +157,14 @@ for (const p of pilots) {
   const t2 = document.createElementNS(NS, 'text');
   t2.setAttribute('x', cx); t2.setAttribute('y', maxH + 36); t2.setAttribute('text-anchor', 'middle');
   t2.setAttribute('class', 'sub'); t2.textContent = p.state;
-  g.append(t1, t2);
-  svg.append(g);
+  a.append(t1, t2);
+  svg.append(a);
   x += p.width_km + gap;
 }
 // text must stay legible whatever the svg scale
 const fixText = () => {
   const k = pxPerKm();
+  if (!k) return;
   svg.querySelectorAll('text').forEach(t => t.style.fontSize = `${13 / k}px`);
   svg.querySelectorAll('text').forEach((t, i) => t.setAttribute('y', maxH + (i % 2 ? 36 : 18) / k));
   const bar = 20; // km
@@ -186,36 +174,36 @@ const fixText = () => {
 };
 fixText(); addEventListener('resize', fixText);
 
-// county cards
-document.getElementById('cards').innerHTML = pilots.map(p => `
-  <a class="cty" href="${viewer(p)}">
-    <img src="/img/${p.fips}.jpg" alt="3D overview of ${p.name}, ${p.state}" loading="lazy">
-    <h3>${p.name}, ${p.state}</h3>
-    <div class="arch">${p.archetype}</div>
-    <dl>
-      <dt>People</dt><dd>${fmt(p.pop_2024)} in 2024, ${p.peak_decade === '2020' ? 'the most it has ever had' : `down from ${fmt(p.peak_pop)} in ${p.peak_decade}`}</dd>
-      <dt>Land</dt><dd>${fmt(p.land_area_sqmi)} square miles</dd>
-      <dt>Median income</dt><dd>$${fmt(p.median_income)}, ${p.poverty_rate}% in poverty</dd>
-      <dt>Hospital</dt><dd>${p.hospitals.split(' [')[0].replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase())}</dd>
-    </dl>
-  </a>`).join('');
+// pilot table
+const hosp = h => h.split(' [')[0].replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase());
+const valCell = v => !v ? '<span class="dim">—</span>'
+  : `<span class="tag ${v.fail ? 'fail' : v.flag ? 'flag' : 'clean'}">${v.fail ? `${v.fail} failed` : v.flag ? `${v.flag} flagged` : 'No flags'}</span> <span class="dim">${v.pass} of ${v.checks} passed</span>`;
+document.getElementById('pilotrows').innerHTML = pilots.map(p => `
+  <tr>
+    <td class="thumb"><a href="${viewer(p)}" tabindex="-1" aria-hidden="true"><img src="/img/${p.fips}.jpg" alt="" loading="lazy"></a></td>
+    <td class="name"><a href="${viewer(p)}">${esc(p.name)}, ${esc(p.state)}</a><div class="arch">${esc(p.archetype)}</div></td>
+    <td class="n">${fmt(p.pop_2024)}</td>
+    <td class="n">${p.peak_decade === '2020' ? 'At peak' : `${p.pct_of_peak}% <span class="dim">of ${p.peak_decade}</span>`}</td>
+    <td class="n">$${fmt(p.median_income)}</td>
+    <td class="n">${p.poverty_rate}%</td>
+    <td>${esc(hosp(p.hospitals))}</td>
+    <td class="val">${valCell(valBy[p.fips])}</td>
+    <td class="open"><a href="${viewer(p)}">3D</a><a href="/national?q=${p.fips}">Data</a><a href="/validation?q=${p.fips}">Checks</a></td>
+  </tr>`).join('');
 
-// findings summary
-const groups = { met: [], not_met: [], conditional: [] };
-exps.forEach(e => groups[e.verdict].push(e));
-const li = e => `<li><a href="/experiments#${e.id}">${e.title}</a> <span class="dim">(${e.county.split(',')[0].replace(' County','')})</span></li>`;
-document.getElementById('findings').innerHTML = `
-  <div class="not"><b>Fell short (${groups.not_met.length})</b><ul>${groups.not_met.map(li).join('')}</ul></div>
-  <div class="met"><b>Cleared the bar (${groups.met.length})</b><ul>${groups.met.map(li).join('')}</ul></div>
-  <div><b>Conditional only (${groups.conditional.length})</b><ul>${groups.conditional.map(li).join('')}</ul></div>`;
-try {
-  const w = await (await fetch('/data/withdrawn.json')).json();
-  if (w.notice) {
-    const el = document.getElementById('withdrawn');
-    el.innerHTML = `${w.notice.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))} <a href="${w.url}">${w.decision}</a>`;
-    el.hidden = false;
-  }
-} catch (e) {}
+// experiment results, misses first
+const label = { met: 'Cleared the bar', not_met: 'Fell short', conditional: 'Conditional' };
+const order = { not_met: 0, met: 1, conditional: 2 };
+document.getElementById('exprows').innerHTML = [...exps].sort((a, b) => order[a.verdict] - order[b.verdict]).map(e => `
+  <tr><td><span class="tag ${e.verdict}">${label[e.verdict]}</span></td>
+      <td><a href="/experiments#${e.id}">${esc(e.title)}</a></td>
+      <td>${esc(e.county.split(',')[0].replace(' County', ''))}</td></tr>`).join('');
+const w = await getJSON('withdrawn');
+if (w?.notice) {
+  const el = document.getElementById('withdrawn');
+  el.innerHTML = `${esc(w.notice)} <a href="${esc(w.url)}">${esc(w.decision)}</a>`;
+  el.hidden = false;
+}
 </script>
 </body>
 </html>
