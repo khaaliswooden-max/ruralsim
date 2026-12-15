@@ -9,13 +9,14 @@
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
 <style>
-  .head { padding: 64px 0 6px; }
-  .head h1 { font-size: clamp(40px, 5.6vw, 68px); letter-spacing: -.025em; max-width: 16ch; }
+  .head { padding: 36px 0 6px; }
+  .head h1 { font-size: clamp(32px, 4vw, 44px); letter-spacing: -.02em; max-width: 22ch; }
   .head .lede { margin-top: 26px; max-width: 46ch; }
   .jump { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 28px; font: 500 15px var(--sans); }
 
-  section { padding-top: 88px; scroll-margin-top: 24px; }
+  section { padding-top: 64px; scroll-margin-top: 70px; }
   .row { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 28px 48px; align-items: start; }
   .kicker { font: 600 13px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--contour); margin-bottom: 14px; }
   section h2 { font-size: 34px; margin-bottom: 16px; }
@@ -52,9 +53,9 @@
   <header class="bar">
     <a class="mark" href="/"><img src="/brand/ruralsim-wordmark.svg" alt="RuralSim" width="108" height="22"></a>
     <nav aria-label="Site">
-      <a href="/#counties">Counties</a>
+      <a href="/">Overview</a>
       <a href="/experiments">Experiments</a>
-      <a href="/national">Every county</a>
+      <a href="/national">County table</a>
       <a href="/validation">Validation</a>
       <a href="/company" aria-current="page">Company</a>
       <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>
