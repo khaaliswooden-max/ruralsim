@@ -26,6 +26,8 @@ from tools.engines.ai_infra import (cooling_water, data, fiber, fiscal, fiscal_r
 from tools.engines.ai_infra.run import band
 
 NOT_APPLICABLE = "not applicable: no build places no site"
+LLP_PATH = run.HERE / "params" / "large_load_terms_assumed.yaml"   # D-122; own sha, params_sha256 unchanged
+LLP = yaml.safe_load(LLP_PATH.read_text())
 
 
 def _site_xy(county, f_enu, site):
@@ -133,7 +135,8 @@ def run_card(ecard, seeds, cfg, activsg):
                 if pfo.get("status") == "computed":
                     rates[alloc] = rate_impact.run(cands, pfo.get("required_upgrades"),
                                                    {"peak_mw_net": 0.0 if nb else net_peak, "grid_mwh": 0.0 if nb else grid_mwh},
-                                                   {"capex_usd": onsite_capex}, alloc, arow, cfg, rr)
+                                                   {"capex_usd": onsite_capex}, alloc, arow, cfg, rr,
+                                                   terms=None if nb else sc.get("large_load_terms"), llp=LLP)
                 else:
                     rates[alloc] = {"status": "blocked", "reason": f"power_flow {pfo.get('status')}"}
             seed_rec = {"seed": seed, "inputs": {"it_load_mw": it, "pue": pue, "facility_load_factor": lf,
@@ -209,8 +212,11 @@ def judge_card(ecard, rec):
         for p in parts:
             m, ps = run.judge(ecard, {"county": rec["county"], "site": {"note": ""},
                                       "scenarios": {name: {"summary": p}}})
-            misses += [{**x, "option_id": oid} for x in m]
-            passes += [{**x, "option_id": oid} for x in ps]
+            hyp = sc["scenario"].get("hypothetical_allocations") or {}
+            tag = lambda x: {**x, "option_id": oid, **({"hypothetical": hyp[x["allocation"]]}
+                                                          if x.get("allocation") in hyp else {})}
+            misses += [tag(x) for x in m]
+            passes += [tag(x) for x in ps]
     order = {"miss": 0, "indeterminate": 1, "blocked": 1, "not_applicable": 3}
     misses.sort(key=lambda m: order.get(m["status"], 2))
     return misses, passes
@@ -268,6 +274,10 @@ def comparison(rec, ecard, misses):
                     basis = "no build, same seed"
                 d = [a - b_ for a, b_ in zip(xs, base) if isinstance(a, (int, float)) and isinstance(b_, (int, float))]
                 row.update(difference_from_no_build=band(d), difference_basis=basis)
+            hyp = sc["scenario"].get("hypothetical_allocations") or {}
+            a = k.split(".")[1] if k.startswith("rate_impact.") else None
+            if a in hyp:
+                row["hypothetical"] = hyp[a]   # D-120: shown, never the default verdict
             rows[k] = row
         out[name] = {"option_id": oid, "misses_first": [m for m in misses if m.get("scenario") == name
                                                          and m["status"] != "not_applicable"],
@@ -291,6 +301,7 @@ def main(argv=None):
             "engine": "tools/engines/ai_infra", "engine_version": run.git_commit(), "spec_version": run.SPEC_VERSION,
             "params_sha256": run.sha(run.HERE / "params" / "assumed.yaml"),
             "activsg_sha256": run.sha(run.HERE / "params" / "activsg_distributions.json"),
+            "params_large_load_terms_sha256": run.sha(LLP_PATH),
             "environment": run.environment(), "card_sha256": sha}
     recs, status = [], "run"
     try:

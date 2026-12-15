@@ -9,16 +9,17 @@
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
 <style>
-  .head { padding: 60px 0 10px; }
-  .head h1 { font-size: clamp(36px, 4.6vw, 54px); max-width: 18ch; }
-  .head p { margin-top: 20px; }
-  .key { display: flex; gap: 26px; flex-wrap: wrap; font: 14px/1.4 var(--sans); color: var(--dim); margin-top: 22px; }
+  .key { display: flex; gap: 26px; flex-wrap: wrap; font: 14px/1.4 var(--sans); color: var(--dim); margin-top: 14px; }
+  .index { margin-top: 22px; }
+  .index .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .index .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
   .key span { display: inline-flex; align-items: center; gap: 8px; }
   .key i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
-  .exp { border-top: 1px solid var(--rule); padding: 44px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; scroll-margin-top: 20px; }
-  .exp h2 { font-size: 28px; }
+  .exp { border-top: 1px solid var(--rule); padding: 36px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; scroll-margin-top: 70px; }
+  .exp h2 { font-size: 24px; }
   .exp .where { font: 500 14px var(--sans); margin: 8px 0 18px; }
   .exp .where a { color: var(--dim); }
   .grade { display: inline-block; font: 600 12px/1 var(--sans); letter-spacing: .06em; color: var(--dim); border: 1px solid var(--rule); padding: 6px 8px; border-radius: 4px; margin: 0 0 16px 6px; vertical-align: top; }
@@ -26,7 +27,7 @@
   .v-met { background: rgba(63,106,58,.12); color: var(--met); }
   .v-not_met { background: rgba(163,54,31,.10); color: var(--miss); }
   .v-conditional { background: rgba(86,99,107,.12); color: var(--ink); }
-  .exp .hyp { font-size: 18px; line-height: 1.55; }
+  .exp .hyp { font-size: 16px; line-height: 1.55; }
   .why { font: 15px/1.55 var(--sans); }
 
   .chart .label { font: 500 15px/1.35 var(--sans); margin-bottom: 4px; }
@@ -62,19 +63,19 @@
   <header class="bar">
     <a class="mark" href="/"><img src="/brand/ruralsim-wordmark.svg" alt="RuralSim" width="108" height="22"></a>
     <nav aria-label="Site">
-      <a href="/#counties">Counties</a>
+      <a href="/">Overview</a>
       <a href="/experiments" aria-current="page">Experiments</a>
-      <a href="/national">Every county</a>
+      <a href="/national">County table</a>
       <a href="/validation">Validation</a>
       <a href="/company">Company</a>
       <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>
     </nav>
   </header>
 
-  <div class="head">
-    <h1>Eight ideas, tested before anyone pays for them.</h1>
+  <div class="pagehead">
+    <h1>Experiments</h1>
     <p>Each idea ran 20 times on a different set of 2,000 simulated households in one pilot county. The success line for each was written down before it ran. An idea clears the bar only if the middle 90% of its runs lands past that line and none of the six protections for residents is broken.</p>
-    <p class="small">Every result here is graded SPECULATIVE: simplified engines, assumed equipment numbers. Nothing here is a finding. Ideas that fell short are listed first.</p>
+    <p>Every result here is graded SPECULATIVE: simplified engines, assumed equipment numbers. Nothing here is a finding. Ideas that fell short are listed first.</p>
     <p class="small" id="withdrawn" hidden></p>
     <div class="key">
       <span><i style="background:var(--water)"></i>One run (20 per idea)</span>
@@ -83,17 +84,33 @@
     </div>
   </div>
 
+  <section class="index" aria-labelledby="index-h">
+    <h2 id="index-h" class="visually-hidden">All results</h2>
+    <div class="filters" role="group" aria-label="Show results">
+      <button class="tbtn" type="button" data-v="" aria-pressed="true">All</button>
+      <button class="tbtn" type="button" data-v="not_met" aria-pressed="false">Fell short</button>
+      <button class="tbtn" type="button" data-v="met" aria-pressed="false">Cleared the bar</button>
+      <button class="tbtn" type="button" data-v="conditional" aria-pressed="false">Conditional</button>
+    </div>
+    <div class="gridwrap">
+      <table class="grid">
+        <thead><tr><th scope="col">Result</th><th scope="col">Idea</th><th scope="col">County</th><th scope="col">Measure</th><th scope="col" class="n">Average</th><th scope="col" class="n">Middle 90%</th><th scope="col" class="n">Success line</th><th scope="col" class="n">Protections broken</th></tr></thead>
+        <tbody id="idx"></tbody>
+      </table>
+    </div>
+  </section>
+
   <main id="list"></main>
 
   <footer class="foot">
     <p class="disclose">RuralSim is built by RuralSim, LLC (in formation), a wholly owned subsidiary of Get Rural America Done, LLC (in formation). Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</p>
     <p>Full run records, all 20 seeds per idea, are in <a href="https://github.com/khaaliswooden-max/ruralsim/tree/main/experiments/ledger">experiments/ledger</a>. The resident-protection rules are defined in <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/specs/rqli_spec.yaml">the quality-of-life spec</a>.</p>
     <p>Code: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/LICENSE">Apache 2.0</a>. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Other data keeps its publisher's terms; RuralSim's own results and writing are CC BY 4.0. <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/DATA_LICENSE.md">Details</a>.</p>
-    <p class="follow">Follow RuralSim: <a href="https://www.linkedin.com/company/ruralsimio" rel="me">LinkedIn</a> · <a href="https://www.youtube.com/@ruralsimio" rel="me">YouTube</a> · <a href="https://x.com/ruralsimio" rel="me">X</a> · <a href="https://bsky.app/profile/ruralsim.io" rel="me">Bluesky</a> · <a href="https://ruralsimio.substack.com" rel="me">Substack</a> · <a href="https://github.com/ruralsimio" rel="me">GitHub</a> · <a href="https://huggingface.co/ruralsimio" rel="me">Hugging Face</a>.</p>
   </footer>
 </div>
 
 <script type="module">
+import { urlState } from '/app.js';
 const [exps, pilots] = await Promise.all(['experiments', 'pilots'].map(async f => (await fetch(`/data/${f}.json`)).json()));
 const dirOf = Object.fromEntries(pilots.map(p => [p.fips, p.dir]));
 const verdictText = { met: 'Cleared the bar', not_met: 'Fell short', conditional: 'Conditional statement only' };
@@ -179,6 +196,33 @@ try {
     el.hidden = false;
   }
 } catch (e) {}
+// index table and verdict filter (kept in the URL as ?show=)
+const vLabel = { met: 'Cleared the bar', not_met: 'Fell short', conditional: 'Conditional' };
+document.getElementById('idx').innerHTML = exps.map(e => {
+  const cond = e.verdict === 'conditional', broken = e.constraints.filter(c => !c.passed).length;
+  return `<tr data-v="${e.verdict}">
+    <td><span class="tag ${e.verdict}">${vLabel[e.verdict]}</span></td>
+    <td><a href="#${e.id}">${esc(e.title)}</a></td>
+    <td>${esc(e.county.split(',')[0].replace(' County', ''))}</td>
+    <td>${cond ? '<span class="dim">No pass or fail</span>' : esc(e.label)}</td>
+    <td class="n">${cond ? '' : r(e.mean, 2) + e.unit}</td>
+    <td class="n">${cond ? '' : `${r(e.interval90[0])} to ${r(e.interval90[1])}${e.unit}`}</td>
+    <td class="n">${cond ? '' : `${e.op === '<=' ? '≤' : '≥'} ${e.threshold}${e.unit}`}</td>
+    <td class="n">${cond ? '' : broken ? `<span style="color:var(--miss)">${broken}</span>` : '0'}</td></tr>`;
+}).join('');
+const [S, save] = urlState({ show: '' });
+const filt = document.querySelectorAll('.filters button');
+const apply = v => {
+  if (!vLabel[v]) v = '';
+  filt.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  document.querySelectorAll('#idx tr, #list .exp').forEach(el => {
+    const ev = el.dataset.v ?? exps.find(e => e.id === el.id)?.verdict;
+    el.hidden = !!v && ev !== v;
+  });
+  save({ show: v });
+};
+filt.forEach(b => b.addEventListener('click', () => apply(b.dataset.v)));
+apply(S.show);
 if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 </script>
 </body>
