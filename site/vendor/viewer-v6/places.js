@@ -328,7 +328,7 @@ export function mountPlaces({THREE, P, mapEl, mapSize, camera, renderer, control
       const hb = inCounty('water').filter(w => w.q?.health_based > 0).length;
       const towns = inCounty('town').filter(t => ['city', 'town', 'village'].includes(t.kind));
       return sec('The county as a whole', kv('Cities, towns and villages', String(towns.length)) +
-          kv('Hospitals', `${inCounty('hospital').length}${inCounty('hospital').some(isCAH) ? ' · Critical Access among them' : ''}`) +
+          kv('Hospitals', `${inCounty('hospital').length}${inCounty('hospital').some(isCAH) ? ` · ${inCounty('hospital').filter(isCAH).length} Critical Access` : ''}`) +
           kv('Schools', String(inCounty('school').length)) + kv('Community water systems', String(inCounty('water').length)),
           'Counts only, from the layers on this map') +
         sec('Bridges by condition', kv('Good', String(n('G'))) + kv('Fair', String(n('F'))) + kv('Poor', String(n('P'))) +
