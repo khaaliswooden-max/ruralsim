@@ -52,6 +52,8 @@ Real deployment requires community consent, engineering review, and regulatory a
 {"imports": {"three": "./vendor/three.module.js"}}
 </script>
 <script type="module">
+// RURALSIM_VIEWER v6 (D-071): on a phone, a layer too big for its memory (a large county's roads or
+// buildings) waits for a tap instead of crashing the tab.
 // RURALSIM_VIEWER v5 (D-070): every named thing can be clicked: towns, rivers and creeks, lakes,
 // substations, hospitals, schools, water systems and bridges. A click flies there and opens a card;
 // search finds places by name (never by address) and the link carries the place.
@@ -80,6 +82,24 @@ const fetchJ = f => getData(f).then(ok).then(r => r.json());
 const fetchB = f => getData(f).then(ok).then(r => r.arrayBuffer());
 // optional layers: a 404 means "this county has none", not a failure
 const fetchOptJ = f => getData(f).then(r => r.status === 404 ? null : ok(r).json());
+// Phones (v5, D-071): a big county's roads or buildings (Los Angeles: 30 MB of buildings that unpack
+// to about 200 MB of JSON) run a phone tab out of memory and the browser kills it. On a touch or
+// small screen, a layer whose stored file is over HEAVY_BYTES is not downloaded until the person asks
+// for it from the layer list; ?full loads everything. Desktop loads everything, as before.
+const LOW_MEM = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700;
+const FULL = new URLSearchParams(location.search).has('full');
+const HEAVY_BYTES = 6e6;
+const held = {};   // layer key -> {file, bytes}
+const fetchHeavy = (key, f) => {
+  if (!LOW_MEM || FULL) return fetchJ(f);
+  const gz = USE_GZ && typeof DecompressionStream === 'function', ac = new AbortController();
+  return fetch(DATA + f + (gz ? '.gz' : ''), {signal: ac.signal}).then(r => {
+    const n = +(r.headers.get('content-length') || 0);
+    if (!r.ok){ ac.abort(); return fetchJ(f); }            // the usual path handles the fallback and errors
+    if (n > HEAVY_BYTES){ ac.abort(); held[key] = {file: f, bytes: n}; return null; }
+    return (gz ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))) : r).json();
+  });
+};
 const fetchImg = f => fetch(DATA + f).then(r => r.status === 404 ? null : ok(r).blob())
   .then(b => b && createImageBitmap(b));
 
@@ -158,6 +178,9 @@ body{margin:0;background:#e8ebe3;color:#1b252e;font:14px/1.45 'Public Sans',syst
 .rs-row input{width:16px;height:16px;margin:0;accent-color:#1b252e}
 .rs-row label{cursor:pointer}
 .rs-sw{width:22px;flex:none;display:flex;justify-content:center;align-items:center}
+.rs-load{margin-left:auto;border:1px solid #c2c9bc;background:#f4f6f1;border-radius:8px;padding:4px 9px;font:inherit;font-size:12px;font-weight:600;color:#1b252e;cursor:pointer;white-space:nowrap}
+.rs-row input:disabled+.rs-sw,.rs-row input:disabled~label{opacity:.55}
+.rs-load+.rs-chev{margin-left:2px}
 .rs-tag{font-size:11px;font-weight:600;color:#8f5427;border:1px solid #d4b79c;border-radius:10px;padding:1px 7px;white-space:nowrap}
 .rs-src{font-size:12px;color:#56636b}
 .rs-chev{margin-left:auto;width:32px;height:32px;border:0;background:none;color:#56636b!important;cursor:pointer;font-size:15px}
@@ -387,9 +410,9 @@ P.power_lines = wave2.then(() => fetchJ('power_lines.json'));
 P.rail = wave2.then(() => fetchJ('rail.json'));
 P.bridges = wave2.then(() => fetchJ('bridges.json'));
 const wave3 = P.terrain_grid.catch(() => null);
-P.roads = wave3.then(() => fetchJ('roads.json'));
+P.roads = wave3.then(() => fetchHeavy('roads', 'roads.json'));
 P.waterbodies = wave3.then(() => fetchOptJ('waterbodies.json'));
-P.buildings = wave3.then(() => fetchJ('buildings.json'));
+P.buildings = wave3.then(() => fetchHeavy('buildings', 'buildings.json'));
 P.hydrology = wave3.then(() => fetchJ('hydrology.json'));
 P.places = wave3.then(() => fetchOptJ('places.json')).catch(() => null);   // v5: optional (D-070)
 
@@ -637,10 +660,7 @@ const work = [
   terrainReady.then(() => done('terrain'), e => done('terrain', e)),
   // re-drape the outline once terrain is in (no status change: the outline is already shown)
   Promise.all([firstDraw, terrainReady]).then(([b, T]) => { drawBoundaries(b, T.terrH); requestRender(); }, () => {}),
-  layer('roads', [P.roads], (T, roads) => {
-    const colors = {motorway:0xd9604a, trunk:0xd9604a, primary:0xe08a3c, secondary:0xd9b84a, tertiary:0xb8b87a};
-    lineGroup(groups.roads, roads, s => new THREE.Color(colors[s.hwy] ?? 0x8a8a8a), T);
-  }),
+  layer('roads', [P.roads], (T, roads) => roads && BUILDERS.roads(T, roads)),
   layer('rail', [P.rail], (T, rail) => lineGroup(groups.rail, rail, () => new THREE.Color(0x555566), T)),
   layer('land_cover', [P.land_cover, P.meta.catch(() => ({})), P.boundaries.catch(() => null)], (T, bmp, meta, b) => {
     if (!bmp) return;   // no land cover for this county: elevation colours stay
@@ -678,7 +698,14 @@ const work = [
     lineGroup(groups.hydrology, h, s => new THREE.Color(s.name ? 0x5b93e6 : 0x3f64a8), T)),
   layer('grid_lines', [P.power_lines], (T, pl) =>
     lineGroup(groups.grid_lines, pl, s => new THREE.Color(s.kind === 'line' ? 0xe04ab0 : 0x9a6ab0), T)),
-  layer('buildings', [P.buildings], (T, bl) => {
+  layer('buildings', [P.buildings], (T, bl) => bl && BUILDERS.buildings(T, bl)),
+];
+const BUILDERS = {   // also run on a phone when a held layer is loaded by hand (D-071)
+  roads: (T, roads) => {
+    const colors = {motorway:0xd9604a, trunk:0xd9604a, primary:0xe08a3c, secondary:0xd9b84a, tertiary:0xb8b87a};
+    lineGroup(groups.roads, roads, s => new THREE.Color(colors[s.hwy] ?? 0x8a8a8a), T);
+  },
+  buildings: (T, bl) => {
     const geo = new THREE.BoxGeometry(1,1,1); geo.translate(0,0.5,0);
     const mat = new THREE.MeshLambertMaterial({color:0xbfb8ac});
     const blv = bl.filter(b => T.inGrid(b.c[0], b.c[1], 0));
@@ -687,7 +714,9 @@ const work = [
     blv.forEach((b,i)=>{ p.set(b.c[0], T.terrH(b.c[0], b.c[1]), b.c[1]); s.set(Math.max(b.w,3), b.h, Math.max(b.d,3));
       m4.compose(p,q,s); inst.setMatrixAt(i,m4); });
     groups.buildings.add(inst);
-  }),
+  },
+};
+work.push(
   layer('bridges', [P.bridges], (T, br) => {
     const colors = {G:0x33b033, F:0xd9b81a, P:0xe02626};
     for (const k of ['G','F','P','?']){
@@ -767,8 +796,23 @@ const work = [
       if (lc){ const lcb = document.createElement('div'); lcb.id = 'rs-lc'; rowsEl.appendChild(lcb);
         if (landCover.legend) showLegend(...landCover.legend); }
     }
+    // a layer held back on a phone (D-071): its row says how big it is and loads it on a tap
+    const markHeld = k => {
+      const ck = $('ck_' + k), row = ck && ck.closest('.rs-row'), h = held[k];
+      if (!row || !h) return;
+      ck.checked = false; ck.disabled = true;
+      const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'rs-load';
+      bt.textContent = `Load · ${Math.round(h.bytes / 1e6)} MB`;
+      bt.setAttribute('aria-label', `Load ${LABEL[k]}: ${Math.round(h.bytes / 1e6)} MB, not loaded automatically on phones`);
+      row.insertBefore(bt, row.querySelector('.rs-chev'));
+      bt.onclick = () => { bt.disabled = true; bt.textContent = 'Loading…';
+        Promise.all([terrainReady, fetchJ(h.file)]).then(([T, d]) => { BUILDERS[k](T, d); delete held[k];
+          ck.disabled = false; ck.checked = true; groups[k].visible = true; bt.remove(); requestRender(); },
+        e => { console.warn(k, e); bt.disabled = false; bt.textContent = 'Could not load · retry'; }); };
+    };
+    for (const k of Object.keys(BUILDERS)) P[k].then(d => { if (d === null) markHeld(k); }, () => {});
     $('rs-all').onclick = () => {
-      const boxes = [...rowsEl.querySelectorAll('input[type=checkbox]')], show = boxes.every(b => !b.checked);
+      const boxes = [...rowsEl.querySelectorAll('input[type=checkbox]:not(:disabled)')], show = boxes.every(b => !b.checked);
       for (const b of boxes){ if (b.checked !== show){ b.checked = show; b.onchange({target: b}); } }
       $('rs-all').textContent = show ? 'Hide all' : 'Show all';
     };
@@ -788,7 +832,7 @@ const work = [
     const t = [...new Set((b.tribal || []).map(x => x.name).filter(Boolean))];
     if (t.length) addFact(t.length <= 2 ? esc(t.join(' and ')) : `${t.length} tribal areas`, 'tribal');
   }).then(() => done('population'), e => done('population', e)),
-];
+);
 
 // ---- names you can click (v5, D-070): labels, cards, fly-to, search by name, #place= links ----
 // The code is one shared file on ruralsim.io (site/vendor/viewer-v5/places.js), compressed and
