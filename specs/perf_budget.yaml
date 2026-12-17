@@ -64,16 +64,17 @@ lines:
     max: 30.0
     enforce: false
 
-# Regression ceilings from the harness run recorded in docs/DECISIONS.md D-501.
+# Regression ceilings from the harness run recorded in docs/DECISIONS.md D-501. Byte ceilings re-baselined
+# 2026-12-17 after every published county gained places.json (D-070): measured x 1.05 from CI run 50090616128.
 # Enforced: bytes (baseline x 1.05) and first paint (x 1.3 + 0.2 s), which depend on the network
 # and this branch, not on the runner's CPU. Reported only: usable time (x 1.3), which includes
 # software WebGL on whatever CPU the runner has. Move those into `ceilings` with numbers from a
 # CI run on main (the job summary prints them) once two runs agree. The byte ceilings follow the
 # county's published data: when a county is rebuilt and republished, re-baseline it in the same PR.
 ceilings:
-  "01131": {rural10.bytes: 3604169, rural10.first_paint_s: 1.4, rural3.bytes: 3604169, rural3.first_paint_s: 2.1}
-  "20049": {rural10.bytes: 2221647, rural10.first_paint_s: 1.4, rural3.bytes: 2221647, rural3.first_paint_s: 2.1}
-  "30001": {rural10.bytes: 19099629, rural10.first_paint_s: 2.0, rural3.bytes: 19099629, rural3.first_paint_s: 4.1}
+  "01131": {rural10.bytes: 3797486, rural10.first_paint_s: 1.4, rural3.bytes: 3797486, rural3.first_paint_s: 2.1}
+  "20049": {rural10.bytes: 2328070, rural10.first_paint_s: 1.4, rural3.bytes: 2328070, rural3.first_paint_s: 2.1}
+  "30001": {rural10.bytes: 19548564, rural10.first_paint_s: 2.0, rural3.bytes: 19548564, rural3.first_paint_s: 4.1}
 ceilings_reported:
   "01131": {rural10.usable_s: 7.2, rural3.usable_s: 15.1}
   "20049": {rural10.usable_s: 4.9, rural3.usable_s: 9.7}
