@@ -73,3 +73,30 @@ def test_upgrade_v2_to_current_keeps_its_gzip_flag():
         html, st = bs.upgrade_viewer(_as_v2(flag))
         assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
         assert "land_cover.png" in html and "waterbodies.json" in html
+
+
+def _as_v3(gz_flag: str) -> str:
+    """A published D-068 (v3) viewer: same page, v3 script block, its own gzip flag."""
+    return _as_v2(gz_flag).replace("RURALSIM_VIEWER v2", "RURALSIM_VIEWER v3")
+
+
+def test_upgrade_v3_to_v4_keeps_its_gzip_flag():
+    # a v3 block mentions DecompressionStream too, so its flag decides .gz, not the v1 rule
+    for flag in (bs.GZ_ON, bs.GZ_OFF):
+        html, st = bs.upgrade_viewer(_as_v3(flag))
+        assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
+        assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v4"
+
+
+def test_v4_draws_north_up_and_builds_its_own_chrome():
+    # D-069: one mirrored parent group puts data north at -z, so the default camera sees north up
+    i, j = bs._script_block(TPL)
+    block = TPL[i:j]
+    assert "world.scale.set(1, 1, -1)" in block and "world.add(g)" in block and "scene.add(g)" not in block
+    # the chrome reads the county from the title every viewer already has, so an upgraded
+    # (script-only) page gets the new layout too; the old HUD, slider and note are hidden
+    assert "RuralSim — {{COUNTY_NAME}} {{ST}} ({{FIPS}})" in TPL
+    for old in ("#hud", "#scrub", "#note", "#disclose"):
+        assert old in block
+    assert "Screening-grade" in block and "A GRAD company" in block
+    assert "RuralSim, LLC" not in block                      # public naming rule (Dec 15 2026)
