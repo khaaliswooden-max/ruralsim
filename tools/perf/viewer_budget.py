@@ -306,6 +306,8 @@ def main(argv=None):
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:
             fh.write(md)
+    # Exact bytes per county and profile, so a re-baseline can be read from the job log alone
+    print("exact bytes: " + ", ".join(f"{k} {int(r['bytes'])}" for k, r in sorted(results.items())))
     if a.record_ceilings:
         ceil, rep = {}, {}
         for k, r in results.items():

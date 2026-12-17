@@ -82,11 +82,22 @@ def _as_v3(gz_flag: str) -> str:
 
 def test_upgrade_v3_and_v4_keep_their_gzip_flag():
     # a v3 or v4 block mentions DecompressionStream too, so its flag decides .gz, not the v1 rule
-    for old in ("RURALSIM_VIEWER v3", "RURALSIM_VIEWER v4"):
+    for old in ("RURALSIM_VIEWER v3", "RURALSIM_VIEWER v4", "RURALSIM_VIEWER v5"):
         for flag in (bs.GZ_ON, bs.GZ_OFF):
             html, st = bs.upgrade_viewer(_as_v3(flag).replace("RURALSIM_VIEWER v3", old))
             assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
-    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v5"
+    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v6"
+
+
+def test_v6_phones_hold_back_layers_too_big_for_their_memory():
+    # D-071: Los Angeles' 30 MB of buildings crashed an iPhone tab; on a phone, roads and buildings
+    # over the limit wait for a tap, and the page still reaches READY without them
+    i, j = bs._script_block(TPL)
+    block = TPL[i:j]
+    assert "fetchHeavy('roads', 'roads.json')" in block and "fetchHeavy('buildings', 'buildings.json')" in block
+    assert "const HEAVY_BYTES = 6e6;" in block and "has('full')" in block
+    assert "roads && BUILDERS.roads(T, roads)" in block and "bl && BUILDERS.buildings(T, bl)" in block
+    assert "markHeld(k)" in block
 
 
 def test_v5_names_are_optional_and_never_searched_by_address():
