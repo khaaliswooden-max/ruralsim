@@ -87,7 +87,16 @@ def build_places(world: pathlib.Path, tm: dict, boundaries: dict) -> dict:
     xs, ys = tm["enu_x"], tm["enu_y"]
     x0, x1, y0, y1 = min(xs[0], xs[-1]), max(xs[0], xs[-1]), min(ys[0], ys[-1]), max(ys[0], ys[-1])
     in_grid = lambda x, y: x0 <= x <= x1 and y0 <= y <= y1
-    county = unary_union([Polygon(r) for r in (boundaries.get("county_parts") or [boundaries["county"]])]).buffer(0)
+    # a simplified boundary can keep a sliver island of one or two points: no area, so drop it
+    parts = [r for r in (boundaries.get("county_parts") or [boundaries["county"]]) if len({tuple(q[:2]) for q in r}) >= 3]
+    county = unary_union([Polygon(r) for r in parts]).buffer(0)
+
+    def geom(f):
+        """The feature's geometry in ENU, or None when the source holds a degenerate ring (under 4 points)."""
+        try:
+            return transform(to_enu, shape(f["geometry"])) if f.get("geometry") else None
+        except (ValueError, TypeError, shapely.errors.GEOSException):
+            return None
     r1 = lambda v: round(float(v), 1)
     raw = world / "layers_raw"
     out = {"towns": [], "streams": [], "lakes": [], "substations": [], "utilities": [], "water": []}
@@ -115,8 +124,9 @@ def build_places(world: pathlib.Path, tm: dict, boundaries: dict) -> dict:
     for f in (_rd(fl) or {}).get("features", []) if fl else []:
         p = f.get("properties") or {}
         name = p.get("gnis_name") or p.get("GNIS_NAME")
-        if name and f.get("geometry"):
-            by[name].append(transform(to_enu, shape(f["geometry"])))
+        g = geom(f) if name else None
+        if g is not None:
+            by[name].append(g)
     streams = []
     for name, geoms in by.items():
         inside = unary_union(geoms).intersection(county)
@@ -138,10 +148,13 @@ def build_places(world: pathlib.Path, tm: dict, boundaries: dict) -> dict:
     for f in (_rd(wb) or {}).get("features", []) if wb else []:
         p = f.get("properties") or {}
         name = p.get("gnis_name") or p.get("GNIS_NAME")
-        if name and f.get("geometry"):
-            lakes[name].append(transform(to_enu, shape(f["geometry"])).buffer(0))
+        g = geom(f) if name else None
+        if g is not None:
+            lakes[name].append(g.buffer(0))
     for name, geoms in lakes.items():
         g = unary_union(geoms)
+        if g.is_empty:
+            continue
         c = g.representative_point()
         if not in_grid(c.x, c.y):
             continue
@@ -153,9 +166,10 @@ def build_places(world: pathlib.Path, tm: dict, boundaries: dict) -> dict:
     pw = _rd(raw / "osm" / "power.geojson")
     for f in (pw or {}).get("features", []):
         p = f.get("properties") or {}
-        if p.get("power") != "substation" or not f.get("geometry"):
+        g = geom(f) if p.get("power") == "substation" else None
+        if g is None:
             continue
-        c = transform(to_enu, shape(f["geometry"])).centroid
+        c = g.centroid
         if not in_grid(c.x, c.y):
             continue
         out["substations"].append({"name": p.get("name"), "operator": p.get("operator"), "kv": _kv(p.get("voltage")),

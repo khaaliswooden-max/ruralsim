@@ -69,3 +69,30 @@ def test_every_pilot_has_places_and_its_meta():
     for vd in sorted((REPO / "worlds").glob("*/viewer_data")):
         pl = json.loads((vd / "places.json").read_text())
         assert pl["towns"] and "places" in json.loads((vd / "layer_meta.json").read_text()), vd
+
+
+def test_degenerate_rings_are_skipped_not_fatal(tmp_path):
+    # 130 published counties failed the first back-fill: a simplified boundary kept a two-point
+    # island, and source polygons can hold rings under 4 points. Those carry no area; skip them.
+    vd = W / "viewer_data"
+    tm = json.loads((vd / "terrain_meta.json").read_text())
+    b = json.loads((vd / "boundaries.json").read_text())
+    ring = b.get("county_parts") or [b["county"]]
+    b["county_parts"] = list(ring) + [[ring[0][0], ring[0][0]], [ring[0][1]]]
+    raw = tmp_path / "layers_raw"
+    for sub in ("osm", "hydrology", "grid", "water_systems"):
+        src = W / "layers_raw" / sub
+        if src.exists():
+            (raw / sub).mkdir(parents=True)
+            for f in src.iterdir():
+                (raw / sub / f.name).write_bytes(f.read_bytes())
+    lon, lat = tm["enu_origin_deg"]
+    bad = {"type": "Polygon", "coordinates": [[[lon, lat], [lon + 0.001, lat], [lon, lat]]]}
+    wb = next((raw / "hydrology").glob("nhd_waterbodies_*.geojson"))
+    d = json.loads(wb.read_text()); d["features"].append({"type": "Feature", "properties": {"gnis_name": "Sliver Pond"}, "geometry": bad})
+    wb.write_text(json.dumps(d))
+    pw = raw / "osm" / "power.geojson"
+    d = json.loads(pw.read_text()); d["features"].append({"type": "Feature", "properties": {"power": "substation", "name": "Sliver"}, "geometry": bad})
+    pw.write_text(json.dumps(d))
+    out = places.build_places(tmp_path, tm, b)
+    assert out["towns"] and not any(l["name"] == "Sliver Pond" for l in out["lakes"])
