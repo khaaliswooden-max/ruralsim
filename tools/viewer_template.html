@@ -52,6 +52,8 @@ Real deployment requires community consent, engineering review, and regulatory a
 {"imports": {"three": "./vendor/three.module.js"}}
 </script>
 <script type="module">
+// RURALSIM_VIEWER v7 (D-070 step 2): five views (Everyone, County leaders, Utilities, Hospitals & EMS,
+// Residents) as presets in the shared places module, carried in the link as #view=.
 // RURALSIM_VIEWER v6 (D-071): on a phone, a layer too big for its memory (a large county's roads or
 // buildings) waits for a tap instead of crashing the tab.
 // RURALSIM_VIEWER v5 (D-070): every named thing can be clicked: towns, rivers and creeks, lakes,
@@ -835,7 +837,7 @@ work.push(
 );
 
 // ---- names you can click (v5, D-070): labels, cards, fly-to, search by name, #place= links ----
-// The code is one shared file on ruralsim.io (site/vendor/viewer-v5/places.js), compressed and
+// The code is one shared file on ruralsim.io (site/vendor/viewer-v6/places.js), compressed and
 // cached across counties like three.js, so it adds nothing to this page. It is fetched only for a
 // county that has places.json, after the map is drawn.
 const PLACES_JS = './vendor/places.js';
