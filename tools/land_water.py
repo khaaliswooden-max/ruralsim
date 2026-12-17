@@ -174,7 +174,7 @@ def waterbodies(geojson_path, tm: dict) -> list[dict]:
             rings = [part.exterior] + list(part.interiors)
             rings = [[[round(x), round(y)] for x, y in r.coords[:-1]] for r in rings if len(r.coords) >= 4]
             if rings:
-                out.append({"rings": rings, "kind": kind, "name": p.get("gnis_name") or None,
+                out.append({"rings": rings, "kind": kind, "name": p.get("gnis_name") or p.get("GNIS_NAME") or None,
                             "ha": round(part.area / 1e4, 1)})
     out.sort(key=lambda w: -w["ha"])     # largest first: the viewer draws the big lakes first
     return out

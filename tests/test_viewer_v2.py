@@ -80,12 +80,22 @@ def _as_v3(gz_flag: str) -> str:
     return _as_v2(gz_flag).replace("RURALSIM_VIEWER v2", "RURALSIM_VIEWER v3")
 
 
-def test_upgrade_v3_to_v4_keeps_its_gzip_flag():
-    # a v3 block mentions DecompressionStream too, so its flag decides .gz, not the v1 rule
-    for flag in (bs.GZ_ON, bs.GZ_OFF):
-        html, st = bs.upgrade_viewer(_as_v3(flag))
-        assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
-        assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v4"
+def test_upgrade_v3_and_v4_keep_their_gzip_flag():
+    # a v3 or v4 block mentions DecompressionStream too, so its flag decides .gz, not the v1 rule
+    for old in ("RURALSIM_VIEWER v3", "RURALSIM_VIEWER v4"):
+        for flag in (bs.GZ_ON, bs.GZ_OFF):
+            html, st = bs.upgrade_viewer(_as_v3(flag).replace("RURALSIM_VIEWER v3", old))
+            assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
+    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v5"
+
+
+def test_v5_names_are_optional_and_never_searched_by_address():
+    # D-070: places.json is optional (a county not yet back-filled still loads), the place goes in
+    # the link, and search is by name only
+    i, j = bs._script_block(TPL)
+    block = TPL[i:j]
+    assert "fetchOptJ('places.json')" in block and "#place=" in block and "__RURALSIM_PLACES" in block
+    assert "search by name: never by address" in block
 
 
 def test_v4_draws_north_up_and_builds_its_own_chrome():
