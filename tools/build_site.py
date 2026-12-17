@@ -181,13 +181,14 @@ VIEWER_V3 = "RURALSIM_VIEWER v3"        # D-068: land-cover terrain and lake pol
 VIEWER_V4 = "RURALSIM_VIEWER v4"        # D-069: north-up map, new page chrome built by the script
 VIEWER_V5 = "RURALSIM_VIEWER v5"        # D-070: names you can click, cards, search, place links
 VIEWER_V6 = "RURALSIM_VIEWER v6"        # D-071: phones hold back layers too big for their memory
-VIEWER_CURRENT = "RURALSIM_VIEWER v7"   # D-070 step 2: five stakeholder views, #view= in the link
+VIEWER_V7 = "RURALSIM_VIEWER v7"        # D-070 step 2: five stakeholder views, #view= in the link
+VIEWER_CURRENT = "RURALSIM_VIEWER v8"   # D-073 (D-070 step 3): Census towns, utility areas, EMS, fiber by hex
 GZ_OFF, GZ_ON = "const USE_GZ = false;", "const USE_GZ = true;"
 THREE_REV = "160"
 SHARED_VENDOR = f"/vendor/three-r{THREE_REV}/"
 # D-070: the click-a-name code is one shared module beside three.js, versioned with the viewer
 # (vendor files are cached as immutable, so a change to it ships in a new folder).
-VIEWER_VENDOR = "/vendor/viewer-v6/"
+VIEWER_VENDOR = "/vendor/viewer-v7/"
 _BLOCK_START = '<script type="importmap">'
 
 
@@ -212,7 +213,7 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
     block = html[span[0]:span[1]]
     status = "current"
     if VIEWER_CURRENT not in block:
-        if any(v in block for v in (VIEWER_V2, VIEWER_V3, VIEWER_V4, VIEWER_V5, VIEWER_V6)):   # v2 (D-500) to v4: the one flag says whether it reads .gz
+        if any(v in block for v in (VIEWER_V2, VIEWER_V3, VIEWER_V4, VIEWER_V5, VIEWER_V6, VIEWER_V7)):   # v2 (D-500) to v4: the one flag says whether it reads .gz
             gz = GZ_ON in block
         # v1 viewers: generic script that reads ../viewer_data/ and sets __RURALSIM_READY
         elif "const DATA = '../viewer_data/';" not in block or "__RURALSIM_READY" not in block:

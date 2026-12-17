@@ -82,11 +82,11 @@ def _as_v3(gz_flag: str) -> str:
 
 def test_upgrade_v3_and_v4_keep_their_gzip_flag():
     # a v3 or v4 block mentions DecompressionStream too, so its flag decides .gz, not the v1 rule
-    for old in ("RURALSIM_VIEWER v3", "RURALSIM_VIEWER v4", "RURALSIM_VIEWER v5", "RURALSIM_VIEWER v6"):
+    for old in ("RURALSIM_VIEWER v3", "RURALSIM_VIEWER v4", "RURALSIM_VIEWER v5", "RURALSIM_VIEWER v6", "RURALSIM_VIEWER v7"):
         for flag in (bs.GZ_ON, bs.GZ_OFF):
             html, st = bs.upgrade_viewer(_as_v3(flag).replace("RURALSIM_VIEWER v3", old))
             assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
-    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v7"
+    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v8"
 
 
 def test_v6_phones_hold_back_layers_too_big_for_their_memory():
@@ -116,9 +116,9 @@ def test_v5_names_are_optional_and_never_searched_by_address():
 
 def test_upgrade_points_places_module_at_the_site():
     html, _ = bs.upgrade_viewer(PILOT, three_base="https://www.ruralsim.io" + bs.SHARED_VENDOR)
-    assert "'https://www.ruralsim.io/vendor/viewer-v6/places.js'" in html
+    assert "'https://www.ruralsim.io/vendor/viewer-v7/places.js'" in html
     local, _ = bs.upgrade_viewer(PILOT, three_base=bs.SHARED_VENDOR)       # pilots on ruralsim.io itself
-    assert "'/vendor/viewer-v6/places.js'" in local and "./vendor/" not in local
+    assert "'/vendor/viewer-v7/places.js'" in local and "./vendor/" not in local
 
 
 def test_v4_draws_north_up_and_builds_its_own_chrome():
@@ -143,3 +143,20 @@ def test_v7_five_views_change_presets_not_facts():
         assert f"{k}:" in mod and f"label:'{label}'" in mod
     assert "hashSet('view'" in mod and "hashGet('view')" in mod and "hashSet('place'" in mod
     assert "What public data does not show" in mod and "never takes an address" in mod
+
+
+def test_v8_civic_layers_load_on_demand_and_hide_small_hexagons():
+    # D-073 (D-070 step 3): areas.json is fetched only when a layer or card needs it, so the opening
+    # page weighs the same; hexagons under five fiber locations are never drawn; every new layer
+    # names its federal source
+    i, j = bs._script_block(TPL)
+    assert "terrainReady, fetchOptJ})" in TPL[i:j]
+    mod = (REPO / "site" / bs.VIEWER_VENDOR.strip("/") / "places.js").read_text()
+    assert "fetchOptJ('areas.json')" in mod and "arP ??=" in mod
+    assert "off:['town_limits','territories','fiber']" in mod          # Everyone opens without them
+    assert "fewer than 5 locations are counted in totals but never drawn" in mod
+    for src in ("U.S. Census Bureau", "HIFLD", "USGS National Structures Dataset", "FCC National Broadband Map"):
+        assert src in mod, src
+    assert "local z = +north" in mod                                   # overlays sit in the mirrored world (D-069)
+    for field in ("address", "phone", "email", "owner", "parcel"):
+        assert f".{field}" not in mod, field

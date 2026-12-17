@@ -20,3 +20,5 @@ planetary-computer==1.0.0
 # fetch_buildings_overture.py reads Overture GeoParquet from S3 (D-037); httpfs and spatial
 # extensions are downloaded by DuckDB at first use
 duckdb==1.5.6
+# D-073: FCC fiber hexagons (H3 resolution 8) drawn as outlines in areas.json
+h3==4.5.1

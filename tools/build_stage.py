@@ -6,7 +6,7 @@ Coordinates: ENU metres. Projection: the county's UTM zone (tools/county_config.
 centroid (recorded as customData). Every layer carries provenance metadata.
 Also exports a compact JSON scene bundle per layer for the web viewer.
 """
-import json, pathlib, datetime, re, sys
+import json, os, pathlib, datetime, re, sys
 import numpy as np
 import geopandas as gpd
 from shapely.geometry import mapping
@@ -794,6 +794,23 @@ except Exception as e:  # noqa: BLE001
 # names a person can click (D-070): towns, named streams and lakes, substations, utilities and
 # community water systems, from layers already fetched. Optional like land cover: a failure is
 # logged and the viewer simply shows no labels.
+# public civic data (D-073): Census town populations and limits, utility areas, fire/EMS stations,
+# FCC fiber by hexagon. Fetched here if the county has none yet; optional like the rest.
+try:
+    import civic
+    if not (W / "layers_raw" / "civic" / "_meta.json").exists():
+        _cache = REPO / ".cache" / "civic"
+        _reader = None
+        if os.environ.get("R2_ACCESS_KEY_ID"):
+            from publish_world import bucket as _bucket, client as _client
+            _reader = civic.r2_fiber_reader(_client(), _bucket(), _cache)
+        civic.fetch(W, FIPS, civic.grid_bbox(json.loads((VIEWER_DATA / "terrain_meta.json").read_text())),
+                    civic.Sources(_cache, bdc_reader=_reader))
+    LAYER_META.update(civic.build(W, VIEWER_DATA))
+    print("civic:", ", ".join(f"{k}: {v['notes'].split('.')[0]}" for k, v in LAYER_META.items()
+                              if k in ("town_limits", "utility_territories", "fiber")))
+except Exception as e:  # noqa: BLE001
+    print(f"CIVIC FAILED: {type(e).__name__}: {e}")
 try:
     import places
     LAYER_META.update(places.build(W, VIEWER_DATA))

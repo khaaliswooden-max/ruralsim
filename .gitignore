@@ -11,3 +11,4 @@ public/
 # load-time budget check (tools/perf/viewer_budget.py)
 .perf_cache/
 perf_results*.json
+.cache/

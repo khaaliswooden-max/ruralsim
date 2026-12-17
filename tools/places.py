@@ -115,6 +115,35 @@ def build_places(world: pathlib.Path, tm: dict, boundaries: dict) -> dict:
         seen.add((name, kind))
         out["towns"].append({"name": name, "kind": kind, "pos": [r1(x), r1(y)],
                              "in": bool(county.contains(Point(x, y)))})
+    # Census estimates (D-073): a town takes the incorporated place it stands in, or one of its name
+    civic = {}
+    try:
+        import civic as _civic
+        civic = _civic.town_facts(world, tm)
+    except ImportError:
+        pass
+    if civic.get("limits"):
+        norm = lambda s: "".join(ch for ch in s.lower() if ch.isalnum())
+        for t in out["towns"]:
+            pt = Point(*t["pos"])
+            hit = next((l for l in civic["limits"] if l[0].contains(pt) and norm(l[2]) == norm(t["name"])), None) \
+                or next((l for l in civic["limits"] if norm(l[2]) == norm(t["name"]) and l[0].distance(pt) < 3000), None)
+            if hit is None:
+                # a hamlet or neighbourhood inside another place's limits: say so, never lend it that population
+                inside = next((l for l in civic["limits"] if l[0].contains(pt)), None)
+                if inside is not None:
+                    t["within"] = inside[2]
+                continue
+            g, geoid, cname, cdp, est = hit
+            t["census"] = {"geoid": geoid, "name": cname, "cdp": cdp}
+            if est and "pop" in est:
+                t["census"].update(pop=est["pop"], pop2020=est["pop2020"])
+                if est.get("in_county") not in (None, est["pop"]):
+                    t["census"]["in_county"] = est["in_county"]
+        out["census"] = {"vintage": civic["vintage"], "county": civic.get("county"), "outside_towns": civic.get("balance")}
+    if civic.get("ems") is not None and (world / "layers_raw" / "civic" / "ems.geojson").exists():
+        out["ems"] = [dict(e, **{"in": bool(county.contains(Point(*e["pos"])))}) for e in civic["ems"] if in_grid(*e["pos"])]
+        out["ems_retrieved"] = civic.get("retrieved")
     rank = {"city": 0, "town": 1, "village": 2, "suburb": 3, "hamlet": 4, "quarter": 5, "neighbourhood": 5, "locality": 6}
     out["towns"].sort(key=lambda t: (not t["in"], rank.get(t["kind"], 9), t["name"]))
 
@@ -221,7 +250,8 @@ def meta_entry(pl: dict) -> dict:
         "vintage": f"water systems {pl.get('water_window', {}).get('asof', 'unknown')}",
         "notes": f"{len(pl['towns'])} towns, {len(pl['streams'])} named streams, {len(pl['lakes'])} named lakes, "
                  f"{len(pl['substations'])} substations, {len(pl['utilities'])} utilities, {len(pl['water'])} community "
-                 f"water systems. Points only; no addresses, parcels, owners or contact details"}}
+                 f"water systems{', ' + str(len(pl['ems'])) + ' fire/EMS stations' if 'ems' in pl else ''}"
+                 f"{'; town populations ' + pl['census']['vintage'] if 'census' in pl else ''}. Points only; no addresses, parcels, owners or contact details"}}
 
 
 def build(world: pathlib.Path, viewer_data: pathlib.Path | None = None) -> dict:
