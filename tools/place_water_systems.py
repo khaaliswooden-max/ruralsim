@@ -263,12 +263,15 @@ def place(C) -> pathlib.Path:
     wsy = wsy.drop_duplicates("pwsid")
     w, s, e, n = C.buf_bbox
 
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from places import SETTLEMENTS
     osm = {}
     pl = raw / "osm" / "places.geojson"
     if pl.exists():
         for f in json.loads(pl.read_text())["features"]:
             nm = f["properties"].get("name")
-            if nm and f["geometry"]["type"] == "Point":
+            # settlements only (D-070): a county node can share its name with a town
+            if nm and f["geometry"]["type"] == "Point" and f["properties"].get("place") in SETTLEMENTS:
                 osm.setdefault(norm(nm), (f["geometry"]["coordinates"], nm))
 
     gz = gazetteer()

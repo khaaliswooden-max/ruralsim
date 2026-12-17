@@ -178,10 +178,14 @@ def gzip_viewer(html: str, vd) -> tuple[str, list]:
 # 1.27 MB uncompressed copy per county on R2.
 VIEWER_V2 = "RURALSIM_VIEWER v2"
 VIEWER_V3 = "RURALSIM_VIEWER v3"        # D-068: land-cover terrain and lake polygons
-VIEWER_CURRENT = "RURALSIM_VIEWER v4"   # D-069: north-up map, new page chrome built by the script
+VIEWER_V4 = "RURALSIM_VIEWER v4"        # D-069: north-up map, new page chrome built by the script
+VIEWER_CURRENT = "RURALSIM_VIEWER v5"   # D-070: names you can click, cards, search, place links
 GZ_OFF, GZ_ON = "const USE_GZ = false;", "const USE_GZ = true;"
 THREE_REV = "160"
 SHARED_VENDOR = f"/vendor/three-r{THREE_REV}/"
+# D-070: the click-a-name code is one shared module beside three.js, versioned with the viewer
+# (vendor files are cached as immutable, so a change to it ships in a new folder).
+VIEWER_VENDOR = "/vendor/viewer-v5/"
 _BLOCK_START = '<script type="importmap">'
 
 
@@ -198,14 +202,15 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
     """(html, status). Status: 'upgraded' (old script swapped for v2), 'current' (already v2,
     vendor base applied if asked) or 'unrecognised' (left as is). `three_base` is where
     three.module.js and OrbitControls.js load from: SHARED_VENDOR on this site, or
-    SITE_URL + SHARED_VENDOR for viewers served from R2. None keeps ./vendor/."""
+    SITE_URL + SHARED_VENDOR for viewers served from R2. None keeps ./vendor/. places.js (D-070)
+    follows to VIEWER_VENDOR on the same site."""
     span = _script_block(html)
     if span is None:
         return html, "unrecognised"
     block = html[span[0]:span[1]]
     status = "current"
     if VIEWER_CURRENT not in block:
-        if VIEWER_V2 in block or VIEWER_V3 in block:   # v2 (D-500) and v3: the one flag says whether it reads .gz
+        if any(v in block for v in (VIEWER_V2, VIEWER_V3, VIEWER_V4)):   # v2 (D-500) to v4: the one flag says whether it reads .gz
             gz = GZ_ON in block
         # v1 viewers: generic script that reads ../viewer_data/ and sets __RURALSIM_READY
         elif "const DATA = '../viewer_data/';" not in block or "__RURALSIM_READY" not in block:
@@ -222,6 +227,8 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
         base = three_base if three_base.endswith("/") else three_base + "/"
         block = (block.replace('"./vendor/three.module.js"', f'"{base}three.module.js"')
                       .replace("'./vendor/OrbitControls.js'", f"'{base}OrbitControls.js'"))
+        if base.endswith(SHARED_VENDOR):           # same site, its viewer folder (D-070)
+            block = block.replace("'./vendor/places.js'", f"'{base[:-len(SHARED_VENDOR)]}{VIEWER_VENDOR}places.js'")
     return html[:span[0]] + block + html[span[1]:], status
 
 

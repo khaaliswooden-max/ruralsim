@@ -144,5 +144,12 @@
     "license": "public domain",
     "vintage": "2026-11-11",
     "notes": "136 polygons of 2 ha or more, simplified to 12 m; smaller ponds and marshes show in the land-cover colour"
+  },
+  "places": {
+    "source": "OSM places and substations; USGS NHD names; EIA-861 utilities; EPA SDWIS water systems",
+    "provenance": "observed",
+    "license": "ODbL (OSM) / public domain",
+    "vintage": "water systems 2026-11-11",
+    "notes": "27 towns, 45 named streams, 10 named lakes, 11 substations, 2 utilities, 10 community water systems. Points only; no addresses, parcels, owners or contact details"
   }
 }

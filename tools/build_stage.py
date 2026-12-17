@@ -17,6 +17,7 @@ from pxr import Usd, UsdGeom, Gf, Sdf
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from county_config import get
 import geojson_lines
+from places import SETTLEMENTS
 C = get(sys.argv[1] if len(sys.argv) > 1 else None)
 FIPS = C.fips
 COUNTY = C.slug
@@ -601,10 +602,20 @@ def build_facilities(stage):
     wsy = wsy[wsy.get("pws_activity_code", "A") == "A"] if "pws_activity_code" in wsy.columns else wsy
     town_xy, town_ll = {}, {}
     for f in json.loads((RAW / "osm" / "places.geojson").read_text())["features"]:
+        # settlements only (D-070): a county node shares its name with a town (Thurston County's
+        # node sits on Pender) and used to overwrite it, so a village's system landed 7 km away
+        if f["properties"].get("place") not in SETTLEMENTS or f["geometry"]["type"] != "Point":
+            continue
         nm = (f["properties"].get("name") or "").upper()
+        if nm in town_xy:
+            continue
         town_xy[nm] = enu(*f["geometry"]["coordinates"])
         town_ll[nm] = f["geometry"]["coordinates"]
     k = 0
+    def town_in_name(n):
+        """'THURSTON, VILLAGE OF' / 'CITY OF PENDER' / 'TOWN OF X' -> the town's name."""
+        m = re.match(r"^(?:(?:CITY|VILLAGE|TOWN)\s+OF\s+)?([A-Z .'-]+?)(?:,\s*(?:CITY|VILLAGE|TOWN)\s+OF)?(?:\s+\(.*\))?$", n.upper())
+        return m.group(1).strip() if m else ""
     def _s(v):
         # pandas NaN is truthy - "nan" must not win the or-chain (0/11 Chautauqua
         # systems placed 2026-11-12 because city_name was all-NaN and str(nan)
@@ -628,7 +639,11 @@ def build_facilities(stage):
             ll = (hit[0], hit[1])
             xy = enu(*ll)
         else:
-            city = (_s(r.get("city_name")) or _s(r.get("city_served"))).upper()
+            # the town served first, then the town in the system's own name, and the operator's
+            # mailing city last (D-070): Thurston's village system has no served town and a mailing
+            # address in Pender, so it was drawn in Pender
+            cands = [_s(r.get("city_served")).split(",")[0], town_in_name(_s(r.get("pws_name"))), _s(r.get("city_name"))]
+            city = next((c.upper() for c in cands if c and c.upper() in town_xy), "")
             xy = town_xy.get(city)
             if not xy:
                 continue
@@ -776,5 +791,14 @@ except Exception as e:  # noqa: BLE001
     print(f"LAND_WATER FAILED: {type(e).__name__}: {e}")
     LAYER_META["land_cover"] = {"source": "USDA NASS Cropland Data Layer", "provenance": "missing",
                                 "license": "public domain", "vintage": "", "notes": f"build failed: {e}"[:300]}
+# names a person can click (D-070): towns, named streams and lakes, substations, utilities and
+# community water systems, from layers already fetched. Optional like land cover: a failure is
+# logged and the viewer simply shows no labels.
+try:
+    import places
+    LAYER_META.update(places.build(W, VIEWER_DATA))
+    print("places:", LAYER_META["places"]["notes"].split(". ")[0])
+except Exception as e:  # noqa: BLE001
+    print(f"PLACES FAILED: {type(e).__name__}: {e}")
 (VIEWER_DATA / "layer_meta.json").write_text(json.dumps(LAYER_META, indent=2))
 print("stage assembly complete")
