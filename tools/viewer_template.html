@@ -52,7 +52,9 @@ Real deployment requires community consent, engineering review, and regulatory a
 {"imports": {"three": "./vendor/three.module.js"}}
 </script>
 <script type="module">
-// RURALSIM_VIEWER v3 (D-068): the terrain takes its colour from land cover (forest, grass, crops,
+// RURALSIM_VIEWER v4 (D-069): the page chrome is built by this script (headline, layer panel, map
+// controls, About panel, phone bottom sheet), the map opens top-down and north-up, and the mirror is fixed.
+// v3 (D-068): the terrain takes its colour from land cover (forest, grass, crops,
 // wetland, water: land_cover.png) and lakes and reservoirs are filled (waterbodies.json). Both are
 // optional: a county without them (Alaska, Hawaii, or published before D-068) keeps elevation colours.
 // v2 (D-500 fix 3): every file is requested at the start, in three waves so the
@@ -78,13 +80,178 @@ const fetchOptJ = f => getData(f).then(r => r.status === 404 ? null : ok(r).json
 const fetchImg = f => fetch(DATA + f).then(r => r.status === 404 ? null : ok(r).blob())
   .then(b => b && createImageBitmap(b));
 
+// ---- page chrome (v4, D-069): built here, not in the HTML, so that upgrading only this script
+// block (build_site.upgrade_viewer) restyles every published viewer, whatever its older markup ----
+const SHEET = 0xe8ebe3, MAPBG = 0xd5dbcf;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',
+  DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',
+  IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',
+  MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',
+  NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',
+  OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',
+  UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',PR:'Puerto Rico'};
+// the county comes from the page title every viewer already has: "RuralSim — <County> <ST> (<FIPS>) …"
+const tm0 = /—\s*(.+?)\s+([A-Z]{2})\s+\((\d{5})\)/.exec(document.title) || [];
+const COUNTY = {name: tm0[1] || 'County', st: tm0[2] || '', fips: tm0[3] || ''};
+const HOME = document.getElementById('sitehome')?.getAttribute('href') || '/';
+const OSM = document.getElementById('osmcredit')?.textContent.trim() || 'Map data © OpenStreetMap contributors';
+const BUILD = (document.querySelector('#hud .sub')?.textContent || '').split('·')[0].trim();
+const METHODS = 'https://github.com/khaaliswooden-max/ruralsim/blob/main/docs/DATA_PROFILE.md';
+const COARSE = matchMedia('(pointer: coarse)').matches;
+const fontLink = document.createElement('link');
+fontLink.rel = 'stylesheet';
+fontLink.href = 'https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;750&display=swap';
+document.head.appendChild(fontLink);
+const css = document.createElement('style');
+css.textContent = `
+#hud,#layers,#scrub,#note,#selinfo,#sitehome,#disclose,#osmcredit{display:none!important}
+body{margin:0;background:#e8ebe3;color:#1b252e;font:14px/1.45 'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;overflow:hidden}
+#rs-app{position:fixed;inset:0;display:flex;flex-direction:column}
+#rs-app [hidden]{display:none!important}
+#rs-app a{color:#255d8c;text-underline-offset:3px}
+#rs-app button{font:inherit;color:inherit}
+#rs-app :focus-visible{outline:2px solid #255d8c;outline-offset:2px}
+#rs-bar{height:56px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:20px;padding:0 24px;border-bottom:1px solid #c2c9bc}
+#rs-bar .mark{font-weight:750;font-size:20px;letter-spacing:-.01em}
+#rs-bar a{font-weight:500;text-decoration:none}
+#rs-bar .sp{flex:1}
+.rs-btn{height:36px;padding:0 14px;border:1px solid #c2c9bc;background:#f4f6f1;border-radius:8px;font-weight:500;cursor:pointer}
+.rs-btn.dark{background:#1b252e;border-color:#1b252e;color:#fff!important}
+#rs-main{flex:1;min-height:0;display:flex;gap:24px;padding:16px 24px}
+#rs-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+#rs-head{display:flex;gap:10px;align-items:flex-start}
+#rs-head .rs-m{display:none} #rs-head .mb{display:none}
+#rs-head h1{margin:0;font-weight:750;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+#rs-facts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+#rs-facts .sub{font-size:14px;color:#56636b;margin-right:4px}
+#rs-facts .chip{padding:5px 11px;border-radius:14px;background:#dde2d6;font-size:13px}
+#rs-map{flex:1;min-height:0;position:relative;border-radius:10px;overflow:hidden;border:1px solid #c2c9bc;background:#d5dbcf}
+#scene{position:absolute!important;inset:0}
+.rs-float{position:absolute;z-index:4;background:rgba(251,252,249,.95);border:1px solid #c2c9bc;border-radius:8px}
+#rs-hint{left:50%;top:14px;transform:translateX(-50%);border-radius:16px;padding:6px 12px;font-size:12.5px;white-space:nowrap;transition:opacity .4s}
+#rs-ctl{position:absolute;z-index:4;right:16px;top:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.rs-ctl{width:40px;height:40px;border:1px solid #c2c9bc;background:#f4f6f1;border-radius:8px;font-weight:600!important;font-size:18px!important;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#rs-seg{display:flex;flex-direction:column;border:1px solid #c2c9bc;border-radius:8px;overflow:hidden}
+#rs-seg button{width:40px;height:34px;border:0;background:#f4f6f1;font-weight:600;font-size:13px;cursor:pointer}
+#rs-seg button[aria-pressed=true]{background:#1b252e;color:#fff}
+#rs-compass{height:52px;flex-direction:column;gap:2px;font-size:12px!important;font-weight:750!important}
+#rs-scale{left:16px;bottom:16px;padding:8px 10px;font-size:11px;font-weight:500;display:flex;flex-direction:column;gap:5px}
+#rs-scale div{display:flex;align-items:center;gap:8px}
+#rs-scale i{display:block;height:5px;border:1.5px solid #1b252e;box-sizing:border-box}
+#rs-about{left:16px;top:16px;width:380px;max-width:calc(100% - 96px);max-height:calc(100% - 32px);overflow:auto;box-sizing:border-box;padding:16px 20px;font-size:13px;box-shadow:0 8px 24px rgba(27,37,46,.14);border-radius:10px}
+#rs-about h2{margin:0;font-weight:750;font-size:17px}
+#rs-about dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:7px 12px;margin:10px 0}
+#rs-about dt{color:#56636b} #rs-about dd{margin:0}
+#rs-hl{left:50%;bottom:20px;transform:translateX(-50%);background:#1b252e;color:#fff;border-color:#1b252e;padding:8px 14px;font-size:13px}
+#loadstatus{position:absolute!important;top:52px!important}
+#rs-panel{width:352px;flex:none;overflow-y:auto;padding-right:4px}
+#rs-panel .ph{display:flex;align-items:baseline;justify-content:space-between}
+#rs-panel h2{margin:0;font-weight:750;font-size:18px}
+#rs-panel .pnote{margin:4px 0 12px;font-size:13px;color:#56636b}
+#rs-sheet-h{display:none}
+.rs-link{border:0;background:none;color:#255d8c!important;font-weight:500;font-size:13px;cursor:pointer;padding:6px 0}
+.rs-row{display:flex;align-items:center;gap:10px;min-height:38px;border-top:1px solid #c2c9bc}
+.rs-row input{width:16px;height:16px;margin:0;accent-color:#1b252e}
+.rs-row label{cursor:pointer}
+.rs-sw{width:22px;flex:none;display:flex;justify-content:center;align-items:center}
+.rs-tag{font-size:11px;font-weight:600;color:#8f5427;border:1px solid #d4b79c;border-radius:10px;padding:1px 7px;white-space:nowrap}
+.rs-src{font-size:12px;color:#56636b}
+.rs-chev{margin-left:auto;width:32px;height:32px;border:0;background:none;color:#56636b!important;cursor:pointer;font-size:15px}
+.rs-prov{margin:0 0 10px 48px;padding:10px 12px;background:#f4f6f1;border-radius:8px;font-size:12.5px}
+.rs-prov b{font-weight:600}
+#rs-lc{display:flex;flex-direction:column;gap:8px;padding:2px 0 12px}
+#rs-bar-lc{display:flex;height:14px;border-radius:4px;overflow:hidden;outline:1px solid rgba(0,0,0,.08)}
+#rs-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px}
+#rs-chips button{display:flex;align-items:center;gap:7px;padding:3px 6px;border:0;border-radius:5px;background:none;font-size:13px;text-align:left;cursor:pointer}
+#rs-chips button:hover,#rs-chips button:focus-visible,#rs-chips button.on{background:#dde2d6}
+#rs-chips .n{flex:1} #rs-chips .v{color:#56636b;font-variant-numeric:tabular-nums}
+#rs-chips .s{width:11px;height:11px;border-radius:2px;flex:none}
+#rs-gap{display:flex;gap:8px;padding:8px 10px;border-radius:8px;background:#f6e9dc;font-size:12.5px;color:#6b3a12}
+#rs-gap i{width:14px;height:14px;flex:none;margin-top:1px;border-radius:2px;background:repeating-linear-gradient(45deg,#8f5427 0 2px,transparent 2px 5px)}
+.rs-small{font-size:11.5px;color:#56636b}
+#rs-foot,#rs-foot-m{display:flex;align-items:center;gap:16px;font-size:12.5px;color:#56636b}
+#rs-foot{height:44px;flex:none;padding:0 24px;border-top:1px solid #c2c9bc}
+#rs-foot .r{margin-left:auto} #rs-foot-m{display:none}
+@media (max-width: 760px){
+  #rs-bar,#rs-foot{display:none}
+  #rs-main{display:block;padding:0;position:relative}
+  #rs-left{position:absolute;inset:0;display:block}
+  #rs-map{position:absolute;inset:0;border:0;border-radius:0}
+  #rs-head{position:absolute;z-index:5;left:12px;right:12px;top:12px}
+  #rs-head .rs-m{display:flex;width:44px;height:44px;flex:none;border-radius:10px;background:rgba(251,252,249,.95);border:1px solid #c2c9bc;align-items:center;justify-content:center;text-decoration:none;font-size:18px;color:#1b252e!important;cursor:pointer}
+  #rs-head .card{flex:1;background:rgba(251,252,249,.95);border:1px solid #c2c9bc;border-radius:10px;padding:8px 12px}
+  #rs-head h1{font-size:17px;line-height:1.2} #rs-head .dk{display:none} #rs-head .mb{display:inline}
+  #rs-facts{margin-top:2px;gap:0 6px}
+  #rs-facts .sub{display:none} #rs-facts .chip{background:none;padding:0;font-size:12.5px;color:#56636b}
+  #rs-facts .chip+.chip:before{content:'· '}
+  #rs-facts .chip.tribal{display:none}
+  #rs-ctl{top:80px;right:12px}
+  #rs-hint{top:auto;bottom:calc(38vh + 64px);white-space:normal;width:max-content;max-width:80%;text-align:center}
+  #rs-scale{left:12px;bottom:calc(38vh + 12px)}
+  #rs-about{top:72px;left:12px;max-width:calc(100% - 80px)}
+  #rs-hl{bottom:calc(38vh + 16px)}
+  #rs-panel{position:fixed;z-index:6;left:0;right:0;bottom:0;width:auto;height:38vh;box-sizing:border-box;background:#fbfcf9;border-radius:16px 16px 0 0;border-top:1px solid #c2c9bc;padding:0 16px;transition:height .25s}
+  #rs-panel.open{height:85vh}
+  #rs-sheet-h{display:block;width:100%;height:24px;border:0;background:none;cursor:pointer;position:sticky;top:0;background:#fbfcf9;z-index:1}
+  #rs-sheet-h:before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#c2c9bc;margin:0 auto}
+  #rs-foot-m{display:block;font-size:11px;padding:10px 0 16px;border-top:1px solid #c2c9bc;margin-top:8px}
+}
+@media (prefers-reduced-motion: reduce){#rs-panel,#rs-hint{transition:none}}
+`;
+document.head.appendChild(css);
+const app = document.createElement('div');
+app.id = 'rs-app';
+const CNAME = esc(COUNTY.name), STNAME = esc(STATES[COUNTY.st] || COUNTY.st);
+app.innerHTML = `
+<header id="rs-bar"><span class="mark">RuralSim</span><a href="${esc(HOME)}">← All counties</a><span class="sp"></span>
+<button type="button" class="rs-btn" id="rs-about-btn" aria-expanded="false" aria-controls="rs-about">About this map</button>
+<button type="button" class="rs-btn dark" id="rs-copy">Copy link</button></header>
+<main id="rs-main">
+<section id="rs-left">
+<div id="rs-head"><a class="rs-m" href="${esc(HOME)}" aria-label="All counties">←</a>
+<div class="card"><h1><span class="dk">${CNAME}, ${STNAME}</span><span class="mb">${CNAME}${COUNTY.st ? ', ' + esc(COUNTY.st) : ''}</span></h1>
+<div id="rs-facts"><span class="sub">Land, water, roads and infrastructure</span></div></div>
+<button type="button" class="rs-m" id="rs-about-m" aria-label="About this map" aria-expanded="false" aria-controls="rs-about">i</button></div>
+<div id="rs-map">
+<div id="rs-hint" class="rs-float">${COARSE ? 'Drag to rotate · Pinch to zoom' : 'Drag to rotate 360° and tilt · Right-drag to pan · Scroll to zoom'}</div>
+<div id="rs-ctl">
+<button type="button" class="rs-ctl" id="rs-zin" aria-label="Zoom in">+</button>
+<button type="button" class="rs-ctl" id="rs-zout" aria-label="Zoom out">−</button>
+<button type="button" class="rs-ctl" id="rs-reset" aria-label="Reset to the top-down, north-up view" title="Reset view">⟲</button>
+<div id="rs-seg" role="group" aria-label="View"><button type="button" id="rs-2d" aria-pressed="true">2D</button><button type="button" id="rs-3d" aria-pressed="false">3D</button></div>
+<button type="button" class="rs-ctl" id="rs-compass" aria-label="Compass: select to face north" title="Face north"><svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><path d="M8 1 L14 20 L8 15 L2 20 Z" fill="#1b252e"></path></svg>N</button>
+</div>
+<div id="rs-scale" class="rs-float" aria-label="Scale bar"></div>
+<div id="rs-about" class="rs-float" hidden role="dialog" aria-label="About this map"></div>
+<div id="rs-hl" class="rs-float" hidden></div>
+</div>
+</section>
+<aside id="rs-panel" aria-label="Layers">
+<button type="button" id="rs-sheet-h" aria-expanded="false" aria-label="Show all layers"></button>
+<div class="ph"><h2>Layers</h2><button type="button" class="rs-link" id="rs-all">Hide all</button></div>
+<p class="pnote">All layers are public data. Values a layer infers rather than observes carry a <span class="rs-tag">derived</span> tag.</p>
+<div id="rs-rows"></div>
+<div id="rs-foot-m">Screening-grade public data, not a finding. <a href="${METHODS}">How it’s made</a> · RuralSim · A GRAD company</div>
+</aside>
+</main>
+<footer id="rs-foot"><span>Screening-grade public data for decision support, not a finding. <a href="${METHODS}">How this map is made</a></span>
+<span class="r"><a href="https://www.openstreetmap.org/copyright" style="color:inherit;text-decoration:none">${esc(OSM)}</a> · RuralSim · A GRAD company</span></footer>`;
+document.body.appendChild(app);
+const $ = id => document.getElementById(id);
+const mapEl = $('rs-map');
+mapEl.prepend(document.getElementById('scene'));
+const mapSize = () => ({w: Math.max(mapEl.clientWidth, 1), h: Math.max(mapEl.clientHeight, 1)});
+const addFact = (html, cls='') => { const s = document.createElement('span'); s.className = 'chip ' + cls; s.innerHTML = html;
+  $('rs-facts').appendChild(s); };
+
 // ---- status line: what is still loading, so the wait is never a blank page ----
 const statusEl = document.createElement('div');
 statusEl.id = 'loadstatus';
 statusEl.style.cssText = 'position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:9;max-width:min(560px,70vw);' +
   'font:12px/1.3 system-ui,sans-serif;color:#e8e4da;background:rgba(26,32,39,.9);' +
   'border:1px solid #2c3540;border-radius:6px;padding:5px 10px;pointer-events:none';
-document.body.appendChild(statusEl);
+mapEl.appendChild(statusEl);
 const LABEL = {boundaries:'county outline', terrain:'terrain', land_cover:'land cover', waterbodies:'lakes',
   roads:'roads', rail:'rail', hydrology:'rivers and streams',
   grid_lines:'power lines', grid_assets:'substations', buildings:'buildings', bridges:'bridges',
@@ -104,25 +271,91 @@ const done = (key, err) => { pending.delete(key); if (err) { failed.push(LABEL[k
 
 // ---- scene; the loop runs from the start ----
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x101418);
-scene.fog = new THREE.Fog(0x101418, 60000, 140000);
-const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 10, 300000);
+scene.background = new THREE.Color(MAPBG);
+// every layer draws in ENU metres with x east and the data's second axis north. three.js puts that
+// axis on z, and its camera looks down -z, so without this flip every county drew north-south
+// mirrored (D-069). One parent group with z scaled by -1 puts north at -z: the renderer flips the
+// face winding of a mirrored mesh itself, so lighting and culling are unchanged.
+const world = new THREE.Group();
+world.scale.set(1, 1, -1);
+scene.add(world);
+const camera = new THREE.PerspectiveCamera(55, mapSize().w/mapSize().h, 10, 400000);
 const CAPTURE = new URLSearchParams(location.search).has('capture');
 const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer: CAPTURE});
-renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.setSize(mapSize().w, mapSize().h);
 document.getElementById('scene').appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
+controls.maxPolarAngle = Math.PI * 0.47;      // never under the ground; full 360 degrees around
 scene.add(new THREE.HemisphereLight(0xf5f0e0, 0x2a3038, 0.85));
 const sun = new THREE.DirectionalLight(0xfff2d8, 0.95); sun.position.set(40000, 60000, 20000); scene.add(sun);
-camera.position.set(0, 60000, 60000); controls.target.set(0, 0, 0); controls.update();
-addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight); });
+camera.position.set(0, 60000, 1); controls.target.set(0, 0, 0); controls.update();
 // draw on demand: a frame when the camera moves or a layer lands, never a busy loop while loading
 let frameQueued = false;
 const requestRender = () => { if (CAPTURE || frameQueued) return; frameQueued = true;
   requestAnimationFrame(() => { frameQueued = false; renderer.render(scene, camera); }); };
-controls.addEventListener('change', requestRender);
-addEventListener('resize', requestRender);
+// on a phone the headline card and the layer sheet cover the top and bottom of the map: shift the
+// projection so the view centres in the strip between them (rotation then orbits that centre too)
+const PHONE = matchMedia('(max-width: 760px)');
+const pads = () => PHONE.matches ? {top: 72, bottom: Math.round(0.38 * innerHeight)} : {top: 0, bottom: 0};
+function frame(){
+  const {w, h} = mapSize(), pd = pads();
+  camera.aspect = w/h;
+  if (pd.top || pd.bottom) camera.setViewOffset(w, h, 0, (pd.bottom - pd.top) / 2, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+frame();
+new ResizeObserver(() => { const {w, h} = mapSize(); frame();
+  renderer.setSize(w, h); updateHud(); requestRender(); }).observe(mapEl);
+controls.addEventListener('change', () => { updateHud(); requestRender(); });
+const hideHint = () => { $('rs-hint').style.opacity = '0'; };
+controls.addEventListener('start', hideHint);
+setTimeout(hideHint, 9000);
+
+// ---- view: top-down and north-up to open; rotate, tilt and zoom stay free ----
+const FIT = {r: 60000};
+function setView(phi, theta, r = camera.position.distanceTo(controls.target)){
+  const off = new THREE.Vector3().setFromSphericalCoords(r, Math.max(phi, 1e-4), theta);
+  camera.position.copy(controls.target).add(off); controls.update();
+}
+const spherical = () => new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+const TOPDOWN = 0.15;   // radians from straight down still read as a map: the scale bar holds
+function niceBar(mpp, unit, maxPx){
+  const steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200];
+  let best = steps[0];
+  for (const s of steps) if (s * unit / mpp <= maxPx) best = s;
+  return {len: best, px: best * unit / mpp};
+}
+function updateHud(){
+  const s = spherical();
+  const top = s.phi < TOPDOWN;
+  $('rs-2d').setAttribute('aria-pressed', String(top)); $('rs-3d').setAttribute('aria-pressed', String(!top));
+  $('rs-compass').querySelector('svg').style.transform = `rotate(${s.theta}rad)`;
+  const sc = $('rs-scale');
+  if (!top){ sc.hidden = true; return; }
+  sc.hidden = false;
+  const mpp = 2 * s.radius * Math.tan(camera.fov * Math.PI / 360) / mapSize().h;
+  const k = niceBar(mpp, 1000, 160), mi = niceBar(mpp, 1609.344, 160);
+  const lab = (v, u, small, f) => v < 1 ? `${Math.round(v * f)} ${small}` : `${v} ${u}`;
+  sc.innerHTML = `<div><i style="width:${k.px.toFixed(0)}px;border-top:0"></i><span>${lab(k.len, 'km', 'm', 1000)}</span></div>` +
+    `<div><i style="width:${mi.px.toFixed(0)}px;border-bottom:0"></i><span>${mi.len < 1 ? mi.len + ' mi' : mi.len + ' mi'}</span></div>`;
+}
+$('rs-reset').onclick = () => setView(0, 0, FIT.r);
+$('rs-2d').onclick = () => setView(0, spherical().theta);
+$('rs-3d').onclick = () => setView(0.95, spherical().theta);
+$('rs-compass').onclick = () => { const s = spherical(); setView(s.phi, 0, s.radius); };
+const zoom = f => { const s = spherical(); setView(s.phi, s.theta, Math.min(Math.max(s.radius * f, 400), FIT.r * 4)); };
+$('rs-zin').onclick = () => zoom(0.75); $('rs-zout').onclick = () => zoom(1 / 0.75);
+$('rs-copy').onclick = e => { navigator.clipboard?.writeText(location.href).then(() => {
+  e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy link'; }, 1600); }, () => {}); };
+const about = $('rs-about');
+const toggleAbout = open => { about.hidden = !open; hideHint();
+  for (const b of [$('rs-about-btn'), $('rs-about-m')]) b.setAttribute('aria-expanded', String(open));
+  if (open) about.querySelector('button')?.focus(); };
+$('rs-about-btn').onclick = $('rs-about-m').onclick = () => toggleAbout(about.hidden);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !about.hidden) toggleAbout(false); });
+$('rs-sheet-h').onclick = () => { const p = $('rs-panel'), o = !p.classList.contains('open');
+  p.classList.toggle('open', o); $('rs-sheet-h').setAttribute('aria-expanded', String(o)); };
 
 const groups = {};
 const LAYERS = [
@@ -134,7 +367,7 @@ const LAYERS = [
   ['buildings','Buildings (OSM, heights derived)'],['bridges','Bridges (FHWA NBI 2024)'],
   ['facilities','Hospitals / schools / water systems'],
 ];
-for (const [id] of LAYERS){ const g = new THREE.Group(); g.name = id; scene.add(g); groups[id] = g; }
+for (const [id] of LAYERS){ const g = new THREE.Group(); g.name = id; world.add(g); groups[id] = g; }
 
 // ---- requests: wave 1 frames the county, wave 2 starts once the outline is in, wave 3 after terrain ----
 const P = {};
@@ -164,27 +397,56 @@ function ringLine(ring, color, yOf){
 function drawBoundaries(b, yOf){
   const g = groups.boundaries;
   while (g.children.length) g.remove(g.children[0]);
-  for (const r of (b.county_parts || [b.county])) g.add(ringLine(r, 0xe8e4da, (x, z) => yOf(x, z) + 4));
-  for (const t of (b.tribal || [])) for (const r of t.rings) g.add(ringLine(r, 0xd9a441, (x, z) => yOf(x, z) + 5));
+  for (const r of (b.county_parts || [b.county])) g.add(ringLine(r, 0x1b252e, (x, z) => yOf(x, z) + 6));
+  for (const t of (b.tribal || [])) for (const r of t.rings) g.add(ringLine(r, 0x8f5427, (x, z) => yOf(x, z) + 7));
 }
+window.__RURALSIM_VIEW = {camera, controls, THREE};   // for tests and screenshot tooling
 function fitCamera(b){
   const all = (b.county_parts || [b.county]).flat();
   const xs = all.map(p=>p[0]), ys = all.map(p=>p[1]);
-  const cx = (Math.min(...xs)+Math.max(...xs))/2, cy=(Math.min(...ys)+Math.max(...ys))/2;
-  const span = Math.max(Math.max(...xs)-Math.min(...xs), Math.max(...ys)-Math.min(...ys));
+  const cx = (Math.min(...xs)+Math.max(...xs))/2, cy = (Math.min(...ys)+Math.max(...ys))/2;
+  const sx = Math.max(...xs)-Math.min(...xs), sy = Math.max(...ys)-Math.min(...ys);
+  const {w, h} = mapSize(), pd = pads(), hv = Math.max(h - pd.top - pd.bottom, 1);
+  FIT.r = Math.max(sy * h / hv, sx * h / w) * 1.1 / (2 * Math.tan(camera.fov * Math.PI / 360));
   const camP = new URLSearchParams(location.search).get('cam');
   if (camP){
-    const [tx, tz, h] = camP.split(',').map(Number);
-    camera.position.set(tx + h*0.6, h, tz + h*0.9);
-    controls.target.set(tx, 0, tz);
+    // ?cam=x,y,height in ENU metres (y north): an oblique view from the south-east, as before
+    const [tx, ty, hh] = camP.split(',').map(Number);
+    controls.target.set(tx, 0, -ty);
+    camera.position.set(tx + hh*0.6, hh, -ty + hh*0.9);
+    controls.update();
   } else {
-    // fit whole county: distance from FOV, oblique from the south-east
-    const dist = span / (2 * Math.tan(camera.fov * Math.PI / 360)) * 1.12;
-    camera.position.set(cx + dist*0.25, dist*0.85, cy + dist*0.75);
-    controls.target.set(cx, 0, cy - span*0.04);
+    controls.target.set(cx, 0, -cy);
+    setView(0, 0, FIT.r);
   }
-  controls.update();
+  updateHud();
 }
+
+// ---- the county as a raster mask over the terrain grid: fades what lies outside the county ----
+function makeMask(b, tm, w, h){
+  const x0 = Math.min(tm.enu_x[0], tm.enu_x[tm.enu_x.length-1]), x1 = Math.max(tm.enu_x[0], tm.enu_x[tm.enu_x.length-1]);
+  const y0 = Math.min(tm.enu_y[0], tm.enu_y[tm.enu_y.length-1]), y1 = Math.max(tm.enu_y[0], tm.enu_y[tm.enu_y.length-1]);
+  h = h || Math.max(1, Math.round(w * (y1 - y0) / (x1 - x0)));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d', {willReadFrequently: true});
+  ctx.fillStyle = '#fff';
+  for (const ring of (b.county_parts || [b.county])){
+    const p = new Path2D();
+    ring.forEach(([x, y], i) => p[i ? 'lineTo' : 'moveTo']((x - x0) / (x1 - x0) * w, (y1 - y) / (y1 - y0) * h));
+    p.closePath(); ctx.fill(p);
+  }
+  const px = ctx.getImageData(0, 0, w, h).data, data = new Uint8Array(w * h);
+  for (let i = 0; i < data.length; i++) data[i] = px[i * 4 + 3] > 127 ? 1 : 0;
+  return {w, h, data, at(x, y){
+    const c = Math.floor((x - x0) / (x1 - x0) * w), r = Math.floor((y1 - y) / (y1 - y0) * h);
+    return c >= 0 && r >= 0 && c < w && r < h ? data[r * w + c] : 0;
+  }};
+}
+let MASK = null;
+const maskReady = Promise.all([P.boundaries, P.terrain_meta]).then(([b, tm]) => (MASK = makeMask(b, tm, 1024)))
+  .catch(() => null);
+const FADE = 0.8, SHEET_RGB = [232, 235, 227];
+
 const firstDraw = P.boundaries.then(b => {
   fitCamera(b);
   drawBoundaries(b, () => 0);
@@ -194,7 +456,7 @@ const firstDraw = P.boundaries.then(b => {
 });
 
 // ---- terrain: mesh plus the height function every overlay is draped with ----
-const terrainReady = Promise.all([P.terrain_meta, P.terrain_grid]).then(([tm, buf]) => {
+const terrainReady = Promise.all([P.terrain_meta, P.terrain_grid, maskReady]).then(([tm, buf, M]) => {
   const grid = new Float32Array(buf);
   const [TH, TW] = tm.shape;
   // vertical exaggeration (viewer aid; stage geometry is 1:1): adaptive per county,
@@ -247,6 +509,12 @@ const terrainReady = Promise.all([P.terrain_meta, P.terrain_grid]).then(([tm, bu
     const col = t<0.55 ? c0.clone().lerp(c1, t/0.55) : c1.clone().lerp(c2, (t-0.55)/0.45);
     cols[i*3]=col.r; cols[i*3+1]=col.g; cols[i*3+2]=col.b;
   }
+  // fade the elevation colours outside the county (the land-cover texture is faded the same way)
+  if (M) for (let r=0; r<TH; r++) for (let c=0; c<TW; c++){
+    if (M.at(tm.enu_x[c], tm.enu_y[r])) continue;
+    const i = (r*TW+c)*3;
+    for (let k=0; k<3; k++) cols[i+k] += (SHEET_RGB[k]/255 - cols[i+k]) * FADE;
+  }
   const colAttr = new THREE.BufferAttribute(cols, 3);
   geo.setAttribute('color', colAttr);
   geo.computeVertexNormals();
@@ -258,41 +526,102 @@ const terrainReady = Promise.all([P.terrain_meta, P.terrain_grid]).then(([tm, bu
     colAttr.copyArray(tex ? white : elevCols); colAttr.needsUpdate = true;
     terrMesh.material.map = tex; terrMesh.material.needsUpdate = true; requestRender();
   }
-  return {terrH, inGrid, setCover};
+  return {terrH, inGrid, setCover, exag: EXAG, tm};
 });
 
 function lineGroup(g, segs, colorFn, T, opacity=1.0){
   const buckets = {};
   for (const s of segs){
-    const col = colorFn(s); const key = col.getHexString();
-    (buckets[key] ??= {col, pts: []});
+    const col = colorFn(s);
     for (let i=0;i<s.pts.length-1;i++){
       const [x0, z0] = s.pts[i], [x1, z1] = s.pts[i+1];
       if (!T.inGrid(x0, z0) && !T.inGrid(x1, z1)) continue;
-      buckets[key].pts.push(x0, T.terrH(x0, z0)+2, z0, x1, T.terrH(x1, z1)+2, z1);
+      const out = MASK && !MASK.at((x0+x1)/2, (z0+z1)/2);    // outside the county: faded
+      const key = col.getHexString() + (out ? 'o' : '');
+      (buckets[key] ??= {col, out, pts: []}).pts.push(x0, T.terrH(x0, z0)+2, z0, x1, T.terrH(x1, z1)+2, z1);
     }
   }
   for (const k in buckets){
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(buckets[k].pts, 3));
-    g.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({color: buckets[k].col, transparent: opacity<1, opacity})));
+    const op = buckets[k].out ? opacity * 0.3 : opacity;
+    g.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({color: buckets[k].col, transparent: op<1, opacity: op})));
   }
 }
 
-// land-cover legend: the classes present in this county, largest share first, under its toggle
-const landCover = {tex: null, T: null};
-const legendEl = document.createElement('div');
-legendEl.id = 'legend';
-legendEl.style.cssText = 'display:none;margin:0 0 6px 24px;font-size:11px;color:var(--dim)';
-function showLegend(m){
-  if (!m || !m.classes) return;
+// land cover: the draped texture is composited here, so the county mask, the no-data hatch and the
+// legend's hover highlight are one image; the legend is the classes present, largest share first
+const landCover = {tex: null, T: null, render: null};
+const NODATA = 0x3a4038;   // land_water.py writes palette index 0 (no data) in this colour
+function buildCover(bmp, meta, b, T){
+  const W = bmp.width, H = bmp.height;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d', {willReadFrequently: true});
+  ctx.drawImage(bmp, 0, 0);
+  const base = ctx.getImageData(0, 0, W, H);
+  const src = base.data, n = W * H;
+  const M = b ? makeMask(b, T.tm, W, H) : null;
+  const ids = {};
+  (meta?.classes || []).forEach(c => { ids[parseInt(c.color.slice(1), 16)] = c.id; });
+  const cls = new Uint8Array(n);
+  let inside = 0, gap = 0;
+  for (let i = 0; i < n; i++){
+    const rgb = (src[i*4] << 16) | (src[i*4+1] << 8) | src[i*4+2];
+    cls[i] = rgb === NODATA ? 0 : (ids[rgb] ?? 255);
+    if (!M || M.data[i]){ inside++; if (!cls[i]) gap++; }
+  }
+  const out = ctx.createImageData(W, H), o = out.data;
+  function render(hl){
+    for (let i = 0; i < n; i++){
+      const r = (i / W) | 0, c = i - r * W, inC = !M || M.data[i];
+      let R = src[i*4], G = src[i*4+1], B = src[i*4+2], f = 0;
+      if (!cls[i]){
+        // no data: a hatch inside the county (never read as bare ground), plain fade outside
+        if (inC && (r + c) % 8 < 2){ R = 143; G = 84; B = 39; } else { R = 214; G = 207; B = 192; }
+        f = inC ? 0 : FADE;
+      } else {
+        if (hl && cls[i] !== hl) f = 0.72;
+        if (!inC) f = Math.max(f, FADE);
+      }
+      o[i*4]   = R + (SHEET_RGB[0] - R) * f;
+      o[i*4+1] = G + (SHEET_RGB[1] - G) * f;
+      o[i*4+2] = B + (SHEET_RGB[2] - B) * f;
+      o[i*4+3] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+    if (landCover.tex){ landCover.tex.needsUpdate = true; requestRender(); }
+  }
+  render(0);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  return {tex, render, gap: inside ? gap / inside : 0};
+}
+function showLegend(m, gapFrac){
+  const box = $('rs-lc');
+  if (!box || !m || !m.classes) return;
   const sh = m.shares || {};
   const rows = m.classes.filter(c => (sh[c.name] ?? 0) >= 0.005).sort((a, b) => (sh[b.name] ?? 0) - (sh[a.name] ?? 0));
-  legendEl.innerHTML = rows.map(c => `<div style="display:flex;align-items:center;gap:6px">` +
-    `<span style="width:10px;height:10px;border-radius:2px;background:${c.color};display:inline-block"></span>` +
-    `<span style="flex:1">${c.name}</span><span>${Math.round(100 * (sh[c.name] ?? 0))}%</span></div>`).join('') +
-    `<div style="margin-top:3px">share of the mapped area (county plus margin)</div>`;
-  legendEl.style.display = '';
+  const pct = c => (100 * (sh[c.name] ?? 0)).toFixed(1);
+  box.innerHTML =
+    `<div id="rs-bar-lc" role="img" aria-label="Land cover shares: ${esc(rows.map(c => c.name + ' ' + pct(c) + '%').join(', '))}">` +
+    rows.map(c => `<span style="width:${pct(c)}%;background:${c.color}"></span>`).join('') + `</div>` +
+    `<div id="rs-chips">` + rows.map(c => `<button type="button" data-id="${c.id}" data-name="${esc(c.name)}" data-pct="${pct(c)}">` +
+    `<span class="s" style="background:${c.color}"></span><span class="n">${esc(c.name)}</span><span class="v">${pct(c)}%</span></button>`).join('') +
+    `</div>` +
+    (gapFrac > 0.02 ? `<div id="rs-gap"><i aria-hidden="true"></i><span>No land cover data for ${Math.round(100 * gapFrac)}% of the county, hatched on the map. Shares cover only the mapped part.</span></div>` : '') +
+    `<span class="rs-small">Share of the mapped area, county plus margin. ${COARSE ? 'Tap' : 'Hover'} a class to find it on the map.</span>`;
+  const hl = $('rs-hl');
+  const on = btn => { if (!landCover.render) return;
+    box.querySelectorAll('#rs-chips button').forEach(x => x.classList.toggle('on', x === btn));
+    landCover.render(btn ? +btn.dataset.id : 0);
+    hl.hidden = !btn;
+    if (btn) hl.innerHTML = `Highlighting <b>${esc(btn.dataset.name)}</b>: ${btn.dataset.pct}% of the mapped area`; };
+  box.querySelectorAll('#rs-chips button').forEach(btn => {
+    btn.onmouseenter = btn.onfocus = () => on(btn);
+    btn.onmouseleave = btn.onblur = () => on(null);
+    btn.onclick = () => on(btn.classList.contains('on') && COARSE ? null : btn);
+  });
 }
 
 // each layer: wait for terrain and its own file, build it, mark it done; a failure is shown, never fatal
@@ -309,15 +638,13 @@ const work = [
     lineGroup(groups.roads, roads, s => new THREE.Color(colors[s.hwy] ?? 0x8a8a8a), T);
   }),
   layer('rail', [P.rail], (T, rail) => lineGroup(groups.rail, rail, () => new THREE.Color(0x555566), T)),
-  layer('land_cover', [P.land_cover, P.meta.catch(() => ({}))], (T, bmp, meta) => {
+  layer('land_cover', [P.land_cover, P.meta.catch(() => ({})), P.boundaries.catch(() => null)], (T, bmp, meta, b) => {
     if (!bmp) return;   // no land cover for this county: elevation colours stay
-    const tex = new THREE.Texture(bmp);
-    tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-    tex.needsUpdate = true;
-    landCover.tex = tex; landCover.T = T;
-    if (groups.land_cover.visible) T.setCover(tex);
-    showLegend(meta.land_cover);
+    const cover = buildCover(bmp, meta.land_cover, b, T);
+    landCover.tex = cover.tex; landCover.T = T; landCover.render = cover.render;
+    if (groups.land_cover.visible) T.setCover(cover.tex);
+    landCover.legend = [meta.land_cover, cover.gap];
+    showLegend(meta.land_cover, cover.gap);
   }),
   layer('waterbodies', [P.waterbodies], (T, wb) => {
     if (!wb || !wb.length) return;
@@ -398,33 +725,88 @@ const work = [
       groups.grid_assets.add(inst);
     }
   }),
-  // layer toggles with provenance (no terrain needed)
+  // layer rows: one per layer, its source behind the chevron; derived values tagged
   P.meta.then(meta => {
-    const panel = document.getElementById('layers');
-    for (const [id, label] of LAYERS){
+    const rowsEl = $('rs-rows');
+    const line = (c, s='solid', w=3) => `<span style="width:22px;border-top:${w}px ${s} ${c}"></span>`;
+    const box = (c, r='2px') => `<span style="width:10px;height:10px;border-radius:${r};background:${c}"></span>`;
+    const SHOW = [['land_cover','Land cover'],['hydrology','Rivers and streams', line('#5b93e6')],
+      ['waterbodies','Lakes and reservoirs', box('#3b78c9')],['roads','Roads', line('#e08a3c')],
+      ['rail','Rail', line('#555566','dashed')],['grid_lines','Power lines', line('#e04ab0')],
+      ['grid_assets','Substations and generators', box('#e04ab0')],['buildings','Buildings', box('#a59e92')],
+      ['bridges','Bridges, by condition', box('#d9b81a','50%')],['facilities','Public facilities', box('#e02626','50%')],
+      ['boundaries','County and tribal boundaries', line('#8f5427','dashed',2)],['terrain','Terrain', box('#9a8f78')]];
+    const TAG = {buildings: 'derived heights', facilities: 'some positions derived'};
+    for (const [id, label, sw] of SHOW){
       if ((id === 'land_cover' || id === 'waterbodies') && !meta[id]) continue;   // county has none
       const m = meta[id.replace('grid_lines','grid').replace('grid_assets','grid')] || {};
-      const div = document.createElement('div'); div.className='layer';
-      div.innerHTML = `<input type="checkbox" checked id="ck_${id}">
-        <span class="nm">${label}<span class="prov">${m.source ?? ''} · ${m.vintage ?? ''}</span></span>
-        <span class="tag">${m.provenance ?? ''}</span>`;
-      div.querySelector('input').onchange = e => { groups[id].visible = e.target.checked;
-        if (id === 'land_cover' && landCover.T) landCover.T.setCover(e.target.checked ? landCover.tex : null);
+      const derived = /derived/.test(m.provenance || '');
+      const row = document.createElement('div'); row.className = 'rs-row';
+      const lc = id === 'land_cover';
+      row.innerHTML = `<input type="checkbox" checked id="ck_${id}">` + (lc ? '' : `<span class="rs-sw" aria-hidden="true">${sw}</span>`) +
+        `<label for="ck_${id}"${lc ? ' style="font-weight:600"' : ''}>${label}</label>` +
+        (lc ? `<span class="rs-src">${esc((m.source || '').split('(')[0].replace('Cropland Data Layer', 'CDL').replace('USDA NASS', 'USDA').trim())}</span>` : '') +
+        (derived ? `<span class="rs-tag">${TAG[id] || 'partly derived'}</span>` : '') +
+        `<button type="button" class="rs-chev" aria-expanded="false" aria-label="Source for ${label}">⌄</button>`;
+      const prov = document.createElement('div'); prov.className = 'rs-prov'; prov.hidden = true;
+      prov.innerHTML = `<div><b>Source</b> ${esc(m.source || 'not recorded')}</div>` +
+        (m.vintage ? `<div><b>Vintage</b> ${esc(m.vintage)}</div>` : '') +
+        (m.license ? `<div><b>License</b> ${esc(m.license)}</div>` : '') +
+        `<div><b>Provenance</b> ${esc(m.provenance || 'observed')}</div>`;
+      const chev = row.querySelector('.rs-chev');
+      chev.onclick = () => { prov.hidden = !prov.hidden; chev.setAttribute('aria-expanded', String(!prov.hidden));
+        chev.textContent = prov.hidden ? '⌄' : '⌃'; };
+      row.querySelector('input').onchange = e => { groups[id].visible = e.target.checked;
+        if (lc && landCover.T) landCover.T.setCover(e.target.checked ? landCover.tex : null);
         requestRender(); };
-      panel.appendChild(div);
-      if (id === 'land_cover') div.after(legendEl);
+      rowsEl.appendChild(row); rowsEl.appendChild(prov);
+      if (lc){ const lcb = document.createElement('div'); lcb.id = 'rs-lc'; rowsEl.appendChild(lcb);
+        if (landCover.legend) showLegend(...landCover.legend); }
     }
+    $('rs-all').onclick = () => {
+      const boxes = [...rowsEl.querySelectorAll('input[type=checkbox]')], show = boxes.every(b => !b.checked);
+      for (const b of boxes){ if (b.checked !== show){ b.checked = show; b.onchange({target: b}); } }
+      $('rs-all').textContent = show ? 'Hide all' : 'Show all';
+    };
   }).then(() => done('meta'), e => done('meta', e)),
-  // population scrubber
+  // the population line: one Census vintage only, so the change is people, not a method break
   P.population.then(pop => {
-    const yr = document.getElementById('yr'), yv = document.getElementById('yrval');
-    const upd = () => { const r = pop.find(p=>p.year==yr.value);
-      yv.textContent = r ? `${r.year}: ${r.population.toLocaleString()} residents (vintage ${r.vintage})` : yr.value; };
-    yr.oninput = upd; upd();
+    const v = Math.max(...pop.map(p => p.vintage));
+    const s = pop.filter(p => p.vintage === v).sort((a, b) => a.year - b.year);
+    if (!s.length) return;
+    const a = s[0], z = s[s.length - 1];
+    addFact(`<b style="font-weight:600">${z.population.toLocaleString('en-US')}</b> residents, ${z.year} Census estimate`, 'pop');
+    if (z.year > a.year){
+      const ch = 100 * (z.population - a.population) / a.population;
+      addFact(Math.abs(ch) < 0.05 ? `unchanged since ${a.year}` : `${ch < 0 ? 'down' : 'up'} ${Math.abs(ch).toFixed(1)}% since ${a.year}`);
+    }
+  }).then(() => P.boundaries).then(b => {
+    const t = [...new Set((b.tribal || []).map(x => x.name).filter(Boolean))];
+    if (t.length) addFact(t.length <= 2 ? esc(t.join(' and ')) : `${t.length} tribal areas`, 'tribal');
   }).then(() => done('population'), e => done('population', e)),
 ];
 
 await Promise.allSettled(work);
+requestRender(); setTimeout(requestRender, 300);   // one clean frame once every layer and texture is in
+// "About this map": the build facts that used to sit in the headline
+Promise.allSettled([terrainReady, P.meta, P.facilities]).then(([T, meta, fac]) => {
+  const tm = T.value?.tm, m = meta.value || {};
+  const titled = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  const derivedLayers = [['buildings','Building heights']].filter(([k]) => /derived/.test(m[k]?.provenance || '')).map(x => x[1]);
+  const placed = Object.values(fac.value || {}).flat().filter(f => /derived/.test(f?.provenance || '')).map(f => titled(f.name));
+  const derived = [...derivedLayers, ...(placed.length ? [`${placed.slice(0, 3).join(', ')}${placed.length > 3 ? ` and ${placed.length - 3} more` : ''} placed at a town centroid`] : [])];
+  about.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between"><h2>About this map</h2>` +
+    `<button type="button" class="rs-ctl" style="border:0;background:none" aria-label="Close">×</button></div><dl>` +
+    `<dt>Shows</dt><dd>Public data for ${CNAME} and a margin around it</dd>` +
+    (BUILD ? `<dt>Build</dt><dd>${esc(BUILD)}</dd>` : '') +
+    (tm ? `<dt>Coordinates</dt><dd>ENU metres, ${esc(tm.utm)}, origin at the county centroid</dd>` : '') +
+    (T.value ? `<dt>Relief</dt><dd>USGS 3DEP elevation; heights exaggerated ×${T.value.exag.toFixed(1)} so the terrain reads in 3D</dd>` : '') +
+    (derived.length ? `<dt>Derived</dt><dd>${esc(derived.join('; '))}</dd>` : '') +
+    `<dt>People</dt><dd>No data about real individuals</dd></dl>` +
+    `<a href="${METHODS}">Methods and sources</a>`;
+  about.querySelector('button').onclick = () => toggleAbout(false);
+});
+
 if (CAPTURE){
   // capture mode: no animation loop; render one explicit frame, then flatten the
   // WebGL surface into a 2D image so headless screenshots composite it.
@@ -432,9 +814,10 @@ if (CAPTURE){
   const img = new Image();
   img.onload = () => {
     const c2 = document.createElement('canvas');
-    c2.width = innerWidth; c2.height = innerHeight;
-    c2.style.cssText = 'position:fixed;inset:0;z-index:5';
-    c2.getContext('2d').drawImage(img, 0, 0);
+    const {w, h} = mapSize();
+    c2.width = w; c2.height = h;
+    c2.style.cssText = 'position:absolute;inset:0;z-index:1;width:100%;height:100%';
+    c2.getContext('2d').drawImage(img, 0, 0, w, h);
     document.getElementById('scene').appendChild(c2);
     window.__RURALSIM_READY = true;
   };
