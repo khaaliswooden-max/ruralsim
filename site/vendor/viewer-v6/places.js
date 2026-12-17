@@ -1,5 +1,7 @@
-// RuralSim county viewer, v5 (D-070): names you can click. Labels, hover, a card per place,
-// fly-to, search by name and a #place= link. One shared copy on ruralsim.io, served compressed and
+// RuralSim county viewer, v7 (D-070 steps 1 and 2): names you can click, and five views. Labels,
+// hover, a card per place, fly-to, search by name, a #place= link, and a "View as" switcher
+// (#view=). A view only changes which layers start on, which names show first and the order of a
+// card's facts; it never changes the facts, so every stakeholder sees the same numbers. One shared copy on ruralsim.io, served compressed and
 // cached across counties like three.js; a county viewer imports it only when its places.json exists.
 // Everything here is optional: the map works without it.
 // Privacy (D-070): public names and counts only. Search is by name, never by address; no
@@ -27,7 +29,7 @@ export function mountPlaces({THREE, P, mapEl, mapSize, camera, renderer, control
 #rs-find li{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:6px;cursor:pointer}
 #rs-find li[aria-selected=true],#rs-find li:hover{background:#e8ebe3}
 #rs-find li span{color:#56636b;font-size:12px}
-#rs-card{position:absolute;z-index:6;left:16px;top:64px;width:340px;max-height:calc(100% - 80px);overflow:auto;background:#fbfcf9;border:1px solid #c2c9bc;border-radius:12px;box-shadow:0 10px 30px rgba(27,37,46,.18)}
+#rs-card{position:absolute;z-index:6;left:16px;top:104px;width:340px;max-height:calc(100% - 120px);overflow:auto;background:#fbfcf9;border:1px solid #c2c9bc;border-radius:12px;box-shadow:0 10px 30px rgba(27,37,46,.18)}
 #rs-card .crumb{padding:10px 40px 0 14px;font-size:12px;color:#56636b}
 #rs-card .crumb button{border:0;background:none;padding:0;color:#255d8c;cursor:pointer}
 #rs-card h2{margin:2px 14px 0;font-weight:750;font-size:21px;line-height:1.15;letter-spacing:-.01em}
@@ -42,7 +44,15 @@ export function mountPlaces({THREE, P, mapEl, mapSize, camera, renderer, control
 #rs-card .nav button:disabled{opacity:.45;cursor:default}
 #rs-card .x{position:absolute;right:6px;top:4px;width:32px;height:32px;border:0;background:none;font-size:20px;color:#56636b;cursor:pointer}
 #rs-card .lk{border:0;background:none;padding:0;color:#255d8c;cursor:pointer;text-align:right;font-weight:600}
+#rs-views{position:absolute;z-index:5;left:16px;top:62px;right:72px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#rs-views span{font-size:12px;font-weight:600;color:#56636b;background:rgba(251,252,249,.9);border-radius:10px;padding:2px 8px}
+#rs-views button{height:30px;border:1px solid #c2c9bc;border-radius:15px;background:rgba(251,252,249,.97);padding:0 12px;font:inherit;font-size:13px;font-weight:600;color:#1b252e;cursor:pointer;white-space:nowrap}
+#rs-views button[aria-pressed=true]{background:#1b252e;border-color:#1b252e;color:#fbfcf9}
+#rs-card ul.ls{list-style:none;margin:0;padding:0}#rs-card ul.ls li{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+#rs-card .towns{display:flex;flex-wrap:wrap;gap:6px}
+#rs-card .towns button{border:1px solid #c2c9bc;background:#f4f6f1;border-radius:14px;padding:4px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 @media (max-width:760px){
+  #rs-views{left:12px;right:64px;top:142px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   #rs-find{left:12px;right:64px;top:96px;width:auto}
   #rs-card{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:60vh;border-radius:16px 16px 0 0;z-index:30}
 }`;
@@ -69,10 +79,35 @@ export function mountPlaces({THREE, P, mapEl, mapSize, camera, renderer, control
   const LAYER_OF = {stream:'hydrology', lake:'waterbodies', substation:'grid_assets', hospital:'facilities',
     school:'facilities', water:'facilities', bridge:'bridges'};
   const COND = {G:'good', F:'fair', P:'poor'};
-  let F = [], byId = new Map(), PL = null, T = null, sel = null;
+  let F = [], byId = new Map(), PL = null, T = null, sel = null, BR = [];
+
+  // ---- the link: #view=utilities&place=town/pender; each part is kept when the other changes ----
+  const hashGet = k => new URLSearchParams(location.hash.slice(1)).get(k);
+  const hashSet = (k, v) => { const h = new URLSearchParams(location.hash.slice(1));
+    if (v) h.set(k, v); else h.delete(k);
+    const s = h.toString().replace(/%2F/g, '/');
+    history.replaceState(null, '', location.pathname + location.search + (s ? '#' + s : '')); };
+
+  // ---- five views (D-070 step 2): presets only. `layers` lists what starts on (the rest start
+  // off); `zoom` and `pri` bring a kind of name forward; `first` orders a town card's services ----
+  const ALL = null;
+  const VIEWS = {
+    everyone:  {label:'Everyone', layers:ALL},
+    leaders:   {label:'County leaders', layers:['land_cover','hydrology','waterbodies','roads','rail','bridges','facilities','boundaries','terrain'],
+                zoom:{hospital:9, school:0.6}, pri:{hospital:-2}, first:['hospital','water','utility']},
+    utilities: {label:'Utilities', layers:['waterbodies','roads','rail','grid_lines','grid_assets','boundaries','terrain'],
+                zoom:{substation:9}, pri:{substation:-4}, first:['utility','hospital','water']},
+    health:    {label:'Hospitals & EMS', layers:['waterbodies','roads','facilities','boundaries','terrain'],
+                zoom:{hospital:9, school:0}, pri:{hospital:-4}, first:['hospital','water','utility']},
+    residents: {label:'Residents', layers:['land_cover','hydrology','waterbodies','roads','buildings','bridges','facilities','boundaries','terrain'],
+                zoom:{school:0.6}, pri:{}, first:['water','hospital','utility']},
+  };
+  let VK = VIEWS[hashGet('view')] ? hashGet('view') : 'everyone', V = VIEWS[VK];
+  const zoomOf = o => o.zoom === 0 ? 0 : V.zoom?.[o.type] ?? o.zoom,   // never labels what is unlabelled by default
+        priOf = o => o.pri + (V.pri?.[o.type] ?? 0);
 
   Promise.allSettled([terrainReady, P.places ?? Promise.resolve(null), P.facilities, P.bridges]).then(([t, pl, fac, br]) => {
-    T = t.value || null; PL = pl.value || {}; const f = fac.value || {}, b = br.value || [];
+    T = t.value || null; PL = pl.value || {}; const f = fac.value || {}, b = br.value || []; BR = b;
     const add = o => { o.id = `${o.type}/${slug(o.name) || o.i}`; let id = o.id, n = 2;
       while (byId.has(id)) id = `${o.id}-${n++}`; o.id = id; byId.set(id, o); F.push(o); };
     (PL.towns || []).forEach((x, i) => add({type:'town', i, name:x.name, pos:x.pos, in:x.in, kind:x.kind,
@@ -93,8 +128,9 @@ export function mountPlaces({THREE, P, mapEl, mapSize, camera, renderer, control
       raw:x, pos:x.pos, pri:9, zoom:0}));
     for (const o of F) o.h = T ? T.terrH(o.pos[0], o.pos[1]) : 0;
     placeLabels();
-    const m = /(?:^|[#&])place=([^&]+)/.exec(location.hash);
-    if (m && byId.has(decodeURIComponent(m[1]))) select(byId.get(decodeURIComponent(m[1])), {fly:true, keepHash:true});
+    const id = hashGet('place');
+    if (id && byId.has(id)) select(byId.get(id), {fly:true, keepHash:true});
+    else if (VK !== 'everyone') brief();
   });
 
   // ---- labels: priority order, the zoom each appears at, and no two overlapping ----
@@ -105,7 +141,7 @@ export function mountPlaces({THREE, P, mapEl, mapSize, camera, renderer, control
   function placeLabels(){
     if (!F.length) return;
     const {w, h} = mapSize(), zr = spherical().radius / FIT.r, boxes = [];
-    const cand = F.filter(o => o.zoom && zr <= o.zoom && layerOn(o) || o === sel).sort((a, b) => (a === sel ? -1 : b === sel ? 1 : a.pri - b.pri));
+    const cand = F.filter(o => zoomOf(o) && zr <= zoomOf(o) && layerOn(o) || o === sel).sort((a, b) => (a === sel ? -1 : b === sel ? 1 : priOf(a) - priOf(b)));
     let n = 0;
     for (const o of cand){
       const s = toScreen(o); if (!s || s[0] < -40 || s[1] < -10 || s[0] > w + 40 || s[1] > h + 10) continue;
@@ -182,9 +218,11 @@ export function mountPlaces({THREE, P, mapEl, mapSize, camera, renderer, control
       const hosp = F.filter(x => x.type === 'hospital').sort((a, b) => km(a.pos, o.pos) - km(b.pos, o.pos))[0];
       const water = near(o, 'water', 3), schools = near(o, 'school', 3), poor = near(o, 'bridge', 3).filter(x => x.raw.cond === 'P').length;
       const util = (PL.utilities || []).find(u => new RegExp(`\\b${o.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(u));
-      return sec('Services', (hosp ? kv('Nearest hospital', `${link(hosp)}${isCAH(hosp) ? ' · Critical Access' : ''}, ${/derived/.test(hosp.raw.provenance || '') ? 'about ' : ''}${fmtKm(km(hosp.pos, o.pos))} km`) : kv('Nearest hospital', '<span class="gap">none in this map</span>')) +
-          kv('Electric utility', util ? esc(util) : PL.utilities?.length === 1 ? esc(PL.utilities[0]) : (PL.utilities?.length ? `one of ${PL.utilities.length} listed for the county` : '<span class="gap">not listed</span>')) +
-          kv('Drinking water', water.length ? water.slice(0, 3).map(link).join('<br>') : '<span class="gap">no system mapped here</span>'),
+      const rows = {
+        hospital: hosp ? kv('Nearest hospital', `${link(hosp)}${isCAH(hosp) ? ' · Critical Access' : ''}, ${/derived/.test(hosp.raw.provenance || '') ? 'about ' : ''}${fmtKm(km(hosp.pos, o.pos))} km`) : kv('Nearest hospital', '<span class="gap">none in this map</span>'),
+        utility: kv('Electric utility', util ? esc(util) : PL.utilities?.length === 1 ? esc(PL.utilities[0]) : (PL.utilities?.length ? `one of ${PL.utilities.length} listed for the county` : '<span class="gap">not listed</span>')),
+        water: kv('Drinking water', water.length ? water.slice(0, 3).map(link).join('<br>') : '<span class="gap">no system mapped here</span>')};
+      return sec('Services', (V.first || ['hospital', 'utility', 'water']).map(k => rows[k]).join(''),
           `Straight-line distances · EIA-861${PL.utilities_year ? ' (' + esc(PL.utilities_year) + ')' : ''} · EPA SDWIS`) +
         sec('Within 3 km', kv('Schools', schools.length ? schools.slice(0, 3).map(link).join('<br>') : '0') + kv('Bridges rated poor', String(poor)),
           'Counts and public names only; never addresses or owners');
@@ -220,7 +258,7 @@ export function mountPlaces({THREE, P, mapEl, mapSize, camera, renderer, control
   function select(o, {fly = false, keepHash = false} = {}){
     sel = o || null; tip.hidden = true;
     if (!sel){ card.hidden = true; placeLabels(); requestRender();
-      if (/place=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      hashSet('place', null);
       return; }
     const list = ofType(o.type), i = list.indexOf(o), prev = list[i - 1], next = list[i + 1];
     card.innerHTML = `<button type="button" class="x" aria-label="Close">×</button>
@@ -233,7 +271,7 @@ export function mountPlaces({THREE, P, mapEl, mapSize, camera, renderer, control
     card.querySelector('.x').onclick = () => select(null);
     card.querySelectorAll('[data-fit]').forEach(bt => bt.onclick = () => { select(null); setView(0, spherical().theta, FIT.r); fitTarget(); });
     card.querySelectorAll('[data-go]').forEach(bt => bt.dataset.go && (bt.onclick = () => select(byId.get(bt.dataset.go), {fly:true})));
-    if (!keepHash) history.replaceState(null, '', `${location.pathname}${location.search}#place=${encodeURIComponent(o.id).replace(/%2F/g, '/')}`);
+    if (!keepHash) hashSet('place', o.id);
     if (fly) flyTo(o); placeLabels(); requestRender();
   }
   const fitTarget = () => P.boundaries.then(b => { const all = (b.county_parts || [b.county]).flat();
@@ -260,5 +298,83 @@ export function mountPlaces({THREE, P, mapEl, mapSize, camera, renderer, control
   ul.addEventListener('pointerdown', e => { const li = e.target.closest('li'); if (li){ e.preventDefault(); pick(hits[+li.dataset.i]); } });
   input.addEventListener('blur', () => setTimeout(() => { hits = []; show(); }, 150));
   const pick = o => { input.value = o.name; hits = []; show(); select(o, {fly:true}); };
-  window.__RURALSIM_PLACES = {select: id => select(byId.get(id), {fly:true}), ids: () => F.map(o => o.id)};
+
+  // ---- the view switcher and each view's brief ----
+  const vbar = document.createElement('div'); vbar.id = 'rs-views'; vbar.setAttribute('role', 'group'); vbar.setAttribute('aria-label', 'View as');
+  vbar.innerHTML = '<span>View as</span>' + Object.entries(VIEWS).map(([k, v]) =>
+    `<button type="button" data-v="${k}" aria-pressed="${k === VK}">${esc(v.label)}</button>`).join('');
+  mapEl.appendChild(vbar);
+  const setLayers = () => {
+    const boxes = [...document.querySelectorAll('#rs-rows input[type=checkbox]:not(:disabled)')];
+    for (const b of boxes){ const id = b.id.replace(/^ck_/, ''), on = !V.layers || V.layers.includes(id);
+      if (b.checked !== on){ b.checked = on; b.onchange?.({target: b}); } }
+  };
+  function setViewKey(k, {brief: showBrief = true} = {}){
+    VK = k; V = VIEWS[k];
+    vbar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === k)));
+    hashSet('view', k === 'everyone' ? null : k);
+    setLayers();
+    if (sel) select(sel, {keepHash:true}); else if (showBrief && k !== 'everyone') brief(); else { card.hidden = true; }
+    placeLabels(); requestRender();
+  }
+  vbar.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setViewKey(b.dataset.v); });
+  // rows are built from layer_meta: apply the opening view once they exist
+  P.meta.then(() => setTimeout(() => { if (VK !== 'everyone') setLayers(); }, 0), () => {});
+
+  const inCounty = type => F.filter(x => x.type === type && x.in !== false);
+  const BRIEF = {
+    leaders: () => {
+      const n = k => BR.filter(x => (x.cond || '?') === k).length, W = PL.water_window || {};
+      const hb = inCounty('water').filter(w => w.q?.health_based > 0).length;
+      const towns = inCounty('town').filter(t => ['city', 'town', 'village'].includes(t.kind));
+      return sec('The county as a whole', kv('Cities, towns and villages', String(towns.length)) +
+          kv('Hospitals', `${inCounty('hospital').length}${inCounty('hospital').some(isCAH) ? ` · ${inCounty('hospital').filter(isCAH).length} Critical Access` : ''}`) +
+          kv('Schools', String(inCounty('school').length)) + kv('Community water systems', String(inCounty('water').length)),
+          'Counts only, from the layers on this map') +
+        sec('Bridges by condition', kv('Good', String(n('G'))) + kv('Fair', String(n('F'))) + kv('Poor', String(n('P'))) +
+          (n('?') ? kv('Not rated', String(n('?'))) : ''), 'FHWA National Bridge Inventory') +
+        sec('Drinking water', kv('Systems with a health-based violation', `${hb} of ${inCounty('water').length}`),
+          `EPA SDWIS${W.since ? ', since ' + esc(W.since.slice(0, 4)) : ''}. A count, not a ranking`);
+    },
+    utilities: () => {
+      const subs = inCounty('substation'), named = subs.filter(s => s.named);
+      return sec('Retail electric utilities', (PL.utilities || []).length
+          ? `<ul class="ls">${PL.utilities.map(u => `<li>${esc(u)}</li>`).join('')}</ul>` : '<span class="gap">none listed</span>',
+          `EIA-861${PL.utilities_year ? ' (' + esc(PL.utilities_year) + ')' : ''}: utilities serving the county; service-area outlines come later`) +
+        sec('Substations in the county', kv('Mapped', String(subs.length)) + kv('With a public name', String(named.length)) +
+          (named.length ? named.slice(0, 8).map(s => kv(link(s), s.kv ? esc(s.kv) : '')).join('') : ''), 'OpenStreetMap, ODbL') +
+        sec('What public data does not show', 'Loading, capacity, feeder layout and customer records are not public. RuralSim never shows a utility’s private network data.');
+    },
+    health: () => {
+      const hs = F.filter(x => x.type === 'hospital'), towns = inCounty('town');
+      const far = towns.map(t => [t, Math.min(...hs.map(h => km(h.pos, t.pos)))]).filter(x => isFinite(x[1]) && x[1] >= 1)
+        .sort((a, b) => b[1] - a[1]).slice(0, 6);
+      return sec('Hospitals on this map', hs.length ? hs.map(h => kv(link(h), isCAH(h) ? 'Critical Access' : esc(h.raw?.type || 'hospital'))).join('')
+          : '<span class="gap">none on this map</span>', 'CMS Hospital General Information') +
+        (far.length ? sec('Towns farthest from a hospital', far.map(([t, d]) => kv(link(t), `${fmtKm(d)} km`)).join(''),
+          'Straight-line distance to the nearest hospital; drive times come later, tagged as derived') : '') +
+        sec('EMS stations', '<span class="gap">not on this map yet</span>', 'Coming with the next data step');
+    },
+    residents: () => {
+      const rank = {city:0, town:1, village:2};
+      const towns = inCounty('town').sort((a, b) => (rank[a.kind] ?? 3) - (rank[b.kind] ?? 3) || a.name.localeCompare(b.name)).slice(0, 16);
+      return sec('Start from your town', towns.length ? `<div class="towns">${towns.map(t =>
+          `<button type="button" data-go="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>` : '<span class="gap">no towns on this map</span>',
+          'Or search by name above. Search never takes an address') +
+        sec('What a town card shows', 'Your drinking-water system and its EPA record, the nearest hospital, the electric utility, and schools and bridges nearby.');
+    },
+  };
+  function brief(){
+    if (!BRIEF[VK]) return;
+    card.innerHTML = `<button type="button" class="x" aria-label="Close">×</button>
+      <div class="crumb"><button type="button" data-fit>${CNAME}</button> › ${esc(V.label)}</div>
+      <h2>${esc(V.label)}</h2><div class="sub">Same facts for everyone; this view changes only what comes first</div>${BRIEF[VK]()}`;
+    card.hidden = false;
+    card.querySelector('.x').onclick = () => { card.hidden = true; };
+    card.querySelectorAll('[data-fit]').forEach(bt => bt.onclick = () => { card.hidden = true; setView(0, spherical().theta, FIT.r); fitTarget(); });
+    card.querySelectorAll('[data-go]').forEach(bt => bt.onclick = () => select(byId.get(bt.dataset.go), {fly:true}));
+  }
+
+  window.__RURALSIM_PLACES = {select: id => select(byId.get(id), {fly:true}), ids: () => F.map(o => o.id),
+    view: k => VIEWS[k] && setViewKey(k), views: () => Object.keys(VIEWS)};
 }

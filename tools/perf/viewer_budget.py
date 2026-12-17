@@ -44,7 +44,7 @@ DATA_FILES = ["boundaries.json", "bridges.json", "buildings.json", "facilities.j
 # D-068: optional per county (none in Alaska and Hawaii, none until a county is republished or
 # upgraded by tools/add_land_water.py). land_cover.png is a PNG, served as stored, never .gz.
 # D-070: places.json (names you can click) arrives with tools/add_places.py; with it the viewer also
-# fetches the shared site/vendor/viewer-v5/places.js, so both count once a county has them.
+# fetches the shared site/vendor/viewer-v6/places.js, so both count once a county has them.
 OPTIONAL_FILES = ["land_cover.png", "waterbodies.json", "places.json"]
 WORLD_PORT, SITE_PORT = 8761, 8762
 
