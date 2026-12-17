@@ -183,6 +183,9 @@ VIEWER_CURRENT = "RURALSIM_VIEWER v5"   # D-070: names you can click, cards, sea
 GZ_OFF, GZ_ON = "const USE_GZ = false;", "const USE_GZ = true;"
 THREE_REV = "160"
 SHARED_VENDOR = f"/vendor/three-r{THREE_REV}/"
+# D-070: the click-a-name code is one shared module beside three.js, versioned with the viewer
+# (vendor files are cached as immutable, so a change to it ships in a new folder).
+VIEWER_VENDOR = "/vendor/viewer-v5/"
 _BLOCK_START = '<script type="importmap">'
 
 
@@ -199,7 +202,8 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
     """(html, status). Status: 'upgraded' (old script swapped for v2), 'current' (already v2,
     vendor base applied if asked) or 'unrecognised' (left as is). `three_base` is where
     three.module.js and OrbitControls.js load from: SHARED_VENDOR on this site, or
-    SITE_URL + SHARED_VENDOR for viewers served from R2. None keeps ./vendor/."""
+    SITE_URL + SHARED_VENDOR for viewers served from R2. None keeps ./vendor/. places.js (D-070)
+    follows to VIEWER_VENDOR on the same site."""
     span = _script_block(html)
     if span is None:
         return html, "unrecognised"
@@ -223,6 +227,8 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
         base = three_base if three_base.endswith("/") else three_base + "/"
         block = (block.replace('"./vendor/three.module.js"', f'"{base}three.module.js"')
                       .replace("'./vendor/OrbitControls.js'", f"'{base}OrbitControls.js'"))
+        if base.endswith(SHARED_VENDOR):           # same site, its viewer folder (D-070)
+            block = block.replace("'./vendor/places.js'", f"'{base[:-len(SHARED_VENDOR)]}{VIEWER_VENDOR}places.js'")
     return html[:span[0]] + block + html[span[1]:], status
 
 

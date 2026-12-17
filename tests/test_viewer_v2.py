@@ -94,8 +94,20 @@ def test_v5_names_are_optional_and_never_searched_by_address():
     # the link, and search is by name only
     i, j = bs._script_block(TPL)
     block = TPL[i:j]
-    assert "fetchOptJ('places.json')" in block and "#place=" in block and "__RURALSIM_PLACES" in block
-    assert "search by name: never by address" in block
+    assert "fetchOptJ('places.json')" in block and "import(PLACES_JS)" in block
+    # the click-a-name code is a shared module on the site (D-500 byte budget), loaded only with places.json
+    mod = (REPO / "site" / bs.VIEWER_VENDOR.strip("/") / "places.js").read_text()
+    assert "export function mountPlaces(" in mod
+    assert "#place=" in mod and "__RURALSIM_PLACES" in mod and "search by name: never by address" in mod
+    for field in ("address", "phone", "email", "owner", "parcel"):   # nothing read that could locate a person
+        assert f".{field}" not in mod, field
+
+
+def test_upgrade_points_places_module_at_the_site():
+    html, _ = bs.upgrade_viewer(PILOT, three_base="https://www.ruralsim.io" + bs.SHARED_VENDOR)
+    assert "'https://www.ruralsim.io/vendor/viewer-v5/places.js'" in html
+    local, _ = bs.upgrade_viewer(PILOT, three_base=bs.SHARED_VENDOR)       # pilots on ruralsim.io itself
+    assert "'/vendor/viewer-v5/places.js'" in local and "./vendor/" not in local
 
 
 def test_v4_draws_north_up_and_builds_its_own_chrome():
