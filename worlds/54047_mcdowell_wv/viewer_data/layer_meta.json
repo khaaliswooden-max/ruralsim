@@ -179,5 +179,12 @@
     "license": "public domain",
     "vintage": "as of 2026-06-30",
     "notes": "10448 locations where fiber is offered, in 649 H3 hexagons; hexagons with under 5 locations are counted but not drawn"
+  },
+  "detail": {
+    "source": "USGS 3D Elevation Program, 1/3 arc-second (~10 m) seamless DEM, current release; USDA NASS Cropland Data Layer 2025 (RuralSim's copy of the national 30 m raster); OpenStreetMap building outlines",
+    "provenance": "observed (terrain, land cover, outlines), derived (building heights without a mapped height)",
+    "license": "public domain (USGS, USDA) / ODbL 1.0 (OSM, Overture)",
+    "vintage": "retrieved 2026-12-18",
+    "notes": "33 squares of 3 km near towns, loaded only when a town is opened or the map is zoomed in close; 10 m terrain, 30 m land cover, 2905 outlines with height and class only"
   }
 }

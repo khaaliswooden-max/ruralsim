@@ -1,0 +1,45 @@
+# Add town detail (10 m terrain, 30 m land cover, building outlines in 3 km squares near towns) to
+# county viewers already published (D-074, D-070 step 4).
+# Manual: Actions -> "Add town detail to published viewers" -> Run workflow; dry run first.
+# Four shards run side by side (each GitHub job stops at 6 hours). Resumable: a county already on
+# viewer v9 is skipped, so a re-run picks up where a stopped shard left off.
+name: Add town detail to published viewers
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build the squares and report sizes without writing"
+        type: boolean
+        default: true
+      fips:
+        description: "Only these county FIPS codes, space-separated (blank = all published)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["1/4", "2/4", "3/4", "4/4"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install boto3==1.44.3 pyproj==3.8.0 shapely==2.2.0 numpy==2.5.3 scipy==1.18.1 rasterio==1.5.2
+      - name: Add detail squares to current/viewer_data (part ${{ matrix.part }})
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ruralsim-data
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python tools/add_detail.py --part ${{ matrix.part }} ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.fips && format('--fips {0}', inputs.fips) || '' }}

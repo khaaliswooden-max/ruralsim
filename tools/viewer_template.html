@@ -52,7 +52,10 @@ Real deployment requires community consent, engineering review, and regulatory a
 {"imports": {"three": "./vendor/three.module.js"}}
 </script>
 <script type="module">
-// RURALSIM_VIEWER v8 (D-073, D-070 step 3): Census town populations and limits, electric service
+// RURALSIM_VIEWER v9 (D-074, D-070 step 4): town detail. Zoomed in close, the 3 km squares near the
+// centre (detail.json) are fetched and drawn over the county mesh: 10 m terrain, 30 m land cover and
+// real building outlines (site/vendor/viewer-v8/detail.js, imported only then). Nothing changes on open.
+// v8 (D-073, D-070 step 3): Census town populations and limits, electric service
 // areas, fire and EMS stations, and FCC fiber by hexagon, from areas.json, loaded only when asked.
 // v7 (D-070 step 2): five views (Everyone, County leaders, Utilities, Hospitals & EMS,
 // Residents) as presets in the shared places module, carried in the link as #view=.
@@ -555,9 +558,13 @@ const terrainReady = Promise.all([P.terrain_meta, P.terrain_grid, maskReady]).th
   const elevCols = cols.slice(), white = new Float32Array(cols.length).fill(1);
   function setCover(tex){
     colAttr.copyArray(tex ? white : elevCols); colAttr.needsUpdate = true;
-    terrMesh.material.map = tex; terrMesh.material.needsUpdate = true; requestRender();
+    terrMesh.material.map = tex; terrMesh.material.needsUpdate = true;
+    api.coverOn = !!tex; api.onCover?.(); requestRender();
   }
-  return {terrH, inGrid, setCover, exag: EXAG, tm};
+  // v9 (D-074): town detail squares (detail.js) refine the height every overlay is draped with
+  const api = {terrH: (x, z) => api.fineH ? api.fineH(x, z) : terrH(x, z), coarseH: terrH, inGrid, setCover,
+               exag: EXAG, tm, base: terrMin, top: terrMax, mesh: terrMesh, TW, TH, coverOn: false, fineH: null, onCover: null};
+  return api;
 });
 
 function lineGroup(g, segs, colorFn, T, opacity=1.0){
@@ -839,13 +846,28 @@ work.push(
 );
 
 // ---- names you can click (v5, D-070): labels, cards, fly-to, search by name, #place= links ----
-// The code is one shared file on ruralsim.io (site/vendor/viewer-v7/places.js), compressed and
+// The code is one shared file on ruralsim.io (site/vendor/viewer-v8/places.js), compressed and
 // cached across counties like three.js, so it adds nothing to this page. It is fetched only for a
 // county that has places.json, after the map is drawn.
 const PLACES_JS = './vendor/places.js';
 work.push(P.places.then(pl => pl && import(PLACES_JS).then(m => m.mountPlaces({THREE, P, mapEl, mapSize, camera, renderer,
   controls, groups, FIT, spherical, setView, requestRender, hideHint, esc, COARSE, CAPTURE, CNAME, about, terrainReady, fetchOptJ})))
   .catch(err => console.warn('RuralSim: names you can click are unavailable', err)));
+
+// ---- town detail (v9, D-074): nothing is fetched until the map is zoomed in close ----
+const DETAIL_JS = './vendor/detail.js';
+let detailOn = false;
+const startDetail = () => {
+  // closer than 15 km and well inside the county's own framing: a small county (a city, DC) opens
+  // nearer than 15 km, and opening must never fetch detail
+  if (detailOn || spherical().radius > Math.min(15000, 0.6 * FIT.r)) return;
+  detailOn = true; controls.removeEventListener('change', startDetail);
+  Promise.all([terrainReady, fetchOptJ('detail.json')]).then(([T, index]) => index?.tiles?.length &&
+    import(DETAIL_JS).then(m => m.mountDetail({THREE, T, index, groups, controls, camera, spherical, requestRender, fetchB, FIT, DATA,
+      mask: () => MASK, SHEET_RGB, FADE, LOW_MEM}))).then(h => { if (h) window.__RURALSIM_DETAIL = h; })
+    .catch(err => console.warn('RuralSim: town detail is unavailable', err));
+};
+controls.addEventListener('change', startDetail);
 
 await Promise.allSettled(work);
 requestRender(); setTimeout(requestRender, 300);   // one clean frame once every layer and texture is in
@@ -862,6 +884,7 @@ Promise.allSettled([terrainReady, P.meta, P.facilities]).then(([T, meta, fac]) =
     (BUILD ? `<dt>Build</dt><dd>${esc(BUILD)}</dd>` : '') +
     (tm ? `<dt>Coordinates</dt><dd>ENU metres, ${esc(tm.utm)}, origin at the county centroid</dd>` : '') +
     (T.value ? `<dt>Relief</dt><dd>USGS 3DEP elevation; heights exaggerated ×${T.value.exag.toFixed(1)} so the terrain reads in 3D</dd>` : '') +
+    (m.detail ? `<dt>Town detail</dt><dd>Zoom in near a town for 10 m terrain, 30 m land cover and real building outlines (${esc(m.detail.notes.split(' squares')[0])} squares of 3 km)</dd>` : '') +
     (derived.length ? `<dt>Derived</dt><dd>${esc(derived.join('; '))}</dd>` : '') +
     `<dt>People</dt><dd>No data about real individuals</dd></dl>` +
     `<a href="${METHODS}">Methods and sources</a>`;

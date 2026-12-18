@@ -15,6 +15,7 @@ import rasterio.enums
 from pxr import Usd, UsdGeom, Gf, Sdf
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import heights  # noqa: E402
 from county_config import get
 import geojson_lines
 from places import SETTLEMENTS
@@ -391,13 +392,8 @@ register("grid", "OSM power=* (cross-check per manifest); EIA-860/861 tabular in
 
 # ---------------- buildings ----------------
 def infer_height(props):
-    b = (props.get("building") or "").lower()
-    if b in ("farm_auxiliary", "barn", "silo"): return 6.0
-    if b in ("commercial", "retail", "supermarket"): return 6.5
-    if b in ("industrial", "warehouse"): return 8.0
-    if b in ("church", "school", "hospital", "public"): return 9.0
-    if b in ("house", "residential", "detached", "yes", ""): return 4.5
-    return 5.0
+    # mapped height, then floors, then class (tools/heights.py, shared with detail tiles)
+    return heights.osm_height(props)
 
 OVT_FILE = RAW / "buildings_overture" / f"overture_buildings_{FIPS}.geojson"
 
@@ -434,11 +430,7 @@ def overture_fill(osm_polys):
 
 
 def _ovt_height(p):
-    if p.get("height"):
-        return round(float(p["height"]), 1)
-    if p.get("num_floors"):
-        return round(3.0 * float(p["num_floors"]) + 1.5, 1)
-    return infer_height({"building": p.get("class") or ""})
+    return heights.overture_height(p)
 
 
 def build_buildings(stage):
@@ -817,5 +809,10 @@ try:
     print("places:", LAYER_META["places"]["notes"].split(". ")[0])
 except Exception as e:  # noqa: BLE001
     print(f"PLACES FAILED: {type(e).__name__}: {e}")
+try:   # D-074: 10 m terrain, 30 m land cover and building outlines in 3 km squares near towns
+    import detail
+    LAYER_META.update(detail.build(W, VIEWER_DATA))
+except Exception as e:  # noqa: BLE001
+    print(f"DETAIL FAILED: {type(e).__name__}: {e}")
 (VIEWER_DATA / "layer_meta.json").write_text(json.dumps(LAYER_META, indent=2))
 print("stage assembly complete")
