@@ -54,5 +54,5 @@ def test_published_county_gets_civic_data(monkeypatch, tmp_path):
         day_files = [o["Key"] for o in s3.list_objects_v2(Bucket="ruralsim-test", Prefix=f"worlds/{entry['dir']}/civic/")["Contents"]]
         assert any(k.endswith("/fiber_h3.csv") for k in day_files)
         html = s3.get_object(Bucket="ruralsim-test", Key=f"{cur}/viewer/index.html")["Body"].read().decode()
-        assert bs.VIEWER_CURRENT in html and "/vendor/viewer-v7/places.js" in html
+        assert bs.VIEWER_CURRENT in html and bs.VIEWER_VENDOR + "places.js" in html
         assert ac.one(s3, "ruralsim-test", entry, NoNational(), dry=False)[1] == "current"

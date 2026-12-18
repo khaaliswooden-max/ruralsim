@@ -82,11 +82,12 @@ def _as_v3(gz_flag: str) -> str:
 
 def test_upgrade_v3_and_v4_keep_their_gzip_flag():
     # a v3 or v4 block mentions DecompressionStream too, so its flag decides .gz, not the v1 rule
-    for old in ("RURALSIM_VIEWER v3", "RURALSIM_VIEWER v4", "RURALSIM_VIEWER v5", "RURALSIM_VIEWER v6", "RURALSIM_VIEWER v7"):
+    for old in ("RURALSIM_VIEWER v3", "RURALSIM_VIEWER v4", "RURALSIM_VIEWER v5", "RURALSIM_VIEWER v6", "RURALSIM_VIEWER v7",
+                "RURALSIM_VIEWER v8"):
         for flag in (bs.GZ_ON, bs.GZ_OFF):
             html, st = bs.upgrade_viewer(_as_v3(flag).replace("RURALSIM_VIEWER v3", old))
             assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
-    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v8"
+    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v9"
 
 
 def test_v6_phones_hold_back_layers_too_big_for_their_memory():
@@ -116,9 +117,9 @@ def test_v5_names_are_optional_and_never_searched_by_address():
 
 def test_upgrade_points_places_module_at_the_site():
     html, _ = bs.upgrade_viewer(PILOT, three_base="https://www.ruralsim.io" + bs.SHARED_VENDOR)
-    assert "'https://www.ruralsim.io/vendor/viewer-v7/places.js'" in html
+    assert "'https://www.ruralsim.io/vendor/viewer-v8/places.js'" in html
     local, _ = bs.upgrade_viewer(PILOT, three_base=bs.SHARED_VENDOR)       # pilots on ruralsim.io itself
-    assert "'/vendor/viewer-v7/places.js'" in local and "./vendor/" not in local
+    assert "'/vendor/viewer-v8/places.js'" in local and "'/vendor/viewer-v8/detail.js'" in local and "./vendor/" not in local
 
 
 def test_v4_draws_north_up_and_builds_its_own_chrome():
@@ -160,3 +161,19 @@ def test_v8_civic_layers_load_on_demand_and_hide_small_hexagons():
     assert "local z = +north" in mod                                   # overlays sit in the mirrored world (D-069)
     for field in ("address", "phone", "email", "owner", "parcel"):
         assert f".{field}" not in mod, field
+
+
+def test_v9_town_detail_loads_only_when_zoomed_in():
+    """D-074: detail.json and detail.js are fetched only after the map is zoomed in close; the
+    squares are drawn over the county mesh and every overlay is re-draped onto them."""
+    tpl = (REPO / "tools" / "viewer_template.html").read_text()
+    assert "const DETAIL_JS = './vendor/detail.js';" in tpl
+    i = tpl.index("const startDetail")
+    assert "spherical().radius > Math.min(15000, 0.6 * FIT.r)" in tpl[i:i + 400] and "fetchOptJ('detail.json')" in tpl[i:i + 800]
+    assert "P.detail" not in tpl and "fetchOptJ('detail.json')" not in tpl[:i]   # nothing on open
+    mod = (REPO / "site" / bs.VIEWER_VENDOR.strip("/") / "detail.js").read_text()
+    assert "export function mountDetail" in mod and "T.fineH" in mod and "function redrape" in mod
+    code = "\n".join(ln for ln in mod.splitlines() if not ln.lstrip().startswith("//")).lower()
+    for word in ("addr", "street", "owner", "phone"):          # outlines carry height and class only
+        assert word not in code
+    assert (REPO / "site" / "vendor" / "viewer-v7" / "places.js").exists()     # live v8 viewers still use it

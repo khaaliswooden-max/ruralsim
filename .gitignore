@@ -12,3 +12,8 @@ public/
 .perf_cache/
 perf_results*.json
 .cache/
+
+# town detail squares (D-074): the gzipped copy is committed and read by the viewer; the plain
+# file is rebuilt by tools/detail.py and published to R2 beside it
+worlds/*/viewer_data/detail/*.bin
+worlds/*/viewer_data/detail.json.gz
