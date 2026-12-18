@@ -1,0 +1,40 @@
+# Add public civic data (Census town populations and limits, electric utility areas, fire/EMS
+# stations, FCC fiber by hexagon) to county viewers already published (D-073).
+# Manual: Actions -> "Add public data to published viewers" -> Run workflow; dry run first.
+# Resumable: a county already upgraded is skipped. Run "Mirror FCC fiber" first if R2 has no fiber mirror.
+name: Add public data to published viewers
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Fetch and build areas.json and report sizes without writing"
+        type: boolean
+        default: true
+      fips:
+        description: "Only these county FIPS codes, space-separated (blank = all published)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install boto3==1.44.3 pyproj==3.8.0 shapely==2.2.0 numpy==2.5.3 geopandas==1.2.0 duckdb==1.5.6 h3==4.5.1
+      - name: Add areas.json and town populations to current/viewer_data
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ruralsim-data
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python tools/add_civic.py ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.fips && format('--fips {0}', inputs.fips) || '' }}

@@ -1,0 +1,27 @@
+{
+ "retrieved_utc": "2026-12-17T18:34:22+00:00",
+ "files": {
+  "pep_places.csv": {
+   "source": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/cities/totals/sub-est2024.csv",
+   "vintage": "Vintage 2024",
+   "rows": 203
+  },
+  "census_places.geojson": {
+   "source": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_place_500k.zip",
+   "features": 5
+  },
+  "territories.geojson": {
+   "source": "https://services3.arcgis.com/OYP7N6mAJJCyH6hd/arcgis/rest/services/Electric_Retail_Service_Territories_HIFLD/FeatureServer/0",
+   "features": 3
+  },
+  "ems.geojson": {
+   "source": "https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/15,16",
+   "features": 4
+  },
+  "fiber_h3.csv": {
+   "source": "FCC National Broadband Map, BDC fixed availability, fiber (technology 50)",
+   "as_of": "2026-06-30",
+   "hexagons": 370
+  }
+ }
+}

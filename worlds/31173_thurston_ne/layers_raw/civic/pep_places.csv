@@ -1,0 +1,537 @@
+SUMLEV,STATE,COUNTY,PLACE,FUNCSTAT,NAME,POPESTIMATE2020,POPESTIMATE2024
+162,31,000,00205,A,Abie village,65,66
+162,31,000,00240,A,Adams village,597,619
+162,31,000,00415,A,Ainsworth city,1620,1605
+162,31,000,00555,A,Albion city,1726,1740
+162,31,000,00625,A,Alda village,648,648
+162,31,000,00730,A,Alexandria village,146,141
+162,31,000,00870,A,Allen village,359,357
+162,31,000,00905,A,Alliance city,8162,8071
+162,31,000,00975,A,Alma city,1029,1011
+162,31,000,01150,A,Alvo village,117,118
+162,31,000,01290,A,Amherst village,200,203
+162,31,000,01465,A,Anoka village,11,10
+162,31,000,01500,A,Anselmo village,109,106
+162,31,000,01535,A,Ansley village,460,460
+162,31,000,01780,A,Arapahoe city,998,944
+162,31,000,01850,A,Arcadia village,281,280
+162,31,000,01990,A,Arlington village,1305,1320
+162,31,000,02095,A,Arnold village,590,591
+162,31,000,02200,A,Arthur village,128,126
+162,31,000,02305,A,Ashland city,3100,3369
+162,31,000,02375,A,Ashton village,201,199
+162,31,000,02550,A,Atkinson city,1306,1315
+162,31,000,02620,A,Atlanta village,97,99
+162,31,000,02655,A,Auburn city,3483,3473
+162,31,000,02690,A,Aurora city,4665,4715
+162,31,000,02795,A,Avoca village,178,181
+162,31,000,02830,A,Axtell village,732,769
+162,31,000,02865,A,Ayr village,87,85
+162,31,000,03005,A,Bancroft village,494,494
+162,31,000,03040,A,Barada village,20,19
+162,31,000,03075,A,Barneston village,90,89
+162,31,000,03145,A,Bartlett village,108,110
+162,31,000,03180,A,Bartley village,267,261
+162,31,000,03215,A,Bassett city,540,526
+162,31,000,03250,A,Battle Creek city,1189,1178
+162,31,000,03285,A,Bayard city,1133,1111
+162,31,000,03355,A,Bazile Mills village,24,23
+162,31,000,03390,A,Beatrice city,12222,12290
+162,31,000,03495,A,Beaver City city,536,513
+162,31,000,03530,A,Beaver Crossing village,369,365
+162,31,000,03600,A,Bee village,171,167
+162,31,000,03635,A,Beemer village,628,652
+162,31,000,03775,A,Belden village,112,110
+162,31,000,03810,A,Belgrade village,112,105
+162,31,000,03950,A,Bellevue city,65154,64777
+162,31,000,04020,A,Bellwood village,405,410
+162,31,000,04160,A,Belvidere village,57,55
+162,31,000,04195,A,Benedict village,201,204
+162,31,000,04230,A,Benkelman city,822,780
+162,31,000,04300,A,Bennet village,1082,1089
+162,31,000,04405,A,Bennington city,2022,1982
+162,31,000,04615,A,Bertrand village,711,706
+162,31,000,04650,A,Berwyn village,74,75
+162,31,000,04895,A,Big Springs village,397,405
+162,31,000,05140,A,Bladen village,205,201
+162,31,000,05350,A,Blair city,7824,7999
+162,31,000,05455,A,Bloomfield city,983,940
+162,31,000,05490,A,Bloomington village,110,110
+162,31,000,05560,A,Blue Hill city,803,786
+162,31,000,05630,A,Blue Springs city,279,278
+162,31,000,06015,A,Boys Town village,420,649
+162,31,000,06050,A,Bradshaw village,273,283
+162,31,000,06085,A,Brady village,384,365
+162,31,000,06120,A,Brainard village,337,351
+162,31,000,06260,A,Brewster village,9,9
+162,31,000,06295,A,Bridgeport city,1464,1445
+162,31,000,06400,A,Bristow village,71,67
+162,31,000,06470,A,Broadwater village,99,98
+162,31,000,06505,A,Brock village,120,118
+162,31,000,06610,A,Broken Bow city,3511,3491
+162,31,000,06750,A,Brownville village,141,140
+162,31,000,06785,A,Brule village,329,307
+162,31,000,06820,A,Bruning village,291,281
+162,31,000,06855,A,Bruno village,96,97
+162,31,000,06890,A,Brunswick village,152,156
+162,31,000,07065,A,Burchard village,78,77
+162,31,000,07205,A,Burr village,53,56
+162,31,000,07310,A,Burton village,11,12
+162,31,000,07345,A,Burwell city,1086,1019
+162,31,000,07415,A,Bushnell village,111,108
+162,31,000,07485,A,Butte village,281,269
+162,31,000,07555,A,Byron village,90,87
+162,31,000,07625,A,Cairo village,820,810
+162,31,000,07660,A,Callaway village,561,567
+162,31,000,07730,A,Cambridge city,1071,1053
+162,31,000,07870,A,Campbell village,270,259
+162,31,000,07975,A,Carleton village,96,93
+162,31,000,08010,A,Carroll village,187,180
+162,31,000,08150,A,Cedar Bluffs village,613,611
+162,31,000,08185,A,Cedar Creek village,463,473
+162,31,000,08220,A,Cedar Rapids village,377,376
+162,31,000,08360,A,Center village,74,71
+162,31,000,08535,A,Central City city,3016,3145
+162,31,000,08570,A,Ceresco village,918,971
+162,31,000,08605,A,Chadron city,5176,5094
+162,31,000,08675,A,Chambers village,288,288
+162,31,000,08780,A,Chapman village,260,264
+162,31,000,08885,A,Chappell city,839,861
+162,31,000,09095,A,Chester village,221,212
+162,31,000,09165,A,Clarks village,344,342
+162,31,000,09200,A,Clarkson city,637,638
+162,31,000,09270,A,Clatonia village,264,263
+162,31,000,09375,A,Clay Center city,722,723
+162,31,000,09445,A,Clearwater village,318,328
+162,31,000,09655,A,Clinton village,41,39
+162,31,000,09760,A,Cody village,166,172
+162,31,000,09865,A,Coleridge village,538,517
+162,31,000,10005,A,Colon village,108,118
+162,31,000,10110,A,Columbus city,24093,25126
+162,31,000,10180,A,Comstock village,72,72
+162,31,000,10250,A,Concord village,125,121
+162,31,000,10390,A,Cook village,321,314
+162,31,000,10495,A,Cordova village,92,94
+162,31,000,10600,A,Cornlea village,34,34
+162,31,000,10635,A,Cortland village,515,515
+162,31,000,10740,A,Cotesfield village,30,31
+162,31,000,10985,A,Cowles village,21,21
+162,31,000,11020,A,Cozad city,3976,3945
+162,31,000,11055,A,Crab Orchard village,45,44
+162,31,000,11090,A,Craig village,200,200
+162,31,000,11195,A,Crawford city,836,795
+162,31,000,11230,A,Creighton city,1149,1114
+162,31,000,11300,A,Creston village,175,176
+162,31,000,11370,A,Crete city,7566,7580
+162,31,000,11440,A,Crofton city,755,758
+162,31,000,11475,A,Crookston village,71,73
+162,31,000,11615,A,Culbertson village,539,512
+162,31,000,11825,A,Curtis city,806,809
+162,31,000,11860,A,Cushing village,34,36
+162,31,000,12000,A,Dakota City city,2083,2047
+162,31,000,12070,A,Dalton village,281,287
+162,31,000,12105,A,Danbury village,75,73
+162,31,000,12140,A,Dannebrog village,271,273
+162,31,000,12245,A,Davenport village,318,307
+162,31,000,12280,A,Davey village,130,125
+162,31,000,12315,A,David City city,2999,3026
+162,31,000,12420,A,Dawson village,144,140
+162,31,000,12455,A,Daykin village,156,154
+162,31,000,12525,A,Decatur village,411,411
+162,31,000,12770,A,Denton village,187,190
+162,31,000,12840,A,Deshler city,740,740
+162,31,000,12945,A,Deweese village,44,44
+162,31,000,13015,A,De Witt village,524,514
+162,31,000,13085,A,Diller village,249,266
+162,31,000,13190,A,Dix village,194,191
+162,31,000,13225,A,Dixon village,79,78
+162,31,000,13295,A,Dodge village,605,582
+162,31,000,13365,A,Doniphan village,824,813
+162,31,000,13435,A,Dorchester village,620,621
+162,31,000,13505,A,Douglas village,170,178
+162,31,000,13750,A,Du Bois village,123,123
+162,31,000,13855,A,Dunbar village,165,172
+162,31,000,13890,A,Duncan village,382,388
+162,31,000,13960,A,Dunning village,79,84
+162,31,000,14065,A,Dwight village,227,230
+162,31,000,14100,A,Eagle village,1088,1205
+162,31,000,14380,A,Eddyville village,85,85
+162,31,000,14450,A,Edgar city,426,427
+162,31,000,14520,A,Edison village,111,108
+162,31,000,14555,A,Elba village,192,197
+162,31,000,14730,A,Elgin city,716,710
+162,31,000,14975,A,Elk Creek village,68,66
+162,31,000,15360,A,Elm Creek village,982,981
+162,31,000,15430,A,Elmwood village,669,686
+162,31,000,15500,A,Elsie village,100,100
+162,31,000,15570,A,Elwood village,658,622
+162,31,000,15605,A,Elyria village,50,50
+162,31,000,15710,A,Emerson village,828,813
+162,31,000,15815,A,Emmet village,46,46
+162,31,000,15920,A,Endicott village,113,113
+162,31,000,16025,A,Ericson village,89,93
+162,31,000,16165,A,Eustis village,391,400
+162,31,000,16270,A,Ewing village,379,379
+162,31,000,16340,A,Exeter village,522,515
+162,31,000,16410,A,Fairbury city,3973,3858
+162,31,000,16445,A,Fairfield city,333,333
+162,31,000,16550,A,Fairmont village,589,578
+162,31,000,16655,A,Falls City city,4132,4044
+162,31,000,16725,A,Farnam village,181,181
+162,31,000,16760,A,Farwell village,134,132
+162,31,000,16830,A,Filley village,121,119
+162,31,000,16935,A,Firth village,654,649
+162,31,000,17110,A,Fordyce village,134,134
+162,31,000,17145,A,Fort Calhoun city,1091,1102
+162,31,000,17320,A,Foster village,45,46
+162,31,000,17530,A,Franklin city,925,892
+162,31,000,17670,A,Fremont city,27122,28190
+162,31,000,17775,A,Friend city,950,938
+162,31,000,17810,A,Fullerton city,1256,1217
+162,31,000,17880,A,Funk village,176,176
+162,31,000,17950,A,Gandy village,33,31
+162,31,000,18230,A,Garland village,210,209
+162,31,000,18300,A,Garrison village,55,56
+162,31,000,18405,A,Geneva city,2143,2127
+162,31,000,18475,A,Genoa city,899,860
+162,31,000,18580,A,Gering city,8611,8554
+162,31,000,18615,A,Gibbon city,1882,1917
+162,31,000,18720,A,Gilead village,31,30
+162,31,000,18825,A,Giltner village,406,417
+162,31,000,19070,A,Glenvil village,266,268
+162,31,000,19245,A,Goehner village,183,176
+162,31,000,19350,A,Gordon city,1501,1442
+162,31,000,19385,A,Gothenburg city,3478,3447
+162,31,000,19455,A,Grafton village,110,110
+162,31,000,19595,A,Grand Island city,53028,53250
+162,31,000,19910,A,Grant city,1200,1128
+162,31,000,20050,A,Greeley Center village,397,398
+162,31,000,20190,A,Greenwood village,595,610
+162,31,000,20225,A,Gresham village,220,221
+162,31,000,20260,A,Gretna city,9315,9207
+162,31,000,20295,A,Gross village,2,2
+162,31,000,20365,A,Guide Rock village,204,200
+162,31,000,20435,A,Gurley village,184,190
+162,31,000,20470,A,Hadar village,285,291
+162,31,000,20540,A,Haigler village,145,140
+162,31,000,20610,A,Hallam village,268,315
+162,31,000,20680,A,Halsey village,66,62
+162,31,000,20750,A,Hamlet village,28,28
+162,31,000,20785,A,Hampton village,432,441
+162,31,000,20960,A,Harbine village,53,52
+162,31,000,20995,A,Hardy village,90,89
+162,31,000,21240,A,Harrison village,238,228
+162,31,000,21275,A,Hartington city,1515,1501
+162,31,000,21345,A,Harvard city,947,942
+162,31,000,21415,A,Hastings city,25132,25152
+162,31,000,21660,A,Hayes Center village,224,224
+162,31,000,21730,A,Hay Springs village,598,572
+162,31,000,21765,A,Hazard village,59,58
+162,31,000,21835,A,Heartwell village,80,82
+162,31,000,21905,A,Hebron city,1453,1397
+162,31,000,22045,A,Hemingford village,771,766
+162,31,000,22080,A,Henderson city,1081,1089
+162,31,000,22115,A,Hendley village,22,21
+162,31,000,22150,A,Henry village,136,134
+162,31,000,22185,A,Herman village,236,232
+162,31,000,22290,A,Hershey village,652,619
+162,31,000,22325,A,Hickman city,2637,3285
+162,31,000,22430,A,Hildreth village,383,368
+162,31,000,22605,A,Holbrook village,205,197
+162,31,000,22640,A,Holdrege city,5537,5556
+162,31,000,22815,A,Holstein village,188,188
+162,31,000,22920,A,Homer village,531,517
+162,31,000,23025,A,Hooper city,863,796
+162,31,000,23200,A,Hordville village,130,134
+162,31,000,23235,A,Hoskins village,265,269
+162,31,000,23270,A,Howard City (Boelus) village,172,177
+162,31,000,23340,A,Howells village,558,571
+162,31,000,23375,A,Hubbard village,160,172
+162,31,000,23410,A,Hubbell village,69,67
+162,31,000,23445,A,Humboldt city,800,784
+162,31,000,23480,A,Humphrey city,855,884
+162,31,000,23550,A,Huntley village,33,32
+162,31,000,23655,A,Hyannis village,164,152
+162,31,000,23690,A,Imperial city,2065,1975
+162,31,000,23830,A,Indianola city,525,513
+162,31,000,23970,A,Inglewood village,380,368
+162,31,000,24075,A,Inman village,100,99
+162,31,000,24285,A,Ithaca village,160,157
+162,31,000,24355,A,Jackson village,206,215
+162,31,000,24530,A,Jansen village,100,100
+162,31,000,24670,A,Johnson village,308,304
+162,31,000,24740,A,Johnstown village,45,45
+162,31,000,24915,A,Julian village,46,46
+162,31,000,24950,A,Juniata village,747,745
+162,31,000,25055,A,Kearney city,33882,34741
+162,31,000,25160,A,Kenesaw village,908,921
+162,31,000,25230,A,Kennard village,382,373
+162,31,000,25405,A,Kilgore village,66,69
+162,31,000,25475,A,Kimball city,2277,2204
+162,31,000,26175,A,Lamar village,26,27
+162,31,000,26350,A,Laurel city,974,946
+162,31,000,26385,A,La Vista city,16779,16543
+162,31,000,26420,A,Lawrence village,274,272
+162,31,000,26455,A,Lebanon village,49,48
+162,31,000,26560,A,Leigh village,433,449
+162,31,000,26630,A,Leshara village,106,112
+162,31,000,26805,A,Lewellen village,180,170
+162,31,000,26875,A,Lewiston village,59,59
+162,31,000,26910,A,Lexington city,10666,11205
+162,31,000,26980,A,Liberty village,38,38
+162,31,000,28000,A,Lincoln city,291837,300619
+162,31,000,28105,A,Lindsay village,283,297
+162,31,000,28245,A,Linwood village,92,93
+162,31,000,28350,A,Litchfield village,216,215
+162,31,000,28420,A,Lodgepole village,312,316
+162,31,000,29050,A,Long Pine city,303,300
+162,31,000,29085,A,Loomis village,393,391
+162,31,000,29175,A,Lorton village,35,38
+162,31,000,29260,A,Louisville city,1335,1394
+162,31,000,29470,A,Loup City city,1049,1044
+162,31,000,29645,A,Lushton village,27,29
+162,31,000,29715,A,Lyman village,256,251
+162,31,000,29750,A,Lynch village,194,184
+162,31,000,29855,A,Lyons city,820,812
+162,31,000,29925,A,McCook city,7414,7212
+162,31,000,29960,A,McCool Junction village,452,480
+162,31,000,30030,A,McGrew village,70,69
+162,31,000,30065,A,McLean village,36,36
+162,31,000,30240,A,Madison city,2269,2169
+162,31,000,30275,A,Madrid village,242,231
+162,31,000,30310,A,Magnet village,46,45
+162,31,000,30345,A,Malcolm village,459,485
+162,31,000,30380,A,Malmo village,96,96
+162,31,000,30415,A,Manley village,169,173
+162,31,000,30730,A,Marquette village,233,238
+162,31,000,30940,A,Martinsburg village,79,78
+162,31,000,31045,A,Maskell village,58,57
+162,31,000,31115,A,Mason City village,147,147
+162,31,000,31220,A,Maxwell village,256,246
+162,31,000,31325,A,Maywood village,262,262
+162,31,000,31395,A,Mead village,623,629
+162,31,000,31465,A,Meadow Grove village,280,268
+162,31,000,31570,A,Melbeta village,111,110
+162,31,000,31640,A,Memphis village,111,113
+162,31,000,31780,A,Merna village,342,343
+162,31,000,31815,A,Merriman village,87,91
+162,31,000,32060,A,Milford city,2146,2211
+162,31,000,32130,A,Miller village,130,129
+162,31,000,32200,A,Milligan village,250,247
+162,31,000,32305,A,Minatare city,715,703
+162,31,000,32340,A,Minden city,3127,3116
+162,31,000,32410,A,Mitchell city,1545,1521
+162,31,000,32550,A,Monowi village,2,2
+162,31,000,32585,A,Monroe village,292,295
+162,31,000,32760,A,Moorefield village,24,24
+162,31,000,32830,A,Morrill village,936,922
+162,31,000,32865,A,Morse Bluff village,115,121
+162,31,000,33250,A,Mullen village,495,465
+162,31,000,33320,A,Murdock village,269,274
+162,31,000,33425,A,Murray village,486,499
+162,31,000,33530,A,Naper village,88,83
+162,31,000,33565,A,Naponee village,85,85
+162,31,000,33705,A,Nebraska City city,7213,7526
+162,31,000,33740,A,Nehawka village,169,173
+162,31,000,33775,A,Neligh city,1561,1556
+162,31,000,33880,A,Nelson city,459,458
+162,31,000,33950,A,Nemaha village,111,110
+162,31,000,33985,A,Nenzel village,18,18
+162,31,000,34090,A,Newcastle village,269,273
+162,31,000,34230,A,Newman Grove city,659,634
+162,31,000,34265,A,Newport village,70,68
+162,31,000,34300,A,Nickerson village,310,302
+162,31,000,34370,A,Niobrara village,365,361
+162,31,000,34545,A,Nora village,21,21
+162,31,000,34615,A,Norfolk city,25889,26162
+162,31,000,34650,A,Norman village,35,35
+162,31,000,34720,A,North Bend city,1275,1260
+162,31,000,34825,A,North Loup village,253,252
+162,31,000,35000,A,North Platte city,23311,22549
+162,31,000,35245,A,Oak village,52,52
+162,31,000,35385,A,Oakdale village,275,272
+162,31,000,35490,A,Oakland city,1373,1355
+162,31,000,35560,A,Obert village,20,20
+162,31,000,35665,A,Oconto village,140,141
+162,31,000,35700,A,Octavia village,107,108
+162,31,000,35735,A,Odell village,262,257
+162,31,000,35980,A,Ogallala city,4871,4751
+162,31,000,36015,A,Ohiowa village,123,122
+162,31,000,37000,A,Omaha city,492783,489265
+162,31,000,37105,A,O'Neill city,3571,3578
+162,31,000,37140,A,Ong village,50,51
+162,31,000,37210,A,Orchard village,355,350
+162,31,000,37280,A,Ord city,2113,2091
+162,31,000,37420,A,Orleans village,338,326
+162,31,000,37525,A,Osceola city,870,885
+162,31,000,37560,A,Oshkosh city,813,767
+162,31,000,37595,A,Osmond city,796,801
+162,31,000,37630,A,Otoe village,167,171
+162,31,000,37770,A,Overton village,606,594
+162,31,000,37910,A,Oxford village,720,694
+162,31,000,38085,A,Page village,167,167
+162,31,000,38130,A,Palisade village,292,275
+162,31,000,38160,A,Palmer village,442,445
+162,31,000,38190,A,Palmyra village,524,569
+162,31,000,38225,A,Panama village,239,232
+162,31,000,38295,A,Papillion city,25558,25248
+162,31,000,38575,A,Pawnee City city,862,844
+162,31,000,38610,A,Paxton village,514,506
+162,31,000,38750,A,Pender village,1127,1089
+162,31,000,38960,A,Peru city,678,683
+162,31,000,38995,A,Petersburg village,329,326
+162,31,000,39030,A,Phillips village,319,329
+162,31,000,39065,A,Pickrell village,191,191
+162,31,000,39100,A,Pierce city,1858,1843
+162,31,000,39135,A,Pilger village,237,232
+162,31,000,39170,A,Plainview city,1282,1267
+162,31,000,39310,A,Platte Center village,336,339
+162,31,000,39345,A,Plattsmouth city,6597,6887
+162,31,000,39380,A,Pleasant Dale village,224,216
+162,31,000,39450,A,Pleasanton village,365,380
+162,31,000,39590,A,Plymouth village,365,365
+162,31,000,39660,A,Polk village,347,345
+162,31,000,39695,A,Ponca city,904,910
+162,31,000,39870,A,Potter village,342,343
+162,31,000,39975,A,Prague village,293,292
+162,31,000,40360,A,Primrose village,56,56
+162,31,000,40430,A,Prosser village,79,79
+162,31,000,40570,A,Ragan village,21,20
+162,31,000,40605,A,Ralston city,6485,6443
+162,31,000,40675,A,Randolph city,885,881
+162,31,000,40710,A,Ravenna city,1444,1383
+162,31,000,40780,A,Raymond village,160,155
+162,31,000,40920,A,Red Cloud city,965,938
+162,31,000,41130,A,Republican City village,134,141
+162,31,000,41235,A,Reynolds village,61,60
+162,31,000,41375,A,Richland village,73,81
+162,31,000,41480,A,Rising City village,358,360
+162,31,000,41515,A,Riverdale village,249,245
+162,31,000,41760,A,Riverton village,60,58
+162,31,000,41830,A,Roca village,202,208
+162,31,000,42075,A,Rockville village,88,87
+162,31,000,42145,A,Rogers village,82,85
+162,31,000,42250,A,Rosalie village,158,155
+162,31,000,42355,A,Roseland village,261,260
+162,31,000,42495,A,Royal village,56,56
+162,31,000,42670,A,Rulo village,146,148
+162,31,000,42775,A,Rushville city,817,788
+162,31,000,42810,A,Ruskin village,107,106
+162,31,000,43055,A,St. Edward city,719,715
+162,31,000,43090,A,St. Helena village,91,89
+162,31,000,43265,A,St. Paul city,2421,2441
+162,31,000,43370,A,Salem village,84,81
+162,31,000,43475,A,Santee village,423,427
+162,31,000,43685,A,Sargent city,491,481
+162,31,000,43755,A,Saronville village,37,37
+162,31,000,44035,A,Schuyler city,6527,6708
+162,31,000,44070,A,Scotia village,297,292
+162,31,000,44245,A,Scottsbluff city,14434,14323
+162,31,000,44280,A,Scribner city,842,816
+162,31,000,44420,A,Seward city,7696,7752
+162,31,000,44595,A,Shelby village,721,744
+162,31,000,44700,A,Shelton village,1040,1045
+162,31,000,45085,A,Shickley village,347,343
+162,31,000,45190,A,Sholes village,18,18
+162,31,000,45225,A,Shubert village,161,155
+162,31,000,45295,A,Sidney city,6417,6483
+162,31,000,45400,A,Silver Creek village,319,322
+162,31,000,45575,A,Smithfield village,60,57
+162,31,000,45610,A,Snyder village,254,243
+162,31,000,45680,A,South Bend village,89,93
+162,31,000,46030,A,South Sioux City city,14029,13910
+162,31,000,46135,A,Spalding village,408,424
+162,31,000,46275,A,Spencer village,403,378
+162,31,000,46380,A,Sprague village,137,135
+162,31,000,46520,A,Springfield city,1508,1531
+162,31,000,46625,A,Springview village,233,251
+162,31,000,46695,A,Stamford village,159,155
+162,31,000,46800,A,Stanton city,1520,1505
+162,31,000,46835,A,Staplehurst village,236,228
+162,31,000,46870,A,Stapleton village,268,260
+162,31,000,47010,A,Steele City village,51,50
+162,31,000,47080,A,Steinauer village,59,58
+162,31,000,47115,A,Stella village,148,144
+162,31,000,47150,A,Sterling village,483,484
+162,31,000,47220,A,Stockham village,33,34
+162,31,000,47290,A,Stockville village,21,21
+162,31,000,47360,A,Strang village,33,32
+162,31,000,47395,A,Stratton village,318,303
+162,31,000,47465,A,Stromsburg city,1145,1159
+162,31,000,47500,A,Stuart village,488,505
+162,31,000,47675,A,Sumner village,253,246
+162,31,000,47815,A,Superior city,1816,1829
+162,31,000,47850,A,Surprise village,40,40
+162,31,000,47920,A,Sutherland village,1300,1230
+162,31,000,47955,A,Sutton city,1451,1443
+162,31,000,48060,A,Swanton village,78,77
+162,31,000,48235,A,Syracuse city,1945,2015
+162,31,000,48270,A,Table Rock village,234,234
+162,31,000,48305,A,Talmage village,202,209
+162,31,000,48410,A,Tarnov village,50,51
+162,31,000,48445,A,Taylor village,139,135
+162,31,000,48480,A,Tecumseh city,1723,1697
+162,31,000,48515,A,Tekamah city,1711,1717
+162,31,000,48585,A,Terrytown city,1057,1045
+162,31,000,48690,A,Thayer village,49,51
+162,31,000,48760,A,Thedford village,211,197
+162,31,000,48900,A,Thurston village,118,117
+162,31,000,48935,A,Tilden city,990,982
+162,31,000,49005,A,Tobias village,116,115
+162,31,000,49145,A,Trenton village,516,463
+162,31,000,49285,A,Trumbull village,197,198
+162,31,000,49425,A,Uehling village,238,228
+162,31,000,49460,A,Ulysses village,190,190
+162,31,000,49530,A,Unadilla village,294,305
+162,31,000,49635,A,Union village,195,201
+162,31,000,49880,A,Upland village,128,124
+162,31,000,49915,A,Utica village,838,829
+162,31,000,49950,A,Valentine city,2628,2642
+162,31,000,50020,A,Valley city,3047,3336
+162,31,000,50125,A,Valparaiso village,600,602
+162,31,000,50230,A,Venango village,157,151
+162,31,000,50335,A,Verdel village,40,41
+162,31,000,50370,A,Verdigre village,545,534
+162,31,000,50510,A,Verdon village,165,158
+162,31,000,50790,A,Virginia village,72,71
+162,31,000,50895,A,Waco village,296,308
+162,31,000,50965,A,Wahoo city,4828,4970
+162,31,000,51070,A,Wakefield city,1527,1516
+162,31,000,51175,A,Wallace village,317,299
+162,31,000,51245,A,Walthill village,703,702
+162,31,000,51595,A,Washington village,130,133
+162,31,000,51630,A,Waterbury village,71,70
+162,31,000,51665,A,Waterloo village,939,923
+162,31,000,51700,A,Wauneta village,550,527
+162,31,000,51735,A,Wausa village,591,582
+162,31,000,51770,A,Waverly city,4293,4543
+162,31,000,51840,A,Wayne city,5974,6229
+162,31,000,52015,A,Weeping Water city,1039,1060
+162,31,000,52085,A,Wellfleet village,74,72
+162,31,000,52295,A,Western village,226,224
+162,31,000,52540,A,Weston village,248,246
+162,31,000,52575,A,West Point city,3501,3460
+162,31,000,52925,A,Whitney village,61,58
+162,31,000,52960,A,Wilber city,1967,1952
+162,31,000,52995,A,Wilcox village,330,326
+162,31,000,53240,A,Wilsonville village,75,72
+162,31,000,53275,A,Winnebago village,915,892
+162,31,000,53345,A,Winnetoon village,53,53
+162,31,000,53380,A,Winside village,377,364
+162,31,000,53415,A,Winslow village,20,19
+162,31,000,53450,A,Wisner city,1239,1233
+162,31,000,53520,A,Wolbach village,229,229
+162,31,000,53555,A,Wood Lake village,48,50
+162,31,000,53660,A,Wood River city,1180,1164
+162,31,000,53835,A,Wymore city,1372,1345
+162,31,000,53905,A,Wynot village,217,218
+162,31,000,54045,A,York city,8056,8179
+162,31,000,54115,A,Yutan city,1355,1442
+050,31,173,00000,A,Thurston County,6759,6637
+157,31,173,15710,A,Emerson village (pt.),117,114
+157,31,173,38750,A,Pender village,1127,1089
+157,31,173,42250,A,Rosalie village,158,155
+157,31,173,48900,A,Thurston village,118,117
+157,31,173,51245,A,Walthill village,703,702
+157,31,173,53275,A,Winnebago village,915,892
+157,31,173,99990,S,Balance of Thurston County,3621,3568

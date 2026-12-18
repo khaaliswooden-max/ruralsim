@@ -151,6 +151,34 @@
     "provenance": "observed",
     "license": "ODbL (OSM) / public domain",
     "vintage": "water systems 2026-11-10",
-    "notes": "16 towns, 20 named streams, 4 named lakes, 27 substations, 7 utilities, 9 community water systems. Points only; no addresses, parcels, owners or contact details"
+    "notes": "16 towns, 20 named streams, 4 named lakes, 27 substations, 7 utilities, 9 community water systems, 13 fire/EMS stations; town populations Vintage 2024. Points only; no addresses, parcels, owners or contact details"
+  },
+  "town_limits": {
+    "source": "U.S. Census Bureau cartographic boundary file, places (2024); population estimates, Vintage 2024",
+    "provenance": "observed",
+    "license": "public domain",
+    "vintage": "2024",
+    "notes": "11 places. Census-designated places have limits but no annual estimate"
+  },
+  "utility_territories": {
+    "source": "HIFLD Electric Retail Service Territories (via NTIA National Broadband Availability Map)",
+    "provenance": "observed",
+    "license": "public domain",
+    "vintage": "validated 2018-10-12\u20132019-05-01",
+    "notes": "5 utilities. Approximate outlines; overlaps are real (wholesale and retail)"
+  },
+  "ems_stations": {
+    "source": "USGS National Structures Dataset (fire/EMS stations, ambulance services)",
+    "provenance": "observed",
+    "license": "public domain",
+    "vintage": "retrieved 2026-12-17",
+    "notes": "Name and point only"
+  },
+  "fiber": {
+    "source": "FCC National Broadband Map, Broadband Data Collection (fiber, technology 50)",
+    "provenance": "observed",
+    "license": "public domain",
+    "vintage": "as of 2026-06-30",
+    "notes": "164 locations where fiber is offered, in 69 H3 hexagons; hexagons with under 5 locations are counted but not drawn"
   }
 }
