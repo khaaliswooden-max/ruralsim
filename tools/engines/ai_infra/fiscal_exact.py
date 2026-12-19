@@ -316,6 +316,56 @@ def breakeven_alpha_bounds(b: dict, H: int, assess: dict, rate: float, Y: int, t
     return {"low": lo, "high": hi, "reading": reading, "corners_never": never, "corners": len(vals)}
 
 
+# --- what the county has already given (D-125) ---------------------------------------------------
+
+def net_schedule(x: dict, H: int, assess: dict, rate: float, sched: list[float]) -> float:
+    """N with a year-by-year abated share s_t (Chapter 312 schedules): r sum_t V(t) (1 - s_t)."""
+    r = rate / RATE_DIVISOR[assess["rate_unit"]]
+    s = list(sched) + [0.0] * max(0, H - len(sched))
+    return r * sum(v * (1 - s[t]) for t, v in enumerate(values(x, H, assess)))
+
+
+def precedent_schedules(items: list[dict] | None) -> tuple[list[tuple], dict]:
+    """Distinct Chapter 312 per-unit schedules on record in the county, as interval endpoints.
+    The registry shows 0% in year 6 between nonzero years 5 and 7 in about a third of all unit rows
+    statewide (880 of 2,918, read 2026-12-19); it may be a registry defect, so such a year 6 is the
+    interval [0, max(year 5, year 7)] and both ends are kept. N is linear in each s_t, so the ends
+    suffice for exact bounds."""
+    import json as _json
+    out, ids, holes = set(), set(), 0
+    for it in items or []:
+        if it.get("program") != "ch312" or not it.get("abated_share_by_year"):
+            continue
+        sc = [float(v or 0) for v in _json.loads(it["abated_share_by_year"])]
+        if not any(sc):
+            continue
+        ids.add(it.get("agreement_id"))
+        if len(sc) >= 7 and sc[5] == 0 and sc[4] > 0 and sc[6] > 0:
+            holes += 1
+            out.add(tuple(sc))
+            out.add(tuple(sc[:5] + [max(sc[4], sc[6])] + sc[6:]))
+        else:
+            out.add(tuple(sc))
+    return sorted(out), {"agreements": len(ids), "schedules": len(out), "year6_holes": holes}
+
+
+def precedent_bounds(b: dict, H: int, assess: dict, rate: float, scheds: list[tuple]) -> tuple[float, float]:
+    vals = [net_schedule(c, H, assess, rate, list(sc)) for c in corners(b) for sc in scheds]
+    return min(vals), max(vals)
+
+
+def jeti_bounds(b: dict, H: int, assess: dict, mo_rate: float, is_rate: float, shares: list[float], years: int):
+    """School district under a Chapter 403 (JETI) limitation: the M&O part of the rate applies to
+    (1 - lambda) of the value for `years` years; I&S applies to all of it."""
+    div = RATE_DIVISOR[assess["rate_unit"]]
+    vals = []
+    for c in corners(b):
+        V = values(c, H, assess)
+        for lam in shares:
+            vals.append(sum(v * (mo_rate * (1 - lam * (t < years)) + is_rate) / div for t, v in enumerate(V)))
+    return min(vals), max(vals)
+
+
 # --- site-combined rate (which units cover the site is not observed) -----------------------------
 
 def site_rate_interval(units: list[dict]) -> dict:
@@ -370,6 +420,9 @@ def build(fiscal_facts: dict | None, options: list[dict], stated: dict | None, t
     H = terms["years"] if terms else int(fiscal_ranges.params()["horizon_years_default"])
     Y = min(terms["years"], H) if terms else H
     site = site_rate_interval(fiscal_facts.get("taxing_units") or [])
+    agreements = ((fiscal_facts.get("local_agreements_found") or {}).get("items")) or []
+    scheds, pstats = precedent_schedules(agreements)
+    jeti_ref = fiscal.reference()["states"][state].get("jeti")
     per_option = []
     for o in options:
         if o["is_no_build"]:
@@ -387,6 +440,21 @@ def build(fiscal_facts: dict | None, options: list[dict], stated: dict | None, t
                    "revenue_over_horizon_usd": _range(lo, hi),
                    "low_at": alo, "high_at": ahi,
                    "ranked_inputs": sensitivity(b, H, assess, rate)}
+            if u.get("type") == "school_district":
+                if u.get("mo_rate") is not None and jeti_ref:
+                    jlo, jhi = jeti_bounds(b, H, assess, float(u["mo_rate"]), float(u.get("is_rate") or 0.0),
+                                           jeti_ref["shares"], int(jeti_ref["years"]))
+                    row["if_jeti_limitation_usd"] = {**_range(jlo, jhi), "limitation_shares": jeti_ref["shares"],
+                                                     "years": jeti_ref["years"], "basis": jeti_ref["basis"]}
+                row["school_value_limitations_on_record"] = sorted(
+                    {f'{it["program"]} {it["agreement_id"]}' for it in agreements
+                     if it.get("program") in ("jeti", "ch313") and it.get("taxing_unit") == u["name"]})
+            elif scheds:
+                plo, phi = precedent_bounds(b, H, assess, rate, scheds)
+                row["if_county_precedent_usd"] = {**_range(plo, phi), **pstats,
+                                                  "basis": "any Chapter 312 schedule a taxing unit in this county has "
+                                                           "granted before, applied to this unit (school districts "
+                                                           "cannot appear: none does in the registry)"}
             if targets and u["name"] in targets:
                 T = float(targets[u["name"]])
                 row["breakeven_abatement"] = {"target_usd": T, "target_provenance": "stated",
@@ -408,6 +476,9 @@ def build(fiscal_facts: dict | None, options: list[dict], stated: dict | None, t
         "bounds_method": "corners of the continuous box (multilinear and monotone, proven in the module) x every "
                          "integer refresh cycle; checked by a bounded optimizer in the tests",
         "site_rate_interval": site,
+        "on_record": {"chapter_312_precedent": pstats,
+                      "by_program": {p: len({it.get("agreement_id") for it in agreements if it.get("program") == p})
+                                     for p in ("ch312", "ch380_381", "jeti", "ch313")}},
         "params_fiscal_sha256": fiscal_ranges.params_sha256(),
         "per_option": per_option,
         "not_estimated": "public-service costs, school-finance and other state offsets, sales-tax revenue, "

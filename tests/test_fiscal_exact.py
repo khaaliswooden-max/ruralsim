@@ -1,4 +1,5 @@
 """fiscal_exact (D-124): closed-form equations, exact bounds, derivatives and break-even abatement."""
+import json
 import math
 
 import pytest
@@ -148,3 +149,25 @@ def test_global_measure_catches_the_floor_the_midpoint_derivative_misses():
     assert floor["width_removed_if_known_usd"]["high"] > 0  # it binds at the fast-depreciation, long-cycle corner
     assert all(0 - 1e-6 <= x["width_removed_if_known_usd"]["low"] <= x["width_removed_if_known_usd"]["high"]
                for x in r.values())
+
+
+def test_precedent_schedules_keep_both_ends_of_a_year6_hole_and_bound_n():
+    items = [{"program": "ch312", "agreement_id": "A", "abated_share_by_year": json.dumps([.7, .6, .55, .55, .5, 0, .4, .4, .4, .3])},
+             {"program": "ch312", "agreement_id": "B", "abated_share_by_year": json.dumps([.5] * 5 + [0] * 5)},
+             {"program": "ch380_381", "agreement_id": "C", "abated_share_by_year": None}]
+    sc, st = fx.precedent_schedules(items)
+    assert st == {"agreements": 2, "schedules": 3, "year6_holes": 1}
+    assert (.7, .6, .55, .55, .5, .5, .4, .4, .4, .3) in sc and (.7, .6, .55, .55, .5, 0.0, .4, .4, .4, .3) in sc
+    b = box()
+    lo, hi = fx.precedent_bounds(b, 10, TX, 0.5, sc)
+    nlo, nhi, _, _ = fx.bounds(b, 10, TX, 0.5)
+    assert 0 < lo < nlo and hi < nhi
+
+
+def test_jeti_limits_only_the_m_and_o_part():
+    b = box()
+    lo0, hi0 = fx.jeti_bounds(b, 10, TX, 0.75, 0.25, [0.0], 10)
+    nlo, nhi, _, _ = fx.bounds(b, 10, TX, 1.0)
+    assert (round(lo0), round(hi0)) == (round(nlo), round(nhi))
+    lo, hi = fx.jeti_bounds(b, 10, TX, 0.75, 0.25, [0.5, 0.75], 10)
+    assert hi == pytest.approx(nhi * (0.75 * 0.5 + 0.25)) and lo == pytest.approx(nlo * (0.75 * 0.25 + 0.25))
