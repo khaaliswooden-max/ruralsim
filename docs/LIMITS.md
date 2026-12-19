@@ -140,3 +140,8 @@ agency publications), and paid utility interconnection data (feeders).
   utility's own planning criteria are not modelled, so a real threshold can be lower than the
   interval's low end. The "yes" answer for transmission-class loads is an assumed practice, not
   a network result. The water envelope is a physical ceiling, not a forecast.
+- **ERCOT wires exposure (D-127) is gross and proxied.** It leaves out the large load's own
+  transmission payments, so the residential share of a cost is an upper bound in that respect.
+  It uses each TDU's share of ERCOT energy as a stand-in for its 12CP share. It applies the
+  Project 58000 rule (effective 2027-01-06) without reading 16 TAC 25.194, which decides which
+  loads it covers.
