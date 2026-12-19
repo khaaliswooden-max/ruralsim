@@ -91,7 +91,7 @@ Changing the product list means editing this one file; the tests check that no f
 - Every allow, deny, grant, revoke and refusal is written to an append-only audit log with a
   SHA-256 hash chain (database triggers block update and delete; `verify_audit_chain()` checks it).
 
-## 6. Proposal for Khaalis: providers (nothing is bought by this PR)
+## 6. Providers (approved by Khaalis 2026-12-19: WorkOS AuthKit + Stripe; set up after the filing, nothing bought now)
 
 | Need | Proposed | Cost now (test mode) | Cost at launch | Checked |
 |---|---|---|---|---|
@@ -107,7 +107,7 @@ The code is provider-neutral: any OIDC provider that returns `amr` works.
 
 ## 7. Turning it on (after E2)
 
-1. Khaalis approves the providers above. 2. Texas accepts the filing. 3. Configure the identity
+1. Providers approved 2026-12-19 (WorkOS AuthKit, Stripe). 2. Texas accepts the filing. 3. Configure the identity
 provider (passkeys on, MFA required, 15-minute access tokens), Stripe prices, the private bucket
 and Postgres. 4. Deploy behind `RURALSIM_PAID_ACCESS=on` with `RURALSIM_STRIPE_MODE=test` and run
 the test-mode checklist end to end. 5. Set `RURALSIM_ENTITY_ACCEPTED=yes` and live keys. The service
