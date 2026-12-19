@@ -1,0 +1,56 @@
+# Texas county screen budget (D-128): builds the site, then tools/perf/screen_budget.js loads the
+# screen's list, county and compare views cold at 10 Mbps / 150 ms (phone adds 4x CPU throttle)
+# and fails on LCP >= 2.0 s, INP >= 200 ms, CLS >= 0.001, sideways scroll at 390 or 1366 px,
+# a script error, or any axe-core WCAG 2.2 A/AA violation (light and dark). The table lands in
+# the job summary, misses first. Also runs the JS-to-Python parity test (to the cent).
+name: Screen budget
+
+on:
+  pull_request:
+    paths:
+      - "site/**"
+      - "tools/build_site.py"
+      - "tools/build_county_screen.py"
+      - "tools/perf/screen_budget.js"
+      - "tests/test_screen_parity.py"
+      - "vercel.json"
+      - ".github/workflows/screen-budget.yml"
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "tools/build_site.py"
+      - "tools/perf/screen_budget.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screen-budget-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  budget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the browser and checkers
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+          python -m venv .venv-ai-infra
+          .venv-ai-infra/bin/pip install -q -r tools/engines/ai_infra/requirements.txt pytest
+      - name: JS port matches Python to the cent
+        run: .venv-ai-infra/bin/python -m pytest -q tests/test_screen_parity.py
+      - name: Build the site
+        run: python tools/build_site.py
+      - name: Check the budget
+        run: node tools/perf/screen_budget.js --root public --runs 3

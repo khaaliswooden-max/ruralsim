@@ -59,6 +59,7 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 
 /* county jump box in the site bar (app.js) */
 .jump { position: relative; }
+.jump:empty { width: 220px; height: 32px; }  /* the slot app.js fills: same size as the box */
 .jump input { font: 14px var(--sans); color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 4px;
               padding: 7px 30px 7px 10px; width: 220px; }
 .jump input:focus { outline: 2px solid var(--water); outline-offset: 0; border-color: transparent; }
@@ -116,7 +117,7 @@ a.kpi:hover { background: var(--sheet-2); }
   .bar nav { flex-wrap: wrap; gap: 12px 18px; }
   .lede { font-size: 17px; }
   .bar { position: static; }
-  .jump, .jump input { width: 100%; }
+  .jump, .jump:empty, .jump input { width: 100%; }
   .jump ul { width: 100%; }
 }
 
