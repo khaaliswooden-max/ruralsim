@@ -1,0 +1,4 @@
+# Paid-tier access service (D-414). Kept apart from the pipeline's requirements.txt.
+# Vetted libraries only: no custom cryptography or credential formats.
+stripe==17.2.0          # webhook signature verification (Stripe-Signature, HMAC-SHA256, 300 s tolerance)
+PyJWT[crypto]==2.15.0   # OIDC access-token verification against the identity provider's JWKS
