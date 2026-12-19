@@ -39,6 +39,9 @@ TX_KINDS = {"county": "county", "city": "city", "school-district": "school_distr
 KS_YEAR = 2025
 KS_URL = "https://ksrevenue.gov/pdf/23-25tableivavglevies.pdf"
 COLUMNS = ["fips5", "name", "type", "rate", "rate_year", "levy", "levy_year", "rate_unit", "source", "note"]
+# D-123: added after the engine columns, so every earlier reader is unchanged. Texas only; Kansas rows carry nulls.
+TX_EXTRA = ["unit_id", "split", "mo_rate", "is_rate", "market_value", "taxable_value"]
+ALL_COLUMNS = COLUMNS + TX_EXTRA
 
 
 class LayoutChanged(RuntimeError):
@@ -79,26 +82,56 @@ def tx_columns(headers: list[str], unit_type: str = "") -> dict[str, int]:
         if not hits:
             raise LayoutChanged(f"no {what} column; headers seen: {headers}")
         return hits[0]
-    county = find(lambda x: "county" in x and "rate" not in x and "levy" not in x, "county")
+
+    def opt(pred):
+        hits = [i for i, x in enumerate(h) if pred(x)]
+        return hits[0] if hits else None
+    # The county: by name where the sheet has one, else the first county column (a name or the
+    # Comptroller's county number; tx_fips reads both).
+    county = opt(lambda x: x == "county name")
+    if county is None:
+        county = find(lambda x: "county" in x and "rate" not in x and "levy" not in x, "county")
     rate_cols = [i for i, x in enumerate(h) if "rate" in x]
     totals = [i for i in rate_cols if "total" in h[i]]
     if not rate_cols:
         raise LayoutChanged(f"no rate column; headers seen: {headers}")
-    rate = totals[0] if totals else rate_cols[0]
+    # The county sheet has GF, R&B and FMFC totals before "TOTAL COUNTY TAX RATE"; the unit's total
+    # is the header that starts with "total" (D-123: run 49349711611 read the GF total).
+    lead = [i for i in totals if h[i].startswith("total")]
+    rate = (lead or totals or rate_cols)[0]
     if len(rate_cols) > 1 and not totals:
         raise LayoutChanged(f"several rate columns and none says total; headers seen: {headers}")
     levy_cols = [i for i, x in enumerate(h) if "levy" in x]
     levy_tot = [i for i in levy_cols if "total" in h[i]]
     levy = (levy_tot or levy_cols or [None])[0]
-    try:
-        name = find(lambda x: x != h[county] and any(k in x for k in ("name", "unit", "district", "city", "jurisdiction"))
-                    and "rate" not in x and "levy" not in x, "unit name")
-    except LayoutChanged:
-        if unit_type != "county":
-            raise
-        name = county                                       # the county sheet: the unit is the county
-    
-    return {"county": county, "name": name, "rate": rate, "levy": levy}
+    # The unit's own name. The 2025 sheets also carry "CAD NAME" (the appraisal district, which is
+    # named for the county) before "TAXING UNIT NAME"; run 49349711611 matched CAD NAME, so every
+    # Texas unit was published under its county's name (D-123). A column naming the appraisal
+    # district (cad), the county, or an id is never the unit name.
+    def unit_name(x):
+        return (x != h[county] and "cad" not in x.split() and "county" not in x and not x.endswith(" id")
+                and "version" not in x
+                and "rate" not in x and "levy" not in x)
+    name = opt(lambda x: unit_name(x) and x in ("taxing unit name", "tu name", "unit name"))
+    if name is None:
+        try:
+            name = find(lambda x: unit_name(x) and any(k in x for k in ("name", "unit", "district", "city", "jurisdiction")),
+                        "unit name")
+        except LayoutChanged:
+            if unit_type != "county":
+                raise
+            name = county                                   # the county sheet: the unit is the county
+    # Optional columns (D-123): kept when present, null when not; never required.
+    extra = {
+        "unit_id": opt(lambda x: x in ("taxing unit id", "tu id")),
+        "split": opt(lambda x: x == "split"),
+        "mo_rate": opt(lambda x: x in ("m&o rate", "m & o rate")),
+        "is_rate": opt(lambda x: x in ("i&s rate", "i & s rate")),
+        "market_value": opt(lambda x: x == "market value"),
+        "taxable_value": opt(lambda x: x == "taxable value" or x.startswith("taxable value for general")
+                             or x == "taxable value m&o"),
+    }
+    return {"county": county, "name": name, "rate": rate, "levy": levy, **extra}
 
 
 def tx_fips(cname, cmap: dict[str, str]) -> str | None:
@@ -111,6 +144,18 @@ def tx_fips(cname, cmap: dict[str, str]) -> str | None:
         f = f"48{2 * n - 1:03d}" if 1 <= n <= 254 else None
         return f if f in cmap.values() else None
     return cmap.get(norm(s))
+
+
+def _extra(r: list, c: dict, k: str):
+    i = c.get(k)
+    if i is None:
+        return None
+    v = r[i]
+    if k == "unit_id":
+        return None if v is None or str(v).strip() in ("", "nan") else str(v).strip()
+    if k == "split":
+        return str(v).strip().upper() == "X"
+    return _num(v)
 
 
 def _filled(row) -> list[str]:
@@ -166,12 +211,21 @@ def tx_frame(raw: pd.DataFrame, unit_type: str, year: int, url: str, cmap: dict[
                      "levy": levy, "levy_year": year if levy is not None else None,
                      "rate_unit": "per_100", "source": url,
                      "note": "appraisal district did not supply this unit's rate (Comptroller asterisk)" if not_supplied
-                     else ("community college district (Comptroller double asterisk)" if "**" in str(uname) else None)})
+                     else ("community college district (Comptroller double asterisk)" if "**" in str(uname) else None),
+                     **{k: _extra(r, c, k) for k in TX_EXTRA}})
     if unmatched:
         raise LayoutChanged(f"{url}: county names not matched to FIPS: {sorted(unmatched)[:20]}")
     if not rows:
         raise LayoutChanged(f"{url}: header found ({headers}) but no unit rows parsed")
-    return pd.DataFrame(rows, columns=COLUMNS)
+    d = pd.DataFrame(rows, columns=ALL_COLUMNS)
+    if unit_type != "county":
+        # A unit sheet whose names are mostly county names has matched the wrong column (D-123).
+        cnames = {f: n for n, f in cmap.items()}
+        same = sum(norm(n) == cnames.get(f) for n, f in zip(d.name, d.fips5))
+        if same > 0.5 * len(d):
+            raise LayoutChanged(f"{url}: {same} of {len(d)} {unit_type} names equal their county's name; "
+                                f"the unit-name column is wrong; headers seen: {headers}")
+    return d
 
 
 def texas(year: int = TX_YEAR) -> tuple[pd.DataFrame, dict]:
@@ -230,7 +284,7 @@ def ks_rows(text: str, cmap: dict[str, str], year: int, url: str, strict: bool =
         rural, urban, county = v[6], v[7], v[8]
         if county is None:
             continue
-        rows[fips] = {"fips5": fips, "name": "All taxing units combined (county average levy)",
+        rows[fips] = {**{k: None for k in TX_EXTRA}, "fips5": fips, "name": "All taxing units combined (county average levy)",
                       "type": "all_units_county_average", "rate": county, "rate_year": year,
                       "levy": None, "levy_year": None, "rate_unit": "mills", "source": url,
                       "note": (f"PVD Table IV average levy on all tangible property, in mills; rural average {rural}, "
@@ -238,7 +292,7 @@ def ks_rows(text: str, cmap: dict[str, str], year: int, url: str, strict: bool =
     missing = sorted(set(cmap.values()) - set(rows))
     if missing and strict:
         ks_missing(text, cmap, missing, url)
-    return pd.DataFrame(list(rows.values()), columns=COLUMNS)
+    return pd.DataFrame(list(rows.values()), columns=ALL_COLUMNS)
 
 
 def ks_missing(text: str, cmap: dict[str, str], missing: list[str], url: str):
@@ -271,7 +325,7 @@ def ks_merge(layout: str, plain: str, cmap: dict[str, str], year: int, url: str)
             pass
         print("Plain text around the misses:")
         ks_missing(plain, cmap, missing, url)
-    return d[COLUMNS].sort_values("fips5").reset_index(drop=True)
+    return d[ALL_COLUMNS].sort_values("fips5").reset_index(drop=True)
 
 
 def kansas(year: int = KS_YEAR) -> tuple[pd.DataFrame, dict]:
@@ -303,7 +357,7 @@ def build_state(out: pathlib.Path, st: str, now: str) -> dict:
     d, meta = {"TX": texas, "KS": kansas}[st]()
     key = f"fiscal/{st}/"
     write(d, out / key / "taxing_units.parquet")
-    meta = {**meta, "lr": "LR-14", "decisions": "D-430, D-431, D-118", "written_utc": now}
+    meta = {**meta, "lr": "LR-14", "decisions": "D-430, D-431, D-118, D-123", "written_utc": now}
     (out / key / "_meta.json").write_text(json.dumps(meta, indent=2))
     return meta
 
