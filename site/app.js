@@ -54,14 +54,16 @@ async function countyIndex() {
 function mountJump() {
   const bar = document.querySelector('header.bar');
   if (!bar) return;
-  const box = document.createElement('div');
+  // Pages hold an empty .jump slot in the bar so the box takes no new room when it mounts (CLS 0).
+  const slot = bar.querySelector('.jump');
+  const box = slot || document.createElement('div');
   box.className = 'jump';
   box.innerHTML = `
     <input type="search" id="jumpq" placeholder="Find a county" autocomplete="off" spellcheck="false"
       role="combobox" aria-expanded="false" aria-controls="jumplist" aria-autocomplete="list" aria-label="Find a county by name or FIPS code">
     <kbd aria-hidden="true">/</kbd>
     <ul id="jumplist" role="listbox" hidden></ul>`;
-  bar.querySelector('nav')?.after(box);
+  if (!slot) bar.querySelector('nav')?.after(box);
   const input = box.querySelector('input'), list = box.querySelector('ul');
   let index = null, hits = [], sel = 0;
 
