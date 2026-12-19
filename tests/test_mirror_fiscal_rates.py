@@ -156,3 +156,59 @@ def test_tx_county_numbers_map_to_fips():
                  ["109", "HILL COUNTY", "0.55", "9000"]])
     d = m.tx_frame(raw, "county", 2025, "u", cm)
     assert d.loc[0, "fips5"] == "48217" and d.loc[0, "name"] == "HILL COUNTY"
+
+
+# --- D-123: the Comptroller's 2025 headers, copied from the published sheets -----------------------
+
+HDR_CITY = ["CAD ID", "CAD NAME", "COUNTY ID", "COUNTY NAME", "TAXING UNIT ID", "TAXING UNIT NAME", "SPLIT",
+            "VERSION NAME", "VERSION DATE", "MARKET VALUE", "TAXABLE VALUE", "NO-NEW-REVENUE RATE",
+            "VOTER-APPROVAL RATE", "M&O RATE", "I&S RATE", "TOTAL TAX RATE", "CALCULATED LEVY"]
+HDR_SPECIAL = [h if h != "TAXING UNIT NAME" else "TU NAME" for h in HDR_CITY]
+HDR_COUNTY = ["CAD ID", "CAD NAME", "COUNTY ID", "COUNTY NAME", "TAXING UNIT ID", "VERSION NAME", "VERSION DATE",
+              "MARKET VALUE", "TAXABLE VALUE FOR GENERAL/ROAD AND BRIDGE FUNDS", "TAXABLE VALUE FOR FMFC FUND",
+              "NO-NEW-REVENUE RATE", "VOTER-APPROVAL RATE", "GF M&O TAX RATE", "GF I&S TAX RATE", "GF TOTAL RATE",
+              "R&B M&O TAX RATE", "R&B I&S TAX RATE", "R&B TOTAL RATE", "FMFC M&O RATE", "FMFC I&S RATE",
+              "FMFC TOTAL  RATE", "TOTAL COUNTY TAX RATE", "CALCULATED LEVY"]
+
+
+def test_2025_city_sheet_names_the_unit_not_the_appraisal_district():
+    """Run 49349711611 published every Texas unit under its CAD NAME (the county's name)."""
+    raw = sheet([["CITY RATES AND LEVIES"] + [None] * 16, ["2025 CITY REPORT"] + [None] * 16, HDR_CITY,
+                 ["109", "Hill", "109", "Hill", "109-109-03-109-109", "Hillsboro", None, "Working", "01/28/2026",
+                  "1463300588", "925297396", "0.7215", "0.8024", "0.6824", "0.12", "0.8024", "7424586"],
+                 ["1", "Anderson", "001", "Anderson", "001-102-03-001-001", "Frankston", "X", "Working", "01/28/2026",
+                  "143702134", "109086780", "0.31951", "0.354502", "0.354502", "0", "0.354502", "386715"]])
+    d = m.tx_frame(raw, "city", 2025, "u", TX).set_index("name")
+    assert list(d.index) == ["Hillsboro", "Frankston"]
+    h = d.loc["Hillsboro"]
+    assert h.fips5 == "48217" and h.rate == 0.8024 and h.levy == 7424586
+    assert h.mo_rate == 0.6824 and h.is_rate == 0.12 and h.taxable_value == 925297396 and h.market_value == 1463300588
+    assert h.unit_id == "109-109-03-109-109" and not h.split and d.loc["Frankston", "split"]
+
+
+def test_2025_special_district_sheet_reads_tu_name_and_asterisks():
+    raw = sheet([HDR_SPECIAL,
+                 ["109", "Hill", "109", "Hill", "109-201-40-109-109", "Hill County ESD #1", None, "Working", "x",
+                  "8866932000", "4618588000", "0.03", "0.03", "0.03", "0", "0.03", "1385576"],
+                 ["109", "Hill", "109", "Hill", "109-299-40-109-109", "Hill PID*", None, "Working", "x",
+                  "10", "10", "0", "0", "0", "0", "0", "0"]])
+    d = m.tx_frame(raw, "special_district", 2025, "u", TX)
+    assert list(d.name) == ["Hill County ESD #1", "Hill PID"]
+    assert d.loc[0, "rate"] == 0.03 and pd.isna(d.loc[1, "rate"]) and "did not supply" in d.loc[1, "note"]
+
+
+def test_2025_county_sheet_reads_the_total_county_rate_not_the_general_fund_total():
+    """Run 49349711611 read GF TOTAL RATE (Hill 0.387769) instead of TOTAL COUNTY TAX RATE (0.452647)."""
+    row = ["109", "Hill", "109", "Hill", "109-000-00-109-109", "Working", "x", "10997510000", "5634483000", "1",
+           "0.4", "0.3", "0.3", "0.087769", "0.387769", "0.064878", "0", "0.064878", "0", "0", "0", "0.452647", "25504550"]
+    d = m.tx_frame(sheet([HDR_COUNTY, row]), "county", 2025, "u", TX)
+    assert d.loc[0, "name"] == "Hill" and d.loc[0, "rate"] == 0.452647 and d.loc[0, "levy"] == 25504550
+    assert d.loc[0, "taxable_value"] == 5634483000
+
+
+def test_a_unit_sheet_named_after_its_counties_stops_the_run():
+    hdr = ["County", "Unit Name", "Total Rate"]
+    raw = sheet([hdr, ["Hill", "Hill", "0.5"], ["Anderson", "Anderson", "0.4"], ["Hill", "Hillsboro", "0.8"]])
+    with pytest.raises(m.LayoutChanged) as e:
+        m.tx_frame(raw, "city", 2025, "u", TX)
+    assert "equal their county's name" in str(e.value)

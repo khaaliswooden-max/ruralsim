@@ -320,3 +320,11 @@ def fiscal_table(state: str, table: str) -> pd.DataFrame | None:
 @lru_cache(maxsize=1)
 def tier_a() -> pd.DataFrame:
     return pd.read_csv(ROOT / "national" / "tier_a_county_stats.csv", dtype={"fips5": str})
+
+
+@lru_cache(maxsize=1)
+def eia_delivery_companies(year: int = 2024) -> pd.DataFrame | None:
+    """EIA-861 Delivery_Companies (D-127): wires-only revenue, MWh and customers of the ERCOT
+    competitive-area TDUs. None until the table is in R2 (run "Mirror EIA delivery companies")."""
+    return _optional(f"eia/{year}/eia861_delivery_companies.parquet",
+                     CACHE / "eia" / str(year) / "eia861_delivery_companies.parquet")

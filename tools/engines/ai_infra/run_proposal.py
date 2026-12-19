@@ -21,7 +21,7 @@ import yaml
 from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
-from tools.engines.ai_infra import (cooling_water, data, fiber, fiscal, fiscal_ranges, flood, gate, network, power_flow,
+from tools.engines.ai_infra import (cooling_water, data, ercot_wires, fiber, fiscal, fiscal_exact, fiscal_ranges, flood, physics_exact, gate, network, power_flow,
                                     proposal, rate_impact, run, tribal)
 from tools.engines.ai_infra.run import band
 
@@ -37,7 +37,7 @@ def _site_xy(county, f_enu, site):
     return (x, y), (lon, lat), cell
 
 
-def run_card(ecard, seeds, cfg, activsg):
+def run_card(ecard, seeds, cfg, activsg, deterministic=False):
     fips5 = ecard["counties"][0]
     county = data.County(fips5)
     tier = data.tier_a()
@@ -74,6 +74,11 @@ def run_card(ecard, seeds, cfg, activsg):
         fr, fr_entries = fiscal_ranges.build(ff, option_loads(ecard), ecard["stated_not_checked"])
     except fiscal_ranges.StatedTermsInvalid as e:
         raise proposal.Refused([f"stated_not_checked: {e}"])
+    # D-124: deterministic fiscal layer beside fiscal_ranges (same inputs; fiscal_ranges unchanged)
+    fx = fiscal_exact.build(ff, option_loads(ecard), ecard["stated_not_checked"])
+    # D-127: ERCOT competitive-area wires exposure (Texas only; the seeded rate model is unchanged).
+    ew = (ercot_wires.build(fips5, data.eia("eia861_service_territory"), data.eia("eia861_sales_ult_cust"),
+                            data.eia_delivery_companies(), cfg) if state == "TX" else None)
     feats = county.json("layers_raw/osm/power.geojson")["features"]
     net = network.build(feats, f_enu, poly, cfg["network"])
     cands = rate_impact.candidates(fips5, state, run.eia_for(2024), 2024)
@@ -179,7 +184,34 @@ def run_card(ecard, seeds, cfg, activsg):
             "water_context": {oid: {k: v for k, v in c["water"].items() if k != "weather"} for oid, c in ctx.items()},
             "fiber_context": {"bdc_as_of": asof},
             "tribal_mask": pmask["tribal_mask"], "fiscal_facts": ff, "fiscal_ranges": fr,
+            "fiscal_exact": fx,
+            **({"ercot_wires": ew} if ew is not None else {}),
+            **({"physics_exact": deterministic_physics(ecard, net, sites, ctx, fips5, cands, tier, hh_in, cfg, activsg,
+                                                       state)} if deterministic else {}),
             "not_modelled_entries": pmask["entries"] + ff_entries + fr_entries, "scenarios": scen_out}
+
+
+def deterministic_physics(ecard, net, sites, ctx, fips5, cands, tier, hh_in, cfg, activsg, state) -> dict:
+    """D-126: physics_exact per build option at its full build-out (--deterministic only). Seeded
+    results are not touched: this reads the same network and water context and draws nothing."""
+    c1 = {**cfg, "load": {**cfg["load"], "county_load_factor": 1.0}}
+    cavg, _ = run.county_load(fips5, cands, tier, c1, None, hh_in)
+    pue = cfg["load"]["pue"]
+    out = {"label": physics_exact.LABEL, "grade": "SPECULATIVE", "per_option": []}
+    for o in option_loads(ecard):
+        if o["is_no_build"]:
+            out["per_option"].append({"option_id": o["option_id"], "grid": None, "water": None,
+                                      "reason": "no build places no site"})
+            continue
+        it = float(o["it_load_mw"])
+        g = (physics_exact.grid(net, sites[o["option_id"]]["xy"], (it * pue[0], it * pue[1]), cavg, cfg, activsg, state)
+             if cavg is not None else {"status": "blocked", "reason": "no county load (no EIA-861 sales)"})
+        coolings = sorted({sc["cooling"] for sc in ecard["scenarios"] if sc.get("option_id") == o["option_id"]
+                           and sc.get("cooling")})
+        w = ctx[o["option_id"]]["water"]
+        wr = {ct: physics_exact.water(w["weather"], it, ct, w["county_use"], w["source_gauge"], cfg) for ct in coolings}
+        out["per_option"].append({"option_id": o["option_id"], "it_load_mw": it, "grid": g, "water": wr})
+    return out
 
 
 def option_loads(ecard) -> list[dict]:
@@ -290,6 +322,8 @@ def main(argv=None):
     ap.add_argument("card_path")
     ap.add_argument("--seeds", type=int)
     ap.add_argument("--no-write", action="store_true")
+    ap.add_argument("--deterministic", action="store_true",
+                    help="also write physics_exact (D-126); seeded results are unchanged")
     a = ap.parse_args(argv)
     cfg = yaml.safe_load((run.HERE / "params" / "assumed.yaml").read_text())
     activsg = json.loads((run.HERE / "params" / "activsg_distributions.json").read_text())
@@ -310,7 +344,7 @@ def main(argv=None):
         if held:
             raise proposal.Held(held[0])
         seeds = a.seeds or ecard["seeds"]
-        rec = run_card(ecard, seeds, cfg, activsg)
+        rec = run_card(ecard, seeds, cfg, activsg, deterministic=a.deterministic)
         misses, passes = judge_card(ecard, rec)
         recs = [rec]
         out = {**base, "status": "run", "proposal_card": ecard["proposal_card"], "publication": ecard["publication"],
@@ -320,6 +354,9 @@ def main(argv=None):
                "options": [{k: v for k, v in o.items() if k != "site"} for o in ecard["options"]],
                "misses": misses, "passes": passes, "comparison": comparison(rec, ecard, misses),
                "fiscal_facts": rec["fiscal_facts"], "fiscal_ranges": rec["fiscal_ranges"],
+               "fiscal_exact": rec["fiscal_exact"],
+               **({"ercot_wires": rec["ercot_wires"]} if "ercot_wires" in rec else {}),
+               **({"physics_exact": rec["physics_exact"]} if "physics_exact" in rec else {}),
                "stated_not_checked": ({"label": "stated by the submitter, not checked by RuralSim",
                                        "items": ecard["stated_not_checked"]} if ecard["stated_not_checked"] else None),
                "decision": ecard["decision"], "county_rules": ecard["county_rules"],

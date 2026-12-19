@@ -42,6 +42,10 @@ states:
       equipment_taxable: true
       rate_unit: per_100        # LR-14 rate is dollars per $100 of taxable value, as Texas publishes it
       source: "Texas Tax Code §23.01 (appraisal at market value); rates are adopted per $100 of taxable value (Texas Comptroller, https://comptroller.texas.gov/taxes/property-tax/rates/)"
+    jeti:   # D-125: fiscal_exact's school-district scenario; observed shares, assumed term
+      shares: [0.50, 0.75]
+      years: 10
+      basis: "limitation percentages in the Comptroller's table of current JETI agreements (27 agreements: 23 at 50%, 4 at 75%, read 2026-12-19, https://comptroller.texas.gov/economy/development/prop-tax/jeti/current-agreements.php); 10-year term assumed: confirm each agreement's own term in its PDF"
     local_agreement_registries:
       - {type: "Chapter 312 tax abatement", where: "Texas Comptroller Chapter 312 abatement search", source: "https://comptroller.texas.gov/economy/development/search-tools/ch312/abatements-simple.php"}
       - {type: "Chapter 403 JETI agreement (school district value limitation successor to Chapter 313)", where: "Texas Comptroller JETI applications and current agreements", source: "https://comptroller.texas.gov/economy/development/prop-tax/jeti/current-agreements.php"}
