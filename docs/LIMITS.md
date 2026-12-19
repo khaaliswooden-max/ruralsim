@@ -111,3 +111,26 @@ agency publications), and paid utility interconnection data (feeders).
 - Tier A is statistical only: no geometry, no households, no simulation. County-level
   broadband availability, grid reliability (SAIDI), and water-violation series are not
   in the national bundle; Tier A cannot speak to them.
+
+## 8. Deterministic layer limits (D-124, 2026-12-19)
+
+- **Calculus removes sampling noise, not ignorance of the inputs.** `fiscal_exact` (and the
+  deterministic physics that follows it) replaces sampled percentiles with closed-form equations
+  and exact bounds over a box of input intervals. The bounds are guaranteed only *for the box*.
+  If an input's true value lies outside its interval (an appraisal practice, a depreciation
+  schedule or an investment no one has published), the true answer can lie outside the bounds.
+  Every interval names its source or is tagged `assumed`.
+- **Deterministic is not certain, and not validated.** Every deterministic output keeps the
+  SPECULATIVE grade until its channel passes a pre-registered back-test. A tight bound is not a
+  validated bound.
+- **Never one figure (D-431).** A midpoint is computed only to rank inputs, and is printed only
+  beside the bounds it lies in.
+- **Derivatives are local.** The partial derivative at the box midpoint can be zero for an input
+  that matters near a corner (the equipment value floor, for example). Each ranked input therefore
+  also carries `width_removed_if_known_usd`, an exact global measure.
+- **Break-even thresholds hold whatever the uncertainty only for the stated bar.** Property tax
+  alone cannot go negative, so with no bar the break-even abatement is always 100%. The bar (a
+  revenue need, a service cost) is the county's own number, labelled `stated`; RuralSim does not
+  estimate service costs (D-430, D-406).
+- **Which taxing units cover a site is not observed** (no parcel data, D-111). Per-unit figures
+  are correct for that unit; the all-units figure is an interval over which units could cover it.

@@ -21,7 +21,7 @@ import yaml
 from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
-from tools.engines.ai_infra import (cooling_water, data, fiber, fiscal, fiscal_ranges, flood, gate, network, power_flow,
+from tools.engines.ai_infra import (cooling_water, data, fiber, fiscal, fiscal_exact, fiscal_ranges, flood, gate, network, power_flow,
                                     proposal, rate_impact, run, tribal)
 from tools.engines.ai_infra.run import band
 
@@ -74,6 +74,8 @@ def run_card(ecard, seeds, cfg, activsg):
         fr, fr_entries = fiscal_ranges.build(ff, option_loads(ecard), ecard["stated_not_checked"])
     except fiscal_ranges.StatedTermsInvalid as e:
         raise proposal.Refused([f"stated_not_checked: {e}"])
+    # D-124: deterministic fiscal layer beside fiscal_ranges (same inputs; fiscal_ranges unchanged)
+    fx = fiscal_exact.build(ff, option_loads(ecard), ecard["stated_not_checked"])
     feats = county.json("layers_raw/osm/power.geojson")["features"]
     net = network.build(feats, f_enu, poly, cfg["network"])
     cands = rate_impact.candidates(fips5, state, run.eia_for(2024), 2024)
@@ -179,6 +181,7 @@ def run_card(ecard, seeds, cfg, activsg):
             "water_context": {oid: {k: v for k, v in c["water"].items() if k != "weather"} for oid, c in ctx.items()},
             "fiber_context": {"bdc_as_of": asof},
             "tribal_mask": pmask["tribal_mask"], "fiscal_facts": ff, "fiscal_ranges": fr,
+            "fiscal_exact": fx,
             "not_modelled_entries": pmask["entries"] + ff_entries + fr_entries, "scenarios": scen_out}
 
 
@@ -320,6 +323,7 @@ def main(argv=None):
                "options": [{k: v for k, v in o.items() if k != "site"} for o in ecard["options"]],
                "misses": misses, "passes": passes, "comparison": comparison(rec, ecard, misses),
                "fiscal_facts": rec["fiscal_facts"], "fiscal_ranges": rec["fiscal_ranges"],
+               "fiscal_exact": rec["fiscal_exact"],
                "stated_not_checked": ({"label": "stated by the submitter, not checked by RuralSim",
                                        "items": ecard["stated_not_checked"]} if ecard["stated_not_checked"] else None),
                "decision": ecard["decision"], "county_rules": ecard["county_rules"],
