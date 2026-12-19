@@ -13,6 +13,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+import pandas as pd
 import yaml
 
 from tools.engines.ai_infra import data, not_modelled
@@ -51,7 +52,14 @@ def build(fips5: str, state: str) -> tuple[dict | None, list[dict]]:
     if agreements is not None:
         x = agreements[agreements.fips5 == fips5]
         la = {"label": AGREEMENTS_LABEL,
-              "items": [{k: (None if v != v else v) for k, v in r.items() if k != "fips5"} for r in x.to_dict("records")]}
+              "items": [{k: (None if v is None or v is pd.NA or v != v else v) for k, v in r.items() if k != "fips5"}
+                        for r in x.to_dict("records")]}
+        entries.append(not_modelled.entry(   # D-125: what the registries do not structure
+            "fiscal_facts: terms of local agreements not structured in the public registries", "not_observed",
+            why=("Chapter 380/381 terms are free text; Chapter 313 and JETI limitation amounts are in the agreement "
+                 "PDFs only; Chapter 312 agreements a lead unit did not report are absent; PILOTs and development "
+                 "agreements outside the four Comptroller registries are not searched"),
+            who_can_answer="county clerk; city secretary; school district business office; the agreement documents"))
     else:
         entries.append(not_modelled.entry(
             "fiscal_facts: local agreements (abatements, PILOTs, development agreements) for this county", "not_observed",
