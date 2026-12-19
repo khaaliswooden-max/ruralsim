@@ -17,3 +17,6 @@ perf_results*.json
 # file is rebuilt by tools/detail.py and published to R2 beside it
 worlds/*/viewer_data/detail/*.bin
 worlds/*/viewer_data/detail.json.gz
+
+# resident view drafts (tools/build_resident_view.py, D-129): never published; review copies go to people, not the site
+drafts/
