@@ -21,7 +21,7 @@ import yaml
 from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
-from tools.engines.ai_infra import (cooling_water, data, fiber, fiscal, fiscal_exact, fiscal_ranges, flood, physics_exact, gate, network, power_flow,
+from tools.engines.ai_infra import (cooling_water, data, ercot_wires, fiber, fiscal, fiscal_exact, fiscal_ranges, flood, physics_exact, gate, network, power_flow,
                                     proposal, rate_impact, run, tribal)
 from tools.engines.ai_infra.run import band
 
@@ -76,6 +76,9 @@ def run_card(ecard, seeds, cfg, activsg, deterministic=False):
         raise proposal.Refused([f"stated_not_checked: {e}"])
     # D-124: deterministic fiscal layer beside fiscal_ranges (same inputs; fiscal_ranges unchanged)
     fx = fiscal_exact.build(ff, option_loads(ecard), ecard["stated_not_checked"])
+    # D-127: ERCOT competitive-area wires exposure (Texas only; the seeded rate model is unchanged).
+    ew = (ercot_wires.build(fips5, data.eia("eia861_service_territory"), data.eia("eia861_sales_ult_cust"),
+                            data.eia_delivery_companies(), cfg) if state == "TX" else None)
     feats = county.json("layers_raw/osm/power.geojson")["features"]
     net = network.build(feats, f_enu, poly, cfg["network"])
     cands = rate_impact.candidates(fips5, state, run.eia_for(2024), 2024)
@@ -182,6 +185,7 @@ def run_card(ecard, seeds, cfg, activsg, deterministic=False):
             "fiber_context": {"bdc_as_of": asof},
             "tribal_mask": pmask["tribal_mask"], "fiscal_facts": ff, "fiscal_ranges": fr,
             "fiscal_exact": fx,
+            **({"ercot_wires": ew} if ew is not None else {}),
             **({"physics_exact": deterministic_physics(ecard, net, sites, ctx, fips5, cands, tier, hh_in, cfg, activsg,
                                                        state)} if deterministic else {}),
             "not_modelled_entries": pmask["entries"] + ff_entries + fr_entries, "scenarios": scen_out}
@@ -351,6 +355,7 @@ def main(argv=None):
                "misses": misses, "passes": passes, "comparison": comparison(rec, ecard, misses),
                "fiscal_facts": rec["fiscal_facts"], "fiscal_ranges": rec["fiscal_ranges"],
                "fiscal_exact": rec["fiscal_exact"],
+               **({"ercot_wires": rec["ercot_wires"]} if "ercot_wires" in rec else {}),
                **({"physics_exact": rec["physics_exact"]} if "physics_exact" in rec else {}),
                "stated_not_checked": ({"label": "stated by the submitter, not checked by RuralSim",
                                        "items": ecard["stated_not_checked"]} if ecard["stated_not_checked"] else None),

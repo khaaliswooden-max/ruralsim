@@ -1,0 +1,47 @@
+# ERCOT competitive-area wires companies (TDUs): residential delivery charges and the rules that
+# decide who pays for transmission (D-127). Read 2026-12-19. Every number has its source beside it.
+as_of: "2026-12-01"
+rate_reports:
+  source: "PUCT Monthly Report, Transmission and Distribution Utility Rates (https://www.puc.texas.gov/industry/electric/rates/tdr.aspx), one PDF per TDU at ftp.puc.texas.gov/public/puct-info/industry/electric/rates/tdr/tdu/"
+  note: "Residential delivery charges only. The AEP report says its line items exclude percent-of-revenue charges, which are included in its average-bill examples."
+tdus:
+  44372:
+    name: Oncor Electric Delivery Company LLC
+    report: Oncor_Rate_Report.pdf
+    residential: {customer_usd_month: 1.48, metering_usd_month: 2.58, volumetric_usd_kwh: 0.069700, bill_1000_kwh_usd: 73.76}
+    base_rate_case: {docket: "58306", status: "final order; compliance tariff filed 2026-04-27, stamped approved 2026-06-08 (Interchange items 757, 758)"}
+  40051:
+    name: Texas-New Mexico Power Co
+    report: TNMP_Rate_Report.pdf
+    residential: {customer_usd_month: 1.70, metering_usd_month: 5.86, volumetric_usd_kwh: 0.093400, bill_1000_kwh_usd: 100.96}
+    base_rate_case: {docket: "58964", status: "commission order 2026-07-30 (Interchange item 621)"}
+  8901:
+    name: CenterPoint Energy Houston Electric
+    report: CenterPoint_Rate_Report.pdf
+    residential: {customer_usd_month: 2.11, metering_usd_month: 2.79, volumetric_usd_kwh: 0.065611, bill_1000_kwh_usd: 70.51}
+    base_rate_case: {docket: "56211", status: "final order; compliance tariff filed 2025-04-01 (Interchange item 520)"}
+  3278:
+    name: AEP Texas Central Company
+    report: AEP_Rate_Report.pdf (Central column)
+    residential: {customer_usd_month: 1.27, metering_usd_month: 1.97, volumetric_usd_kwh: 0.057, bill_1000_kwh_usd: 60.15}
+    base_rate_case: {docket: "56165", status: "commission order 2024-10-03 (Interchange item 431)"}
+  20404:
+    name: AEP Texas North Company
+    report: AEP_Rate_Report.pdf (North column)
+    residential: {customer_usd_month: 1.27, metering_usd_month: 1.97, volumetric_usd_kwh: 0.056, bill_1000_kwh_usd: 59.00}
+    base_rate_case: {docket: "56165", status: "commission order 2024-10-03 (Interchange item 431)"}
+  11292:
+    name: City of Lubbock
+    report: null
+    residential: null    # not in the PUCT TDU rate reports; a municipal utility sets its own rates (not read)
+    base_rate_case: null
+transmission_cost_rule:
+  project: "58000"
+  adopted: "2026-12-17 (Order adopting amendments to 16 TAC 25.192 and 25.193 and new 25.252, Interchange item 89)"
+  effective: "2027-01-06 (Texas Register acknowledgement of receipt, Interchange item 90)"
+  facts:
+    - "Transmission costs are assigned to distribution service providers by 12 coincident peak (12CP), replacing 4CP, measured in 30-minute intervals (25.192)."
+    - "A TSP must not include in its transmission cost of service the direct interconnection costs of a standard large load interconnection agreement executed under 25.194 (25.192(e)(6)); direct interconnection costs include interconnection lines, substation additions or modifications and associated equipment (25.192 definition)."
+    - "CIAC a DSP receives from a large load customer for direct interconnection costs of transmission facilities is remitted to the TSP (25.252(c)(2))."
+    - "A new large load customer's minimum transmission billing demand is the greater of 85% of contracted peak demand, its highest non-coincident peak in the 12CP year, or its 12CP demand (25.193)."
+  not_read: "16 TAC 25.194 (Large Load Interconnection Standards), which defines who is a large load customer, was not read here."
