@@ -134,3 +134,9 @@ agency publications), and paid utility interconnection data (feeders).
   estimate service costs (D-430, D-406).
 - **Which taxing units cover a site is not observed** (no parcel data, D-111). Per-unit figures
   are correct for that unit; the all-units figure is an interval over which units could cover it.
+- **The deterministic physics mode (D-126) bounds the box, not the grid.** Its overload
+  threshold holds for the corners of the assumed rating, background and impedance intervals on
+  the OSM network as mapped. Unmapped lines, protection limits, N-1 contingencies and the
+  utility's own planning criteria are not modelled, so a real threshold can be lower than the
+  interval's low end. The "yes" answer for transmission-class loads is an assumed practice, not
+  a network result. The water envelope is a physical ceiling, not a forecast.
