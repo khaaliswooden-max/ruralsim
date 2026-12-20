@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texas county screen: RuralSim</title>
+<meta name="description" content="Free screen for 168 rural Texas counties: tax rates, local agreements on record, utilities and wires charges, with live bounds for a proposed data center. Public data, every figure a range.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="modulepreload" href="/screen-calc.js">
+<script type="module" src="/app.js"></script>
+<style>
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; margin: 22px 0 12px; font: 14px var(--sans); }
+  .controls label { display: flex; flex-direction: column; gap: 6px; color: var(--dim); }
+  .controls input, .controls select { font: 15px var(--sans); color: var(--ink); background: #fff;
+      border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; min-height: 40px; }
+  .controls input[type=search] { min-width: 240px; }
+  .controls input[type=number] { width: 9.5em; }
+  .controls .count { margin-left: auto; color: var(--dim); padding-bottom: 9px; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+  .tablewrap.scroll { max-height: min(70vh, 860px); overflow: auto; }
+  table { border-collapse: collapse; width: 100%; font: 14px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+  th.n, td.n { text-align: right; white-space: nowrap; }
+  thead th { position: sticky; top: 0; z-index: 1; background: var(--sheet-2); font-weight: 500; color: var(--dim); white-space: nowrap; }
+  thead th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  thead th button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+  tbody tr:hover { background: rgba(27,37,46,.04); }
+  caption { text-align: left; padding: 10px 12px; color: var(--dim); font: 13px var(--sans); caption-side: bottom; }
+  .empty { padding: 28px; text-align: center; color: var(--dim); }
+  .skel td { color: transparent; }
+  .skel td::after { content: ''; display: block; height: 12px; border-radius: 3px; background: var(--sheet-2); }
+  .err { border: 1px solid var(--miss); color: var(--miss); background: #fff; padding: 14px 16px; border-radius: 4px; margin-top: 22px; }
+  .range { white-space: nowrap; }
+  .range i { font-style: normal; color: var(--dim); padding: 0 .25em; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 32px; }
+  .note { margin-top: 12px; }
+  dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; font: 14px/1.45 var(--sans); }
+  dl.facts dt { color: var(--dim); }
+  dl.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+  #view { min-height: 100vh; }  /* the footer starts below the fold, so loading data never moves it (CLS 0) */
+  .back { font: 14px var(--sans); display: inline-block; margin-top: 18px; }
+  .chk { width: 18px; height: 18px; }
+  .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  @media (max-width: 720px) { .controls .count { margin-left: 0; } .controls input[type=search] { min-width: 0; width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="mark" href="/"><img src="/brand/ruralsim-wordmark.svg" alt="RuralSim" width="108" height="22"></a>
+    <nav aria-label="Site">
+      <a href="/">Overview</a>
+      <a href="/screen" aria-current="page">Texas screen</a>
+      <a href="/experiments">Experiments</a>
+      <a href="/national">County table</a>
+      <a href="/validation">Validation</a>
+      <a href="/company">Company</a>
+      <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>
+    </nav>
+    <div class="jump"></div>
+  </header>
+
+  <main id="main">
+    <div class="pagehead">
+      <h1 id="title">Texas county screen</h1>
+      <p id="lede">Free for every rural Texas county (USDA RUCC 2023 codes 4–9, 168 counties). For each one: the tax rates on record, the local agreements already granted, the electric utilities and wires charges, and live bounds for a proposed data center. Public data only. Every figure is a range, graded SPECULATIVE.</p>
+    </div>
+    <script>/* Each view draws its heading together with its data, so nothing above the data moves as it
+       loads (CLS 0). The static heading stays for readers without JavaScript. */
+    (function () { var ph = document.querySelector('.pagehead'); window.__pagehead = ph.outerHTML; ph.remove(); })();</script>
+    <div id="view" aria-live="polite"></div>
+  </main>
+
+  <footer class="foot">
+    <p class="disclose">RuralSim is built by the team behind Get Rural America Done. Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</p>
+    <p>Sources: Texas Comptroller (tax rates 2025; Chapter 312, 380/381, 403 and 313 registries), U.S. EIA-861 2024, Public Utility Commission of Texas (TDU rate reports as of 2026-12-01; Project 58000 order of 2026-12-17), USDA ERS, U.S. Census. Assumed parameters: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/tools/engines/ai_infra/params/fiscal_assumed.yaml">fiscal_assumed.yaml</a>. Method: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/docs/DECISIONS.md">D-123 to D-128</a>; limits: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/docs/LIMITS.md">LIMITS §8</a>.</p>
+    <p>Code: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/LICENSE">Apache 2.0</a>. Data keeps its publisher's terms; RuralSim's own results and writing are CC BY 4.0. <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/DATA_LICENSE.md">Details</a>.</p>
+  </footer>
+</div>
+
+<script type="module">
+import { esc, urlState, copyLinkButton, downloadCSV } from '/app.js';
+import { screen, box, unitBounds, siteYear, wires } from '/screen-calc.js';
+
+const $ = id => document.getElementById(id);
+const view = $('view');
+const DEF = { c: '', cmp: '', pick: '', q: '', rucc: '', sort: 'name', mw: 100, inv: 0, yrs: 10, ab: 0, aby: 10, cap: 100 };
+const [S, save] = urlState(DEF);
+const cache = {};
+const get = f => (cache[f] ??= fetch(`/data/screen/${f}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+
+const usd = v => v == null || !isFinite(v) ? '—' : Math.abs(v) >= 1e9 ? `$${(v / 1e9).toFixed(2)}B`
+  : Math.abs(v) >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : Math.abs(v) >= 1e3 ? `$${(v / 1e3).toFixed(0)}K` : `$${v.toFixed(0)}`;
+const rng = (r, f = usd) => r ? `<span class="range">${f(r.low)}<i>to</i>${f(r.high)}</span>` : '<span class="dim">—</span>';
+const rate = v => v == null ? '—' : v.toFixed(4);
+const pct = v => `${(100 * v).toFixed(v < 0.001 ? 3 : 2)}%`;
+const RUCC = { 4: 'Nonmetro, adjacent, 20k+', 5: 'Nonmetro, not adjacent, 20k+', 6: 'Nonmetro, adjacent, 5k–20k',
+  7: 'Nonmetro, not adjacent, 5k–20k', 8: 'Nonmetro, adjacent, under 5k', 9: 'Nonmetro, not adjacent, under 5k' };
+const TYPE = { county: 'County', school_district: 'School district', city: 'City', special_district: 'Special district' };
+
+const head = (t, l) => `<div class="pagehead"><h1>${esc(t)}</h1><p>${esc(l)}</p></div>`;
+// Run fn after the next frame paints: the click or keystroke shows at once, the table follows (INP).
+const afterPaint = fn => { let q = 0; return () => { if (!q) q = requestAnimationFrame(() => setTimeout(() => { q = 0; fn(); })); }; };
+
+// Draw data once the web font is in (at most 1.5 s), so a late font swap never reflows a drawn table (CLS 0).
+const fontsIn = () => Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]);
+
+const inputs = () => ({ mw: S.mw, investment: S.inv > 0 ? S.inv * 1e6 : null, years: S.yrs, abatement: S.ab / 100, abateYears: S.aby });
+
+function skeleton(rows = 8, cols = 6) {
+  view.innerHTML = `<div class="tablewrap" aria-busy="true"><table><tbody>${
+    `<tr class="skel">${'<td>&nbsp;</td>'.repeat(cols)}</tr>`.repeat(rows)}</tbody></table></div>
+    <p class="visually-hidden">Loading county data…</p>`;
+}
+function fail(e) {
+  view.innerHTML = `<div class="err" role="alert">The county data did not load (${esc(e.message || e)}). Reload the page; if it keeps failing, the data is also in the <a href="https://github.com/khaaliswooden-max/ruralsim/tree/main/site/data/screen">repository</a>.</div>`;
+}
+
+function inputForm(withCap = true) {
+  return `<form class="controls" id="inp" onsubmit="return false">
+    <label>IT load (MW)<input type="number" id="mw" min="1" max="5000" step="any" value="${S.mw}" required></label>
+    <label>Stated investment ($M, optional)<input type="number" id="inv" min="0" step="any" value="${S.inv || ''}" placeholder="from MW"></label>
+    <label>Years counted<input type="number" id="yrs" min="1" max="30" step="1" value="${S.yrs}"></label>
+    <label>Abatement share (%)<input type="number" id="ab" min="0" max="100" step="1" value="${S.ab}"></label>
+    <label>Abatement years<input type="number" id="aby" min="0" max="30" step="1" value="${S.aby}"></label>
+    ${withCap ? `<label>Grid capital for the wires block ($M)<input type="number" id="cap" min="0" step="any" value="${S.cap}"></label>` : ''}
+  </form>`;
+}
+function bindInputs(render) {
+  for (const k of ['mw', 'inv', 'yrs', 'ab', 'aby', 'cap']) {
+    const el = $(k); if (!el) continue;
+    el.addEventListener('input', () => {
+      const v = Number(el.value);
+      if (el.value !== '' && !el.checkValidity()) return;
+      S[k] = el.value === '' ? (k === 'inv' ? 0 : DEF[k]) : v;
+      save(S); render();
+    });
+  }
+}
+
+// ---------------- list ----------------
+async function list() {
+  skeleton();
+  let d; try { [d] = await Promise.all([get('tx'), fontsIn()]); } catch (e) { return fail(e); }
+  const cols = [['name', 'County'], ['rucc', 'RUCC', 1], ['pop', 'People (2020)', 1], ['units', 'Taxing units', 1],
+    ['site_lo', 'Combined rate per $100', 1], ['ch312', 'Ch. 312', 1], ['ch313', 'Ch. 313', 1], ['ch380_381', 'Ch. 380/381', 1],
+    ['jeti', 'JETI', 1], ['utilities', 'Utilities', 1]];
+  view.innerHTML = `${window.__pagehead || ''}
+    <div class="kpis">
+      <div class="kpi"><b>${d.counties.length}</b><span>rural Texas counties</span></div>
+      <div class="kpi"><b>${d.counties.reduce((a, c) => a + c.units, 0).toLocaleString()}</b><span>taxing units with a 2025 rate</span></div>
+      <div class="kpi"><b>${d.counties.filter(c => c.ch312 + c.ch313 + c['ch380_381'] + c.jeti > 0).length}</b><span>counties with an agreement on record</span></div>
+      <div class="kpi"><b>${d.counties.filter(c => c.wires_only > 0).length}</b><span>counties with a wires-only utility</span></div>
+    </div>
+    <div class="controls">
+      <label>Find<input type="search" id="q" placeholder="County name or FIPS" autocomplete="off" value="${esc(S.q)}"></label>
+      <label>RUCC 2023<select id="rucc"><option value="">4–9</option>${[4, 5, 6, 7, 8, 9].map(r =>
+        `<option value="${r}"${String(S.rucc) === String(r) ? ' selected' : ''}>${r}: ${RUCC[r]}</option>`).join('')}</select></label>
+      <span class="count" id="count"></span>
+      <button class="tbtn" id="compare" type="button" disabled>Compare selected</button>
+      <button class="tbtn" id="csv" type="button">Download CSV</button>
+      <button class="tbtn" id="copylink" type="button">Copy link to this view</button>
+    </div>
+    <div class="tablewrap scroll"><table>
+      <caption>Combined rate: county plus the lowest school district, up to every unit that could cover a site (an upper bound). Agreement columns count agreements on the Comptroller's registries. Select up to three counties to compare.</caption>
+      <thead><tr><th scope="col"><span class="visually-hidden">Select</span></th>${cols.map(([k, l, n]) =>
+        `<th scope="col"${n ? ' class="n"' : ''}><button type="button" data-k="${k}" aria-pressed="${S.sort === k}">${l}</button></th>`).join('')}</tr></thead>
+      <tbody id="rows"></tbody></table></div>`;
+  copyLinkButton($('copylink'));
+  const picked = new Set(S.pick ? S.pick.split(',').filter(f => /^48\d{3}$/.test(f)).slice(0, 3) : []);
+  const rowCache = new Map();
+  const shown = () => {
+    const q = $('q').value.trim().toLowerCase(), r = $('rucc').value;
+    const desc = ['pop', 'units', 'site_lo', 'ch312', 'ch313', 'ch380_381', 'jeti', 'utilities'].includes(S.sort);
+    return d.counties.filter(c => (!r || String(c.rucc) === r) && (!q || `${c.name} ${c.fips5}`.toLowerCase().includes(q)))
+      .sort((a, b) => S.sort === 'name' ? a.name.localeCompare(b.name) : (desc ? (b[S.sort] ?? -1) - (a[S.sort] ?? -1) : (a[S.sort] ?? 0) - (b[S.sort] ?? 0)));
+  };
+  const render = () => {
+    S.q = $('q').value.trim(); S.rucc = $('rucc').value; save(S);
+    const rows = shown();
+    $('count').textContent = `${rows.length} shown`;
+    const tr = c => rowCache.get(c.fips5) ?? rowCache.set(c.fips5, `<tr>
+      <td><input class="chk" type="checkbox" data-f="${c.fips5}" aria-label="Compare ${esc(c.name)}"></td>
+      <td><a href="?c=${c.fips5}">${esc(c.name)}</a><br><span class="small">${c.fips5}</span></td>
+      <td class="n">${c.rucc}</td><td class="n">${c.pop.toLocaleString()}</td><td class="n">${c.units}</td>
+      <td class="n">${rng({ low: c.site_lo, high: c.site_hi }, rate)}</td>
+      <td class="n">${c.ch312}</td><td class="n">${c.ch313}</td><td class="n">${c['ch380_381']}</td><td class="n">${c.jeti}</td>
+      <td class="n">${c.utilities}${c.wires_only ? ` <span class="small">(${c.wires_only} wires-only)</span>` : ''}</td></tr>`).get(c.fips5);
+    $('rows').innerHTML = rows.map(tr).join('')
+      || '<tr><td colspan="11" class="empty">No county matches. Clear the search or the RUCC filter.</td></tr>';
+    for (const f of picked) { const b = $('rows').querySelector(`[data-f="${f}"]`); if (b) b.checked = true; }
+    picks();
+  };
+  const picks = () => {
+    $('compare').disabled = picked.size < 2;
+    $('compare').textContent = `Compare selected (${picked.size}/3)`;
+  };
+  const soon = afterPaint(render);
+  $('q').addEventListener('input', soon);
+  $('rucc').addEventListener('change', soon);
+  view.querySelector('thead').addEventListener('click', e => {
+    const k = e.target.closest('button')?.dataset.k; if (!k) return;
+    S.sort = k; view.querySelectorAll('thead button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); soon();
+  });
+  $('rows').addEventListener('change', e => {
+    const f = e.target.dataset.f; if (!f) return;
+    if (e.target.checked) { if (picked.size >= 3) { e.target.checked = false; return; } picked.add(f); } else picked.delete(f);
+    S.pick = [...picked].join(','); save(S); picks();
+  });
+  $('compare').addEventListener('click', () => { location.search = `?cmp=${[...picked].join(',')}`; });
+  $('csv').addEventListener('click', () => downloadCSV('ruralsim-texas-screen.csv',
+    ['fips5', 'county', 'rucc_2023', 'population_2020', 'taxing_units', 'combined_rate_low_per_100', 'combined_rate_high_per_100',
+     'ch312', 'ch313', 'ch380_381', 'jeti', 'utilities', 'wires_only_utilities'],
+    shown().map(c => [c.fips5, c.name, c.rucc, c.pop, c.units, c.site_lo, c.site_hi, c.ch312, c.ch313, c['ch380_381'], c.jeti, c.utilities, c.wires_only])));
+  render();
+}
+
+// ---------------- one county ----------------
+async function county(f) {
+  skeleton(10, 4);
+  let d, m; try { [d, m] = await Promise.all([get(`tx/${f}`), get('tx'), fontsIn()]); } catch (e) { return fail(e); }
+  m = m.meta;
+  document.title = `${d.name}, Texas: RuralSim county screen`;
+  const lede = `RUCC 2023 code ${d.rucc_2023} (${RUCC[d.rucc_2023]}). ${d.pop_2020.toLocaleString()} people in 2020. ${d.units.length} taxing units with a 2025 rate. Every figure below is a range over published facts and stated assumptions, graded SPECULATIVE.`;
+  view.innerHTML = `${head(`${d.name}, Texas`, lede)}<a class="back" href="/screen">← All 168 counties</a>
+    ${inputForm()}
+    <div class="acts"><button class="tbtn" id="csv" type="button">Download CSV</button><button class="tbtn" id="print" type="button">Print or save PDF</button><button class="tbtn" id="copylink" type="button">Copy link to this view</button></div>
+    <div id="out"></div>`;
+  copyLinkButton($('copylink'));
+  $('print').addEventListener('click', () => print());
+  let last;
+  const render = () => {
+    const r = screen(d, m, inputs()); last = r;
+    const b = r.box, w = d.ercot_wires;
+    $('out').innerHTML = `
+    <section class="panel"><header><h2>A site anywhere in the county</h2><span class="meta">which taxing units cover a site is not public (no parcel data)</span></header>
+      <dl class="facts">
+        <dt>Combined rate per $100</dt><dd>${rng(d.site_rate, rate)} <span class="small">${esc(d.site_rate.basis)}</span></dd>
+        <dt>Investment counted</dt><dd>${rng({ low: b.investment_usd[0], high: b.investment_usd[1] })} <span class="small">${S.inv > 0 ? 'stated by you' : `${S.mw} MW × $${m.assumed.capex_usd_per_mw_it.map(v => v / 1e6).join('–')}M per MW (assumed)`}</span></dd>
+        <dt>Taxable value, any one year</dt><dd>${rng(r.site.value)}</dd>
+        <dt>Levy, all units, any one year</dt><dd>${rng(r.site.levy)} <span class="small">before any abatement; lowest value × lowest rate to highest × highest</span></dd>
+      </dl></section>
+    <section class="panel"><header><h2>Revenue to each taxing unit over ${S.yrs} years</h2><span class="meta">exact bounds over the assumption box; abatement ${S.ab}% for ${Math.min(S.aby, S.yrs)} years</span></header>
+      <div class="tablewrap"><table><caption>Rates: Texas Comptroller, 2025. "If county precedent": any Chapter 312 schedule already granted in this county, applied to the unit. "If JETI": school M&amp;O value limited 50% or 75% for 10 years (assumed term).</caption>
+        <thead><tr><th scope="col">Unit</th><th scope="col">Type</th><th scope="col" class="n">Rate per $100</th><th scope="col" class="n">Revenue over ${S.yrs} years</th><th scope="col" class="n">If county precedent</th><th scope="col" class="n">If JETI limitation</th></tr></thead>
+        <tbody>${r.units.map(u => `<tr><th scope="row">${esc(u.name)}</th><td>${TYPE[u.type] ?? esc(u.type)}</td><td class="n">${rate(u.rate)}</td>
+          <td class="n">${rng(u.revenue)}</td><td class="n">${u.precedent ? rng(u.precedent) : '<span class="dim">—</span>'}</td><td class="n">${u.jeti ? rng(u.jeti) : '<span class="dim">—</span>'}</td></tr>`).join('')}</tbody></table></div>
+      ${d.units_not_rated.length ? `<p class="small note">No 2025 rate on record: ${d.units_not_rated.map(esc).join(', ')}.</p>` : ''}
+      <p class="small note">Not estimated: public-service costs, school-finance and state offsets, sales tax, and any net fiscal figure (D-430, D-406).</p></section>
+    <div class="cols">
+    <section class="panel"><header><h2>Agreements on record</h2></header>
+      <dl class="facts"><dt>Chapter 312 abatements</dt><dd>${d.agreements.by_program.ch312}${d.agreements.ch312_stats.year6_holes ? ` <span class="small">(${d.agreements.ch312_stats.year6_holes} with the registry's year-6 0% gap, bounded as an interval)</span>` : ''}</dd>
+        <dt>Chapter 313 limitations</dt><dd>${d.agreements.by_program.ch313}</dd><dt>Chapter 380/381 agreements</dt><dd>${d.agreements.by_program['ch380_381']}</dd>
+        <dt>JETI (Chapter 403)</dt><dd>${d.agreements.by_program.jeti}</dd></dl>
+      <p class="small note">Texas Comptroller registries. Counterparties are not shown here. Terms of 380/381, 313 and JETI agreements are in the agreement documents, not the registries.</p></section>
+    <section class="panel"><header><h2>Electric utilities in the county</h2></header>
+      <div class="tablewrap"><table><thead><tr><th scope="col">Utility</th><th scope="col">Kind</th><th scope="col" class="n">Residential, 2024</th></tr></thead><tbody>
+      ${d.utilities.map(u => `<tr><th scope="row">${esc(u.name)}<br><span class="small">${esc(u.ownership ?? '')}</span></th><td>${{ bundled: 'Sells energy and delivery', wires_only: 'Wires only (retail choice)', short_form: 'Small utility (short form)', no_sales_row: 'No sales row' }[u.kind]}</td>
+        <td class="n">${u.residential_usd_per_kwh != null ? `$${u.residential_usd_per_kwh.toFixed(3)}/kWh` : u.residential_delivery_usd_per_kwh != null ? `$${u.residential_delivery_usd_per_kwh.toFixed(3)}/kWh delivery` : u.all_sector_usd_per_kwh != null ? `$${u.all_sector_usd_per_kwh.toFixed(3)}/kWh all sectors` : '—'}</td></tr>`).join('')}
+      </tbody></table></div><p class="small note">EIA-861 2024 average revenue per kWh, not a tariff. A listed utility may serve only part of the county.</p></section>
+    </div>
+    ${w ? `<section class="panel"><header><h2>Wires charges: who pays for grid capital</h2><span class="meta">$${S.cap}M of capital; PUCT Project ${esc(w.rule.project)}, effective ${esc(w.rule.effective.split(' ')[0])}</span></header>
+      <div class="tablewrap"><table><caption>Residential bill change if the capital is recovered through wires charges. Transmission: shared across ERCOT. Distribution: this utility's customers only. Direct interconnection of a large load under 16 TAC 25.194: excluded from transmission cost of service from ${esc(w.rule.effective.split(' ')[0])}. Gross: the load's own wires payments are not netted.</caption>
+        <thead><tr><th scope="col">Wires company</th><th scope="col" class="n">1,000 kWh delivery bill</th><th scope="col" class="n">If ERCOT transmission</th><th scope="col" class="n">If its own distribution</th></tr></thead>
+        <tbody>${w.tdus.map(t => `<tr><th scope="row">${esc(t.name)}<br><span class="small">${t.docket ? `rates: PUCT docket ${esc(t.docket)}` : 'tariff not read'}</span></th>
+          <td class="n">${t.bill_1000_kwh_usd != null ? `$${t.bill_1000_kwh_usd.toFixed(2)}` : '—'}</td>
+          <td class="n">${rng(wires(t.per_100m_pct.ercot_transmission_upgrade, S.cap * 1e6), v => `${v.toFixed(3)}%`)}</td>
+          <td class="n">${rng(wires(t.per_100m_pct.own_distribution_upgrade, S.cap * 1e6), v => `${v.toFixed(3)}%`)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="small note">All-in residential price ${rng(w.all_in_usd_per_kwh, v => `$${v.toFixed(3)}`)} per kWh (EIA-861 2024 retail providers, 10th–90th percentile). Left out: ${w.left_out.map(esc).join('; ')}.</p></section>` : ''}`;
+  };
+  bindInputs(render);
+  $('csv').addEventListener('click', () => downloadCSV(`ruralsim-${d.fips5}-screen.csv`,
+    ['fips5', 'county', 'unit', 'type', 'rate_per_100', 'it_mw', 'stated_investment_usd', 'years', 'abatement_share', 'abatement_years',
+     'revenue_low_usd', 'revenue_high_usd', 'if_precedent_low_usd', 'if_precedent_high_usd', 'if_jeti_low_usd', 'if_jeti_high_usd', 'grade'],
+    last.units.map(u => [d.fips5, d.name, u.name, u.type, u.rate, S.mw, S.inv > 0 ? S.inv * 1e6 : '', S.yrs, S.ab / 100, Math.min(S.aby, S.yrs),
+      u.revenue.low.toFixed(2), u.revenue.high.toFixed(2), u.precedent?.low.toFixed(2) ?? '', u.precedent?.high.toFixed(2) ?? '',
+      u.jeti?.low.toFixed(2) ?? '', u.jeti?.high.toFixed(2) ?? '', 'SPECULATIVE'])));
+  render();
+}
+
+// ---------------- side by side ----------------
+async function compare(fs) {
+  skeleton(8, fs.length + 1);
+  let ds, m; try { [m, ...ds] = await Promise.all([get('tx'), ...fs.map(f => get(`tx/${f}`))]); await fontsIn(); } catch (e) { return fail(e); }
+  m = m.meta;
+  document.title = `Compare ${ds.map(d => d.name).join(', ')}: RuralSim`;
+  view.innerHTML = `${head(`Compare: ${ds.map(d => d.name).join(', ')}`, 'The same inputs for each county. Every figure is a range over published facts and stated assumptions, graded SPECULATIVE.')}<a class="back" href="/screen?pick=${fs.join(',')}">← All 168 counties</a>${inputForm(false)}
+    <div class="acts"><button class="tbtn" id="print" type="button">Print or save PDF</button><button class="tbtn" id="copylink" type="button">Copy link to this view</button></div><div id="out"></div>`;
+  copyLinkButton($('copylink'));
+  $('print').addEventListener('click', () => print());
+  const render = () => {
+    const rs = ds.map(d => screen(d, m, inputs()));
+    const cty = (d, r) => r.units.find(u => u.type === 'county');
+    const row = (label, f) => `<tr><th scope="row">${label}</th>${ds.map((d, i) => `<td class="n">${f(d, rs[i])}</td>`).join('')}</tr>`;
+    $('out').innerHTML = `<div class="tablewrap"><table><caption>Same inputs for each county. Ranges are exact bounds over the assumption box; SPECULATIVE.</caption>
+      <thead><tr><th scope="col"></th>${ds.map(d => `<th scope="col" class="n"><a href="/screen?c=${d.fips5}">${esc(d.name)}</a></th>`).join('')}</tr></thead><tbody>
+      ${row('RUCC 2023', d => d.rucc_2023)}${row('People (2020)', d => d.pop_2020.toLocaleString())}
+      ${row('Combined rate per $100', d => rng(d.site_rate, rate))}
+      ${row('Levy, all units, any one year', (d, r) => rng(r.site.levy))}
+      ${row(`County unit, ${S.yrs} years`, (d, r) => rng(cty(d, r)?.revenue))}
+      ${row('County unit, if county precedent', (d, r) => rng(cty(d, r)?.precedent))}
+      ${row('Chapter 312 / 313 / 380-381 / JETI on record', d => ['ch312', 'ch313', 'ch380_381', 'jeti'].map(k => d.agreements.by_program[k]).join(' / '))}
+      ${row('Electric utilities (wires-only)', d => `${d.utilities.length} (${d.utilities.filter(u => u.kind === 'wires_only').length})`)}
+      </tbody></table></div>`;
+  };
+  bindInputs(render);
+  render();
+}
+
+const cmp = (S.cmp || '').split(',').filter(f => /^48\d{3}$/.test(f)).slice(0, 3);
+if (/^48\d{3}$/.test(S.c)) county(S.c);
+else if (cmp.length >= 2) compare(cmp);
+else list();
+</script>
+</body>
+</html>

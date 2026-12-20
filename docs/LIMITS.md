@@ -145,3 +145,4 @@ agency publications), and paid utility interconnection data (feeders).
   It uses each TDU's share of ERCOT energy as a stand-in for its 12CP share. It applies the
   Project 58000 rule (effective 2027-01-06) without reading 16 TAC 25.194, which decides which
   loads it covers.
+- **County screen (D-128).** The screen's site rate runs from the county plus the lowest school district to every unit that could cover a site, because which units cover a parcel is not public without parcel data. Agreement counts are what the Comptroller's registries list; a county's own unregistered agreements are not seen. The screen shows revenue bounds only: no service costs, no net figure, no jobs.
