@@ -1,0 +1,122 @@
+{
+ "operating_margin": {
+  "ratio": 0.93,
+  "by_year": {
+   "2023": {
+    "median_actual_change": 1.53,
+    "median_forecast_change": -0.02,
+    "share_above_forecast": 0.599,
+    "ratio": 0.923
+   },
+   "2024": {
+    "median_actual_change": 0.78,
+    "median_forecast_change": -0.53,
+    "share_above_forecast": 0.608,
+    "ratio": 0.938
+   }
+  },
+  "ratio_without_term": {
+   "shift": 0.941,
+   "to_own_mean": 0.942,
+   "to_own_median": 0.933,
+   "to_typical": 0.935,
+   "cost_growth": 0.922
+  },
+  "ratio_with_only_term": {
+   "shift": 0.994,
+   "to_own_mean": 0.944,
+   "to_own_median": 0.963,
+   "to_typical": 0.968,
+   "cost_growth": 1.012
+  }
+ },
+ "days_cash_on_hand": {
+  "ratio": 1.037,
+  "by_year": {
+   "2023": {
+    "median_actual_change": -0.03,
+    "median_forecast_change": 0.12,
+    "share_above_forecast": 0.425,
+    "ratio": 1.049
+   },
+   "2024": {
+    "median_actual_change": 0.0,
+    "median_forecast_change": 1.27,
+    "share_above_forecast": 0.444,
+    "ratio": 1.027
+   }
+  },
+  "ratio_without_term": {
+   "shift": 1.035,
+   "to_own_mean": 1.015,
+   "to_own_median": 1.025,
+   "cash_flow": 1.038,
+   "covid_burn": 1.039,
+   "dilution": 1.033
+  },
+  "ratio_with_only_term": {
+   "shift": 1.002,
+   "to_own_mean": 1.017,
+   "to_own_median": 1.008,
+   "cash_flow": 1.001,
+   "covid_burn": 1.001,
+   "dilution": 1.006
+  }
+ },
+ "acute_days": {
+  "ratio": 0.944,
+  "by_year": {
+   "2023": {
+    "median_actual_change": -58.3,
+    "median_forecast_change": -26.96,
+    "share_above_forecast": 0.392,
+    "ratio": 0.904
+   },
+   "2024": {
+    "median_actual_change": -11.86,
+    "median_forecast_change": -19.5,
+    "share_above_forecast": 0.5,
+    "ratio": 0.993
+   }
+  },
+  "ratio_without_term": {
+   "drift": 1.009,
+   "to_own_mean": 0.944,
+   "to_own_median": 0.941,
+   "momentum": 0.945
+  },
+  "ratio_with_only_term": {
+   "drift": 0.942,
+   "to_own_mean": 1.0,
+   "to_own_median": 1.009,
+   "momentum": 1.0
+  }
+ },
+ "swing_days": {
+  "ratio": 1.008,
+  "by_year": {
+   "2023": {
+    "median_actual_change": 0.0,
+    "median_forecast_change": -20.96,
+    "share_above_forecast": 0.522,
+    "ratio": 1.001
+   },
+   "2024": {
+    "median_actual_change": 14.61,
+    "median_forecast_change": -20.4,
+    "share_above_forecast": 0.566,
+    "ratio": 1.015
+   }
+  },
+  "ratio_without_term": {
+   "drift": 1.001,
+   "to_own_median": 1.014,
+   "momentum": 1.016
+  },
+  "ratio_with_only_term": {
+   "drift": 1.006,
+   "to_own_median": 1.01,
+   "momentum": 1.004
+  }
+ }
+}

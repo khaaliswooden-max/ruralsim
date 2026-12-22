@@ -13,9 +13,6 @@ sys.path.insert(0, str(ROOT))
 from tools import mirror_cost_reports as mirror  # noqa: E402
 from tools.hospital import engine, panel, run_backtest, score, seal  # noqa: E402
 
-SEALED_NOW = not seal.UNSEAL.exists()
-sealed_only = pytest.mark.skipif(not SEALED_NOW, reason="the back-test has been unsealed")
-
 
 @pytest.fixture(scope="module")
 def dev():
@@ -33,8 +30,8 @@ def test_no_count_from_1_to_10_is_published(dev):
         assert not dev[c].between(1, 10).any(), c
 
 
-@sealed_only
-def test_seal_refuses(tmp_path):
+def test_seal_refuses(tmp_path, monkeypatch):
+    monkeypatch.setattr(seal, "UNSEAL", seal.REG / "absent.json")
     held = next(f"17{n}" for n in range(1300, 1400) if seal.held_out(f"17{n}"))
     seen = next(f"17{n}" for n in range(1300, 1400) if not seal.held_out(f"17{n}"))
     seal.check(seen, 2022)
@@ -49,8 +46,22 @@ def test_seal_refuses(tmp_path):
     pd.DataFrame({"ccn": [held], "file_year": [2015]}).to_csv(bad, index=False)
     with pytest.raises(seal.SealedError):
         panel.load(bad)
+    monkeypatch.setattr(sys, "argv", ["run_backtest.py", "--cache", str(tmp_path)])
+    with pytest.raises(seal.SealedError, match="registered, not run"):
+        run_backtest.main()
+
+
+def test_v1_ran_once_with_the_frozen_files_and_cannot_run_again(tmp_path):
+    assert seal.open_seal()["merge_commit"]  # the nine files still match the hashes named before the run
+    assert len((seal.REG / "RUN_STARTS.jsonl").read_text().splitlines()) == 1
     r = subprocess.run([sys.executable, str(ROOT / "tools/hospital/run_backtest.py"), "--cache", str(tmp_path)], capture_output=True, text=True)
-    assert r.returncode and "registered, not run" in r.stderr
+    assert r.returncode and "runs once" in r.stderr
+
+
+def test_published_verdicts_follow_the_registered_rule():
+    ch = json.loads((seal.REG / "RESULTS.json").read_text())["channels"]
+    assert {c: v["verdict"] for c, v in ch.items()} == {"operating_margin": "MISS", "days_cash_on_hand": "MISS", "acute_days": "PASS", "swing_days": "MISS"}
+    assert all(len(v["tests"]) == 10 and (v["verdict"] == "PASS") == all(v["tests"].values()) for v in ch.values())
 
 
 def test_unseal_needs_the_frozen_engine(tmp_path, monkeypatch):
