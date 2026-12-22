@@ -132,8 +132,27 @@ def test_v4_draws_north_up_and_builds_its_own_chrome():
     assert "RuralSim — {{COUNTY_NAME}} {{ST}} ({{FIPS}})" in TPL
     for old in ("#hud", "#scrub", "#note", "#disclose"):
         assert old in block
-    assert "Screening-grade" in block and "A GRAD company" in block
+    assert "Screening-grade" in block and bs.CREDIT in block and "A GRAD company" not in block
     assert "RuralSim, LLC" not in block                      # public naming rule (Dec 15 2026)
+
+
+def test_old_credit_is_swapped_in_a_current_viewer_and_repack_no_longer_skips_it():
+    three = bs.SITE_URL + bs.SHARED_VENDOR
+    now, _ = bs.upgrade_viewer(PILOT, three_base=three)
+    out = now.replace(bs.CREDIT, bs.OLD_CREDIT).replace(bs.GZ_OFF, bs.GZ_ON)     # a published v9 viewer
+    fixed, st = bs.upgrade_viewer(out, three_base=three)
+    assert st == "upgraded" and "GRAD company" not in fixed and fixed.count(bs.CREDIT) >= 2
+    assert bs.upgrade_viewer(fixed, three_base=three) == (fixed, "current")
+    import io, repack_viewers
+
+    class S3:
+        def __init__(self, h): self.h, self.put = h, None
+        def get_object(self, **k): return {"Body": io.BytesIO(self.h.encode())}
+        def put_object(self, **k): self.put = k["Body"].decode()
+    e = {"fips5": "01131", "dir": "x"}
+    s3 = S3(out)
+    assert repack_viewers.one(s3, "b", e, False)[1] == "repacked" and s3.put == fixed
+    assert repack_viewers.one(S3(fixed), "b", e, False)[1] == "current"
 
 
 def test_v7_five_views_change_presets_not_facts():
