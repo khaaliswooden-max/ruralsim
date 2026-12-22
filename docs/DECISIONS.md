@@ -850,3 +850,14 @@ First step of stage 2 of the evidence brief. `docs/RQLI_PROVENANCE.md` lists all
 - No engine value, card or ledger record changes here.
 
 *Invalidated by:* a change to the spec's indicator list or to a tag (rerun the generator).
+
+## D-133 (2026-12-22, evidence) — Water violation days are observed from SDWIS; an indicator known for under 90% of households is reported, not scored
+Stage 2, first source. `days_under_health_based_violation` was missing although the pilots' EPA violation files were already in the repository (D-015).
+- **Method.** `tools/build_water_violations.py` counts, per active community system and calendar year 2021 to 2025, the days covered by at least one health-based violation. Overlaps count once. A violation with no end date runs to its return-to-compliance date, or to the end of the window when EPA lists it as open. A household takes the five-year mean of the EPA service area it stands in. Inputs, URLs and sha256 are in `data/observed/water_<fips5>.json`.
+- **Coverage is thin:** 13% of synthetic households in Wilcox AL, 36% in Teton ID, 63% in Chautauqua KS and 17% in McDowell WV. The rest have a private well or a system EPA has not mapped, which this source cannot tell apart, so they have no value. A gap is never read as zero days.
+- **Coverage rule (design choice).** The score is a mean over the indicators a household has. Scoring an indicator for some households and not others would rank people by whether we hold their data. An indicator known for fewer than 90% of a county's households is therefore reported with its coverage and left out of the score. The 90% is a judgment, set before any card was rerun. **Consequence, stated plainly: this source changes no RQLI value and no card verdict.**
+- **What it does show.** Ten of McDowell's twenty active systems carry more than 1,400 violation days in the 1,826-day window, six of them every day.
+- Coverage is of synthetic households placed evenly over mapped buildings, not of people, so it is not the share of residents on public water. LIMITS says so.
+- Thurston NE is not built (D-420). The baseline cache key now carries a baseline version, so no old cached value can enter a new run.
+
+*Invalidated by:* EPA service areas that reach 90% of a pilot's households (the indicator then scores, by the same rule); a corrected SDWIS record; household placement by population instead of buildings.

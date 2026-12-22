@@ -59,8 +59,11 @@ def table(fips: str, n: int = 2000, seed: int = 0) -> dict[str, dict]:
     from tools.harness import engines, households, run_experiment
     hh = households.make_households(fips, n=n, seed=seed)
     vals, tags = engines.baseline_indicators(fips, run_experiment.get_net(fips), hh)
+    def cov(i):
+        c = i if i in vals else f"{i}__reported"   # under 90% coverage: reported, not scored (D-133)
+        return float(vals[c].notna().mean()) if c in vals else 0.0
     return {i: {"domain": d, "status": status(tags.get(i)), "tag": tags.get(i, ""),
-                "coverage": float(vals[i].notna().mean()) if i in vals else 0.0}
+                "coverage": cov(i), "scored": i in vals}
             for d, i in indicators()}
 
 
@@ -75,14 +78,16 @@ def render(tables: dict[str, dict]) -> str:
         c = [sum(v["status"] == s for v in t.values()) for s in STATUSES]
         L.append(f"| {PILOTS[f]} | " + " | ".join(map(str, c)) + " |")
     L += ["", "## The 21 indicators", "",
-          "Percentages are the share of synthetic households with a value.", "",
+          "Percentages are the share of synthetic households with a value. An indicator known for fewer than "
+          "90% of households is reported and kept out of the score (D-133).", "",
           "| Domain | Indicator | " + " | ".join(PILOTS[f] for f in tables) + " | Set at |",
           "|---|---|" + "---|" * (len(tables) + 1)]
     for d, i in indicators():
         cells = []
         for t in tables.values():
             v = t[i]
-            cells.append(v["status"] + (f" ({v['coverage']:.0%})" if v["status"] != "missing" else ""))
+            cells.append(v["status"] + ("" if v["status"] == "missing" else
+                                         f" ({v['coverage']:.0%}{'' if v['scored'] else ', not scored'})"))
         L.append(f"| {d} | `{i}` | " + " | ".join(cells) + f" | {code_line(i) or 'no line: never computed'} |")
     L += ["", "## What each tag says", ""]
     for d, i in indicators():

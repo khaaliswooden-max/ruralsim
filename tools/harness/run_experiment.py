@@ -49,7 +49,7 @@ def get_baseline(fips: str, seed: int, n: int = 2000):
     if key in _BASE:
         return _BASE[key]
     tm = "_d420" if households.tribal_mask(fips)[0] is not None else ""
-    p = CACHE / f"{fips}_s{seed}_n{n}_{households.MODEL}{tm}.pkl"  # model and tribal mask in the key (D-104, D-114)
+    p = CACHE / f"{fips}_s{seed}_n{n}_{households.MODEL}_{engines.BASELINE}{tm}.pkl"  # model, baseline, tribal mask in the key (D-104, D-114, D-133)
     if p.exists():
         try:
             with open(p, "rb") as f:
