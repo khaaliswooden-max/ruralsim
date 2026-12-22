@@ -900,3 +900,23 @@ Every "who loses access, and by how many minutes" answer depends on where househ
 - Every pilot has 2,000 households again. Travel times are computed with a faster search that returns the same minutes as the old one, to the last digit, in all four pilots.
 
 *Invalidated by:* the 2030 Census; a placement method with a smaller gap in the table above.
+
+## D-137 (2026-12-22, evidence) — Primary care and obstetric care get their own destinations, across county lines
+`minutes_to_primary_care` was a copy of the minutes to the county hospital, and `minutes_to_obstetric_care` was missing. `tools/build_care_destinations.py` builds both from CMS Provider of Services files (Q3 2026) and Census roads.
+- **Obstetric:** short-term and critical access hospitals that report obstetric care by their own staff. "Under arrangement" does not count, since it may be delivered elsewhere. **None of the four pilot hospitals reports it, so every obstetric trip leaves the county.**
+- **Primary:** Rural Health Clinics and FQHC sites. Private physician offices are in no public file with locations, so this is the nearest safety-net clinic, an upper bound on the nearest doctor.
+- **Result, minutes one way (median, and mean of the worst-off tenth of households):**
+
+| Pilot | County hospital | Nearest clinic | Nearest obstetric hospital |
+|---|---|---|---|
+| Wilcox AL | 22, 48 | 7, 31 | 52, 67 |
+| Teton ID | 10, 32 | 5, 20 | 41, 54 |
+| Chautauqua KS | 16, 41 | 5, 24 | 49, 62 |
+| McDowell WV | 21, 45 | 9, 24 | 48, 65 |
+
+- The old proxy overstated the trip to primary care by a factor of two to three and said nothing about birth.
+- **Placement of sites.** The Census geocoder matched most addresses. One it could not match stands at its town's centre and is marked so in the file (6 of 39 obstetric sites near Wilcox, 5 of 40 near McDowell); 33 clinics whose town is not in the Gazetteer are listed and not used.
+- **Limits.** The obstetric code is what the hospital reported at its last survey and may be stale: a unit can close before CMS records it. Speeds are assumed, with no traffic, weather or gravel penalty. The emergency indicator still uses only the hospital inside the county, on the OSM graph, so it is not comparable to the minute with these two, and it overstates the trip for anyone nearer a hospital across the line.
+- The files hold name, city, state and provider number. No street address, phone or person.
+
+*Invalidated by:* a newer CMS quarter (rebuild); a public list of obstetric unit closures with dates; a public physician-office location file.

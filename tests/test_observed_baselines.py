@@ -70,3 +70,34 @@ def test_outage_hours_match_the_filed_minutes_and_ambiguity_is_a_gap():
     assert len(apco) == 5 and np.allclose(v, apco.saidi_min_with_med.mean() / 60)
     # Chautauqua: the co-op and Evergy overlap on the map and the co-op files no reliability data
     assert np.isnan(engines.outage_hours("20019", households.make_households("20019", n=50))).mean() > 0.9
+
+
+def test_obstetric_and_clinic_filters():
+    from tools import build_care_destinations as C
+    h = {"PGM_TRMNTN_CD": "00", "PRVDR_CTGRY_SBTYP_CD": "11", "OB_SRVC_CD": "1"}
+    assert C.is_obstetric(h)
+    for k, v in (("PGM_TRMNTN_CD", "01"), ("PRVDR_CTGRY_SBTYP_CD", "04"), ("OB_SRVC_CD", "2"), ("OB_SRVC_CD", "0"),
+                 ("OB_SRVC_CD", "")):
+        assert not C.is_obstetric(h | {k: v}), (k, v)
+    assert C.is_clinic({"pgm_trmntn_cd": "00 ", "prvdr_type_id": "9"})
+    assert not C.is_clinic({"pgm_trmntn_cd": "07", "prvdr_type_id": "9"})
+
+
+def test_road_field_finds_the_nearest_source_and_fills_long_segments():
+    pytest.importorskip("scipy")
+    from tools import build_care_destinations as C
+    # one straight 10 km road at 60 km/h with vertices only at its ends; a clinic stands at x = 0
+    a, b, k = np.array([[0.0, 0.0]]), np.array([[10_000.0, 0.0]]), np.array([60.0])
+    xy, t = C.road_field([(a, b, k)], {"primary": np.array([[0.0, 0.0]]), "obstetric": np.empty((0, 2))},
+                         (-1, -1, 10_001, 1))
+    assert len(xy) > 90 and np.allclose(t["primary"], xy[:, 0] / 1000, atol=0.01)
+    assert np.isnan(t["obstetric"]).all()
+
+
+def test_no_pilot_hospital_is_an_obstetric_destination():
+    """All four pilot hospitals report no obstetric care, so every obstetric trip leaves the county."""
+    for f in ("01131", "16081", "20019", "54047"):
+        d = json.loads((ROOT / f"data/observed/care_{f}.json").read_text())
+        assert all(r["city"] not in ("CAMDEN", "DRIGGS", "SEDAN", "WELCH") for r in d["destinations"]
+                   if r["kind"] == "obstetric")
+        assert not {"street", "phone", "zip"} & set().union(*(r.keys() for r in d["destinations"]))

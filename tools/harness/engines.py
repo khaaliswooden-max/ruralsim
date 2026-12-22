@@ -26,7 +26,7 @@ def load_facilities(fips: str) -> dict:
 
 # ---------------------------------------------------------------- baselines
 
-BASELINE = "b4"          # part of the baseline-cache key; bump when any baseline indicator or household placement changes
+BASELINE = "b5"          # part of the baseline-cache key; bump when any baseline indicator or household placement changes
 STATES = {"01": "AL", "16": "ID", "20": "KS", "54": "WV"}   # the scored pilots
 MIN_COVERAGE = 0.90      # an indicator known for fewer households is reported, not scored (D-133)
 
@@ -83,6 +83,21 @@ def outage_hours(fips: str, hh: pd.DataFrame) -> np.ndarray:
     return out
 
 
+def care_minutes(fips: str, hh: pd.DataFrame) -> dict[str, np.ndarray]:
+    """Minutes to the nearest safety-net clinic ("primary") and to the nearest hospital that staffs
+    obstetric care ("obstetric"), in or out of the county, from data/observed/care_<fips5>.json:
+    the time at the nearest road point plus the way to it at 20 km/h over 1.4x the straight line
+    (assumed: people drive their lane; RoadNet.snap's walking pace would add 17 minutes per km)."""
+    from scipy.spatial import cKDTree
+    f = ROOT / "data" / "observed" / f"care_{fips}.json"
+    if not f.exists():
+        return {k: np.full(len(hh), np.nan) for k in ("primary", "obstetric")}
+    p = np.array(json.loads(f.read_text())["points"], dtype=float)   # x, y, primary, obstetric
+    d, i = cKDTree(p[:, :2]).query(hh[["x", "y"]].to_numpy())
+    lane = d * 1.4 / (20_000 / 60)
+    return {"primary": p[i, 2] + lane, "obstetric": p[i, 3] + lane}
+
+
 def violation_days(fips: str, hh: pd.DataFrame) -> np.ndarray:
     """Days per year under a health-based violation at each household's water system, mean of the
     five years in data/observed/water_<fips5>.json. NaN outside every mapped service area (a
@@ -127,9 +142,11 @@ def baseline_indicators(fips: str, net, hh: pd.DataFrame) -> tuple[pd.DataFrame,
     t_hosp = travel_minutes_to(net, hh, hosp)
     out["minutes_to_emergency_care"] = t_hosp
     tags["minutes_to_emergency_care"] = "derived (OSM road graph to observed hospital; speeds assumed)"
-    out["minutes_to_primary_care"] = t_hosp  # proxy: same destination set
-    tags["minutes_to_primary_care"] = "derived proxy (hospital used as primary-care destination; clinic layer not fetched)"
-    # obstetric care: no OB capability layer -> omit (do not fabricate)
+    care = care_minutes(fips, hh)
+    out["minutes_to_primary_care"] = care["primary"]
+    tags["minutes_to_primary_care"] = "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)"
+    out["minutes_to_obstetric_care"] = care["obstetric"]
+    tags["minutes_to_obstetric_care"] = "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)"
 
     t_school = travel_minutes_to(net, hh, schools)
     out["school_travel_minutes_one_way"] = t_school
