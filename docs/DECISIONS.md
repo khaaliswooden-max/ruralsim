@@ -939,3 +939,18 @@ Upload speed was a random number between 0.5 and 25 Mbps for every household. Th
 - The old placeholder made about 10% of Wilcox households fall under EXP-0002's 3 Mbps upload bar. The FCC data says about 42%. That card is rerun with the others.
 
 *Invalidated by:* a newer FCC as-of date (rebuild); measured speeds by place under a licence that allows reuse.
+
+## D-139 (2026-12-22, evidence) — Energy bills come from DOE LEAD; three more placeholders are withdrawn
+- **Energy.** Every household paid an assumed $220 a month. `tools/build_energy_costs.py` reads the DOE LEAD tool's 2022 county file (CC BY 4.0) and gives each household the mean bill of its county and income band. Tagged *derived*: LEAD is itself modelled from ACS and utility data.
+- **A choice inside the source.** LEAD's rows can be averaged two ways. We weight each row's bill by its homes; the other reading gives bills 4% to 24% lower.
+- **Withdrawn to missing:** income after essentials (an assumed 62% share for everyone) and supply interruption hours (no source). Neither has a public source by place, so neither is scored.
+- **Result.** No pilot indicator is assumed any more. Wilcox, Teton and McDowell: 2 observed, 10 derived, 1 definition, 8 missing. Chautauqua: 1, 10, 1, 9. The price is coverage: 6 or 7 of 9 domains are scored.
+
+*Invalidated by:* a newer LEAD release (rebuild); a public source for essentials spending or supply interruptions by county.
+
+## D-140 (2026-12-22, evidence) — A constraint nobody tested is not a pass, and county totals never depend on the sample
+- **Untested constraints.** Cards recorded constraints they have no model for as passed ("not modelled by this card"). They are now recorded as `not_tested`, and the ledger and the experiments page say so. Three to five of six constraints are untested on each live card. A card's verdict still rests on the constraints that were tested; it is now visible how few that is.
+- **Sample-size bug.** EXP-0007 took the county's homes as ten times the number of synthetic households, and EXP-0001 took emergency calls from the same number. EXP-0007 reported +16.7% at 686 households and +5.7% at 2,000. Both now read the county's real size (`engines.county_size`), and a test runs them at two sample sizes.
+- **Rerun.** All eight live cards were rerun at 20 seeds as new records (`experiments/RERUN_OBSERVED_BASELINES_2026-12-22.md`). One verdict changed: EXP-0002, met to not met. One same-day EXP-0007 record made before the fix is kept and superseded.
+
+*Invalidated by:* a model for any constraint now marked not tested; a card that needs a county total from another year.

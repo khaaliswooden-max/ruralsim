@@ -16,7 +16,9 @@ engine could not have failed is a failure.
 - [x] Stage 2 · synthetic households kept inside their county: 8% to 61% of them were not (D-135)
 - [x] Stage 2 · households placed by Census population instead of mapped buildings (D-136)
 - [x] Stage 2 · primary care and obstetric destinations separated from the nearest hospital (D-137)
-- [ ] Stage 2 · affected cards rerun as new ledger records; verdict changes reported
+- [x] Stage 2 · energy bills from DOE LEAD; essentials share and supply hours withdrawn to missing (D-139)
+- [x] Stage 2 · a constraint nobody tested is no longer recorded as passed; two cards no longer depend on sample size (D-140)
+- [x] Stage 2 · eight live cards rerun as new ledger records; one verdict changed, EXP-0002 met to not met (`experiments/RERUN_OBSERVED_BASELINES_2026-12-22.md`)
 - [ ] Stage 3 · CMS 2552-10 mirror: source, vintage, sha256, defects recorded
 - [ ] Stage 3 · hospital engine specified
 - [ ] Stage 3 · back-test pre-registered, held-out years sealed, bad engine shown to fail
@@ -46,3 +48,5 @@ Indicators per scored pilot (of 21), from `docs/RQLI_PROVENANCE.md`:
 | After care destinations (D-137): Chautauqua | 1 | 6 | 7 | 1 | 6 |
 | After FCC broadband (D-138): Wilcox, Teton, McDowell | 2 | 9 | 3 | 1 | 6 |
 | After FCC broadband (D-138): Chautauqua | 1 | 9 | 3 | 1 | 7 |
+| **End of stage 2 (D-139): Wilcox, Teton, McDowell** | 2 | 10 | 0 | 1 | 8 |
+| **End of stage 2 (D-139): Chautauqua** | 1 | 10 | 0 | 1 | 9 |
