@@ -10,7 +10,7 @@ engine could not have failed is a failure.
 - [x] Stage 1 · `test_publish_world.py` skips instead of ending the run (D-131)
 - [x] Stage 1 · LIMITS §7 corrected (D-131)
 - [x] Stage 2 · provenance table for the 21 RQLI indicators, with code lines (D-132)
-- [ ] Stage 2 · FCC broadband replaces assumed bandwidth
+- [x] Stage 2 · FCC broadband, all fixed technologies, replaces assumed bandwidth; broadband cost withdrawn to missing (D-138)
 - [x] Stage 2 · SDWIS replaces the missing water-violation indicator: known for 28% to 89% of households, so reported and not scored (D-133, D-136)
 - [x] Stage 2 · EIA-861 reliability replaces assumed outage hours: scored in two pilots, reported in Wilcox (58%), missing in Chautauqua; longest outage withdrawn to missing (D-134)
 - [x] Stage 2 · synthetic households kept inside their county: 8% to 61% of them were not (D-135)
@@ -44,3 +44,5 @@ Indicators per scored pilot (of 21), from `docs/RQLI_PROVENANCE.md`:
 | After EIA-861 (D-134): Chautauqua | 1 (not scored) | 5 | 7 | 1 | 7 |
 | After care destinations (D-137): Wilcox, Teton, McDowell | 2 | 6 | 7 | 1 | 5 |
 | After care destinations (D-137): Chautauqua | 1 | 6 | 7 | 1 | 6 |
+| After FCC broadband (D-138): Wilcox, Teton, McDowell | 2 | 9 | 3 | 1 | 6 |
+| After FCC broadband (D-138): Chautauqua | 1 | 9 | 3 | 1 | 7 |

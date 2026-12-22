@@ -8,10 +8,10 @@ Grade: **SPECULATIVE**. An observed input is not a validated result.
 
 | County | Observed | Derived | Assumed | Definition | Missing |
 |---|---|---|---|---|---|
-| Wilcox AL | 2 | 6 | 7 | 1 | 5 |
-| Teton ID | 2 | 6 | 7 | 1 | 5 |
-| Chautauqua KS | 1 | 6 | 7 | 1 | 6 |
-| McDowell WV | 2 | 6 | 7 | 1 | 5 |
+| Wilcox AL | 2 | 9 | 3 | 1 | 6 |
+| Teton ID | 2 | 9 | 3 | 1 | 6 |
+| Chautauqua KS | 1 | 9 | 3 | 1 | 7 |
+| McDowell WV | 2 | 9 | 3 | 1 | 6 |
 
 ## The 21 indicators
 
@@ -19,27 +19,27 @@ Percentages are the share of synthetic households with a value. An indicator kno
 
 | Domain | Indicator | Wilcox AL | Teton ID | Chautauqua KS | McDowell WV | Set at |
 |---|---|---|---|---|---|---|
-| care_access | `minutes_to_emergency_care` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:144 |
-| care_access | `minutes_to_primary_care` | derived (100%) | derived (100%) | derived (100%) | derived (99%) | tools/harness/engines.py:147 |
-| care_access | `minutes_to_obstetric_care` | derived (100%) | derived (100%) | derived (100%) | derived (99%) | tools/harness/engines.py:149 |
-| care_access | `ems_response_minutes_p90` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:157 |
-| power_reliability | `outage_hours_per_year` | observed (58%, not scored) | observed (100%) | missing | observed (100%) | tools/harness/engines.py:169 |
+| care_access | `minutes_to_emergency_care` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:171 |
+| care_access | `minutes_to_primary_care` | derived (100%) | derived (100%) | derived (100%) | derived (99%) | tools/harness/engines.py:174 |
+| care_access | `minutes_to_obstetric_care` | derived (100%) | derived (100%) | derived (100%) | derived (99%) | tools/harness/engines.py:176 |
+| care_access | `ems_response_minutes_p90` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:184 |
+| power_reliability | `outage_hours_per_year` | observed (58%, not scored) | observed (100%) | missing | observed (100%) | tools/harness/engines.py:193 |
 | power_reliability | `longest_outage_hours` | missing | missing | missing | missing | no line: never computed |
-| connectivity | `usable_download_mbps` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:164 |
-| connectivity | `usable_upload_mbps` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:163 |
-| connectivity | `broadband_cost_share_of_income` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:166 |
-| economic_security | `income_after_essentials` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:175 |
+| connectivity | `usable_download_mbps` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:188 |
+| connectivity | `usable_upload_mbps` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:189 |
+| connectivity | `broadband_cost_share_of_income` | missing | missing | missing | missing | no line: never computed |
+| economic_security | `income_after_essentials` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:199 |
 | economic_security | `jobs_reachable_within_45_min` | missing | missing | missing | missing | no line: never computed |
-| economic_security | `energy_cost_share_of_income` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:177 |
-| water | `days_under_health_based_violation` | observed (28%, not scored) | observed (28%, not scored) | observed (89%, not scored) | observed (33%, not scored) | tools/harness/engines.py:185 |
-| water | `supply_interruption_hours` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:187 |
+| economic_security | `energy_cost_share_of_income` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:201 |
+| water | `days_under_health_based_violation` | observed (28%, not scored) | observed (28%, not scored) | observed (89%, not scored) | observed (33%, not scored) | tools/harness/engines.py:209 |
+| water | `supply_interruption_hours` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:211 |
 | mobility | `minutes_to_grocery` | missing | missing | missing | missing | no line: never computed |
-| mobility | `detour_minutes_from_closed_or_posted_bridges` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:182 |
-| education_access | `school_travel_minutes_one_way` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:153 |
-| education_access | `household_can_do_remote_learning` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:191 |
+| mobility | `detour_minutes_from_closed_or_posted_bridges` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:206 |
+| education_access | `school_travel_minutes_one_way` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:180 |
+| education_access | `household_can_do_remote_learning` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:216 |
 | environment | `night_noise_dba_at_dwelling` | missing | missing | missing | missing | no line: never computed |
 | environment | `pm25_annual` | missing | missing | missing | missing | no line: never computed |
-| cost_burden | `change_in_utility_rates_and_local_taxes` | definition (100%) | definition (100%) | definition (100%) | definition (100%) | tools/harness/engines.py:196 |
+| cost_burden | `change_in_utility_rates_and_local_taxes` | definition (100%) | definition (100%) | definition (100%) | definition (100%) | tools/harness/engines.py:221 |
 
 ## What each tag says
 
@@ -50,9 +50,8 @@ Percentages are the share of synthetic households with a value. An indicator kno
 - `outage_hours_per_year` (Wilcox AL): observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county); known for 58% of households, so reported and not scored
 - `outage_hours_per_year` (Teton ID, McDowell WV): observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)
 - `outage_hours_per_year` (Chautauqua KS): missing (under 1% of households have a value: observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county))
-- `usable_download_mbps`: assumed (scaled from upload; FCC BDC layer not in pilot bundle)
-- `usable_upload_mbps`: assumed (uniform 0.5-25; FCC BDC layer not in pilot bundle)
-- `broadband_cost_share_of_income`: assumed ($80/mo plan over calibrated income)
+- `usable_download_mbps`: derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)
+- `usable_upload_mbps`: derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)
 - `income_after_essentials`: calibrated income minus assumed essentials share 0.62
 - `energy_cost_share_of_income`: assumed ($220/mo energy over calibrated income)
 - `days_under_health_based_violation` (Wilcox AL, Teton ID): observed (EPA SDWIS 2021-2025, by EPA service area); known for 28% of households, so reported and not scored
@@ -61,5 +60,5 @@ Percentages are the share of synthetic households with a value. An indicator kno
 - `supply_interruption_hours`: assumed placeholder
 - `detour_minutes_from_closed_or_posted_bridges`: derived (NBI poor bridges removed from OSM graph)
 - `school_travel_minutes_one_way`: derived (OSM road graph to observed schools)
-- `household_can_do_remote_learning`: derived from assumed bandwidth (25 Mbps threshold)
+- `household_can_do_remote_learning`: derived (FCC availability: a land-based offer of 25 Mbps or more)
 - `change_in_utility_rates_and_local_taxes`: baseline definition (0)

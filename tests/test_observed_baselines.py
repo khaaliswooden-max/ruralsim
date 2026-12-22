@@ -101,3 +101,32 @@ def test_no_pilot_hospital_is_an_obstetric_destination():
         assert all(r["city"] not in ("CAMDEN", "DRIGGS", "SEDAN", "WELCH") for r in d["destinations"]
                    if r["kind"] == "obstetric")
         assert not {"street", "phone", "zip"} & set().union(*(r.keys() for r in d["destinations"]))
+
+
+def bdc(*rows):
+    c = ["location_id", "technology", "max_advertised_download_speed", "max_advertised_upload_speed", "low_latency",
+         "business_residential_code", "h3_res8_id"]
+    return pd.DataFrame(rows, columns=c)
+
+
+def test_best_offer_ignores_satellite_and_business_only_but_keeps_the_location():
+    from tools import build_broadband as B
+    b = B.best_offers(bdc(("1", "61", "220", "20", "1", "X", "h"), ("2", "61", "220", "20", "1", "X", "h"),
+                          ("2", "10", "25", "3", "1", "R", "h"), ("2", "50", "1000", "1000", "1", "B", "h"),
+                          ("3", "71", "100", "20", "0", "X", "h"))).set_index("location_id")
+    assert b.loc["1", ["down", "up"]].tolist() == [0, 0]       # satellite only: no land-based offer
+    assert b.loc["2", ["down", "up"]].tolist() == [25, 3]      # fiber sold to businesses only does not count
+    assert b.loc["3", ["down", "up"]].tolist() == [0, 0]       # high latency does not count
+
+
+def test_small_hexagons_merge_until_no_count_is_ten_or_less():
+    pytest.importorskip("h3")
+    import h3
+    from tools import build_broadband as B
+    a = h3.latlng_to_cell(32.0, -87.3, 8)
+    kids = h3.cell_to_children(h3.cell_to_parent(a, 7), 8)
+    d = pd.DataFrame([(k, 25.0, 3.0) for k in kids for _ in range(2)] + [(a, 0.0, 0.0)] * 11,
+                     columns=["h3_res8_id", "down", "up"])
+    m = B.merge_small(d)
+    assert a in m and len(m[a]) == 13 and all(len(v) > 10 for v in m.values())
+    assert sum(map(len, m.values())) == len(d)
