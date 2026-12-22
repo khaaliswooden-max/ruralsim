@@ -150,7 +150,11 @@ def run_one_seed(card: dict, fips: str, seed: int) -> dict:
         "rqli_baseline": rqli.distribution_report(base_scores),
         "rqli_intervention": rqli.distribution_report(int_scores),
         "constraints": cons,
-        "constraints_passed": all(v["passed"] for v in cons.values()),
+        "constraints_passed": all(v["passed"] is not False for v in cons.values()),   # none broken; see not_tested
+        "constraints_not_tested": [k for k, v in cons.items() if v["passed"] is None],
+        "domains_scored": sorted(d["id"] for d in rqli.SPEC["domains"]
+                                 if any(i["id"] in base_vals and base_vals[i["id"]].notna().any() for i in d["indicators"])),
+        "baseline_version": engines.BASELINE,
         "provenance_floor": rqli.weakest_tag(list(tags.values()) + [card["provenance_floor"]]),
         "indicator_provenance": tags,
         "households_model": hh.attrs.get("provenance", {}).get("income_model"),
@@ -204,7 +208,7 @@ def run_card(card: dict, seeds: int, seed_offset: int = 0) -> dict:
                 "note": f"tribal land masked (D-420): {', '.join(nations)}; county ACS incomes still include "
                         "tribal-land households until LR-13 lands"}
             r["constraints_passed"] = False
-        elif not wod_ok:
+        elif not wod_ok:   # cannot happen when the card changes no household indicator
             r["constraints"]["worst_off_decile_not_worse_off"] = {
                 "passed": False, "note": "90% lower bound across seeds falls below baseline"}
             r["constraints_passed"] = False

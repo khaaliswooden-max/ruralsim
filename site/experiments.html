@@ -47,8 +47,9 @@
   details[open] summary { margin-bottom: 12px; }
   .cons { list-style: none; margin: 0 0 16px; padding: 0; }
   .cons li { display: flex; gap: 10px; padding: 3px 0; }
-  .cons .ok { color: var(--met); width: 3.4em; flex: none; }
-  .cons .no { color: var(--miss); width: 3.4em; flex: none; }
+  .cons .ok { color: var(--met); width: 5.2em; flex: none; }
+  .cons .no { color: var(--miss); width: 5.2em; flex: none; }
+  .cons .dim { width: 5.2em; flex: none; }
   table.rq { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
   table.rq th, table.rq td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--rule); }
   table.rq th:first-child, table.rq td:first-child { text-align: left; }
@@ -148,13 +149,18 @@ function chart(e) {
   </svg>`;
 }
 
+function held(e) {
+  const n = e.constraints.filter(c => c.passed === null).length, k = e.constraints.length;
+  return n ? `No protection for residents was broken, but this run could not test ${n} of the ${k}.` : 'Every protection for residents held.';
+}
+
 function why(e) {
   if (e.verdict === 'conditional') return '';
-  const failed = e.constraints.filter(c => !c.passed).map(c => c.name.toLowerCase());
+  const failed = e.constraints.filter(c => c.passed === false).map(c => c.name.toLowerCase());
   const [a, b] = e.interval90;
   const range = a === b ? `Every run landed at ${r(a)}${e.unit}`
                         : `The middle 90% of runs fell between ${r(a)}${e.unit} and ${r(b)}${e.unit}`;
-  if (e.verdict === 'met') return `${range}, ${a === b ? 'past' : 'entirely past'} the success line, and every protection for residents held.`;
+  if (e.verdict === 'met') return `${range}, ${a === b ? 'past' : 'entirely past'} the success line. ${held(e)}`;
   const parts = [];
   if (!e.criterion_cleared) parts.push(`${range}, which does not clear the success line`);
   if (failed.length) parts.push(`${e.criterion_cleared ? range + ', but ' : ''}it broke ${failed.length > 1 ? 'these protections' : 'this protection'} for residents: ${failed.join('; ')}`);
@@ -178,7 +184,7 @@ document.getElementById('list').innerHTML = exps.map(e => `
         : `<div class="label">${esc(e.label)}</div><div class="crit">Written in advance: ${esc(e.criterion)}</div>${chart(e)}<div class="sum">Average across runs: ${r(e.mean, 2)}${e.unit}</div>`}
       <details>
         <summary>Protections for residents and quality-of-life scores</summary>
-        <ul class="cons">${e.constraints.map(c => `<li><span class="${c.passed ? 'ok' : 'no'}">${c.passed ? 'Held' : 'Broken'}</span><span>${esc(c.name)}${c.passed ? '' : ` (in ${c.seeds_failed} of 20 runs)`}</span></li>`).join('')}</ul>
+        <ul class="cons">${e.constraints.map(c => `<li><span class="${c.passed ? 'ok' : c.passed === null ? 'dim' : 'no'}">${c.passed ? 'Held' : c.passed === null ? 'Not tested' : 'Broken'}</span><span>${esc(c.name)}${c.passed !== false ? '' : ` (in ${c.seeds_failed} of 20 runs)`}</span></li>`).join('')}</ul>
         <table class="rq">
           <thead><tr><th>Quality-of-life score</th><th>Low (10th pct.)</th><th>Median</th><th>High (90th pct.)</th><th>Worst-off tenth</th></tr></thead>
           <tbody>
@@ -201,7 +207,7 @@ try {
 // index table and verdict filter (kept in the URL as ?show=)
 const vLabel = { met: 'Cleared the bar', not_met: 'Fell short', conditional: 'Conditional' };
 document.getElementById('idx').innerHTML = exps.map(e => {
-  const cond = e.verdict === 'conditional', broken = e.constraints.filter(c => !c.passed).length;
+  const cond = e.verdict === 'conditional', broken = e.constraints.filter(c => c.passed === false).length;
   return `<tr data-v="${e.verdict}">
     <td><span class="tag ${e.verdict}">${vLabel[e.verdict]}</span></td>
     <td><a href="#${e.id}">${esc(e.title)}</a></td>

@@ -94,24 +94,24 @@ agency publications), and paid utility interconnection data (feeders).
   said "two of ten" until D-131). Two of them, EXP-0004 and EXP-0009, are withdrawn (D-421) and are never
   rerun. EXP-0011 to EXP-0014 run on the separate AI-infrastructure engine (`tools/engines/ai_infra`).
 - **Having an engine is not having evidence.** The seed-card engines are reduced-order and none has been
-  back-tested. Three of the four "met" verdicts could not have come out otherwise, given their assumed
-  parameters, and are not evidence for the hypothesis:
+  back-tested. Two of the three "met" verdicts (EXP-0003, EXP-0008) could not have come out otherwise, given
+  their assumed parameters, and are not evidence for the hypothesis:
   - EXP-0002 (telehealth): the cut in travel minutes is the assumed eligible-visit share (35%) times the
-    share of households above 3 Mbps upload, which is itself drawn from an assumed uniform range
-    (`apply_exp0002_telehealth` and `baseline_indicators` in `tools/harness/engines.py`).
+    share of households above 3 Mbps upload. That share was a random draw until D-138; with FCC offers the
+    verdict turned from met to not met (D-140). The 35% is still assumed.
   - EXP-0003 (battery): 8 MWh over an assumed 0.2 MW critical load is 40 hours of ride-through, against
     assumed outages with a 2-hour median.
   - EXP-0008 (microgrid): the assumed 0.5 MW generator is larger than the assumed 0.3 MW critical load, so
     no weather can make it fail.
 - Not modelled in the seed-card engines: feeder voltage (EXP-0007 reports it as indeterminate), robot
   dynamics (EXP-0005 is a mission-time count), and any household outage process.
-- Connectivity, outage, broadband-cost and energy-cost indicators are `assumed`
-  placeholders (FCC BDC and EIA reliability layers are not in the pilot bundle). Any
-  result depending on them carries provenance floor `assumed` and cannot be promoted
-  without sensitivity analysis (card schema rule).
-- Synthetic households sit on OSM building centroids; where OSM buildings are sparse
-  (e.g. Wilcox 13% of housing units), the synthetic population covers only mapped
-  settlement and under-represents dispersed rural households.
+- **No baseline indicator is assumed since D-139; the cost is coverage.** Eight or nine of 21 indicators are
+  missing per pilot and 6 or 7 of 9 domains are scored (`docs/RQLI_PROVENANCE.md`). *Derived* is not
+  *observed*: bandwidth is advertised, bills are modelled by DOE, travel speeds are assumed.
+- **Intervention parameters are still assumed** (eligible-visit share, battery and generator size, critical
+  load). Replacing the baseline did not touch them.
+- **Three to five of six constraints are not tested on each live card** (D-140). Before 2026-12-22 they were
+  recorded as passed.
 - Road travel times use assumed class speeds and the observed OSM graph; disconnected
   OSM subgraphs make some households honestly unreachable (reported as a share).
 - Screening runs (<20 seeds) are never findings; promotion-eligible runs (20 seeds)

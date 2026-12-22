@@ -1,0 +1,1873 @@
+{
+ "card_id": "EXP-0001",
+ "title": "EMS dispatch re-optimization",
+ "run_date": "2026-12-22T04:31:56",
+ "code_commit": "b440f1cc4300cb4b44035961660b120f718cfddf",
+ "households_model": "acs-quintiles-v2",
+ "mode": "promotion-eligible",
+ "seeds": 20,
+ "fidelity_tier": "B_pilot_3d",
+ "provenance_floor": "assumed",
+ "seed_results": [
+  {
+   "seed": 0,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 41.38453039009232,
+    "p90_intervention_min": 32.95515614960586,
+    "change_pct": -20.368418249599124,
+    "n_calls": 5833,
+    "unreachable_calls_baseline": 3,
+    "unreachable_calls_intervention": 2,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.0045725015878236245,
+    "p50": 0.08010857473260033,
+    "p90": 0.45688288273790356,
+    "mean": 0.17804750931460825,
+    "worst_off_decile_mean": 0.002102527337133976
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.0050244890037675705,
+    "p50": 0.09560342071391541,
+    "p90": 0.4652916700785257,
+    "mean": 0.18924174551643397,
+    "worst_off_decile_mean": 0.0025369516201858805
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0021 -> 0.0025 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 33% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 1,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 41.854901627717375,
+    "p90_intervention_min": 34.7893909010675,
+    "change_pct": -16.880963643146913,
+    "n_calls": 5795,
+    "unreachable_calls_baseline": 3,
+    "unreachable_calls_intervention": 6,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004522250379341139,
+    "p50": 0.06088226062747798,
+    "p90": 0.4595064154407187,
+    "mean": 0.1826882085187018,
+    "worst_off_decile_mean": 0.0019591324473798356
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004633015390928928,
+    "p50": 0.09606802310071091,
+    "p90": 0.4674313450509802,
+    "mean": 0.1921805847208857,
+    "worst_off_decile_mean": 0.0023943385034027108
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0020 -> 0.0024 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 33% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 2,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 42.08210898069644,
+    "p90_intervention_min": 40.748876799431315,
+    "change_pct": -3.1681686435361254,
+    "n_calls": 5772,
+    "unreachable_calls_baseline": 0,
+    "unreachable_calls_intervention": 0,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004537129709243882,
+    "p50": 0.06161366598526735,
+    "p90": 0.4675230779174243,
+    "mean": 0.18165543843439988,
+    "worst_off_decile_mean": 0.0019489499196439957
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004556809211079738,
+    "p50": 0.07520382060596233,
+    "p90": 0.468936972911498,
+    "mean": 0.1832559073332232,
+    "worst_off_decile_mean": 0.0020075270985070756
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0019 -> 0.0020 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 34% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 3,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 40.55630505897393,
+    "p90_intervention_min": 34.42891343444477,
+    "change_pct": -15.108357666259705,
+    "n_calls": 5669,
+    "unreachable_calls_baseline": 0,
+    "unreachable_calls_intervention": 0,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004250798281070954,
+    "p50": 0.08566887404626469,
+    "p90": 0.4593424301314044,
+    "mean": 0.18158080536139784,
+    "worst_off_decile_mean": 0.0019151423634162907
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.0046096425553782735,
+    "p50": 0.09838826268333367,
+    "p90": 0.4650382826219257,
+    "mean": 0.19029357223367366,
+    "worst_off_decile_mean": 0.0023920308814303287
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0019 -> 0.0024 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 32% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 4,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 42.22113198885248,
+    "p90_intervention_min": 35.30795015413242,
+    "change_pct": -16.373748189757972,
+    "n_calls": 5789,
+    "unreachable_calls_baseline": 6,
+    "unreachable_calls_intervention": 1,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.0045285756454869494,
+    "p50": 0.061369547712029085,
+    "p90": 0.46729334773157355,
+    "mean": 0.18124067677437797,
+    "worst_off_decile_mean": 0.0018806169106383127
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004639352025708972,
+    "p50": 0.09166332700565413,
+    "p90": 0.4724322808599474,
+    "mean": 0.19025603218674508,
+    "worst_off_decile_mean": 0.0021951013718407917
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0019 -> 0.0022 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 32% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 5,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 40.38175741756899,
+    "p90_intervention_min": 30.77481377109742,
+    "change_pct": -23.790305971903674,
+    "n_calls": 5792,
+    "unreachable_calls_baseline": 0,
+    "unreachable_calls_intervention": 0,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004242788211986101,
+    "p50": 0.04804362675241675,
+    "p90": 0.4738292155996785,
+    "mean": 0.17848990345979596,
+    "worst_off_decile_mean": 0.0018276650155568902
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004653832940343297,
+    "p50": 0.08114139476073332,
+    "p90": 0.47959932804044103,
+    "mean": 0.19217273021303674,
+    "worst_off_decile_mean": 0.002284728280174619
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0018 -> 0.0023 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 34% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 6,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 40.48598722140005,
+    "p90_intervention_min": 38.879374068972446,
+    "change_pct": -3.9683190720822625,
+    "n_calls": 5794,
+    "unreachable_calls_baseline": 0,
+    "unreachable_calls_intervention": 0,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004546308574854642,
+    "p50": 0.08076690768238223,
+    "p90": 0.47676345116087254,
+    "mean": 0.18784507199784944,
+    "worst_off_decile_mean": 0.002076258964110866
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004567438028050553,
+    "p50": 0.087568007033191,
+    "p90": 0.4782288306811746,
+    "mean": 0.1901292790105128,
+    "worst_off_decile_mean": 0.002204595944587315
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0021 -> 0.0022 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 32% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 7,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 41.00018790702378,
+    "p90_intervention_min": 35.56850947725738,
+    "change_pct": -13.247935453573604,
+    "n_calls": 5668,
+    "unreachable_calls_baseline": 0,
+    "unreachable_calls_intervention": 0,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004290242840282985,
+    "p50": 0.04980864391387642,
+    "p90": 0.45011663659079915,
+    "mean": 0.16855380319778043,
+    "worst_off_decile_mean": 0.0017620125403608215
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004608145236163006,
+    "p50": 0.07120101300380346,
+    "p90": 0.4584902589706311,
+    "mean": 0.17706271768924464,
+    "worst_off_decile_mean": 0.0020900222138888016
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0018 -> 0.0021 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 31% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 8,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 40.99338441553381,
+    "p90_intervention_min": 33.45490151686802,
+    "change_pct": -18.389510908031294,
+    "n_calls": 5780,
+    "unreachable_calls_baseline": 0,
+    "unreachable_calls_intervention": 0,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004473414554206315,
+    "p50": 0.09763647293665657,
+    "p90": 0.4730558044980924,
+    "mean": 0.18900797173021128,
+    "worst_off_decile_mean": 0.0017461691113634526
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.0046266017160948225,
+    "p50": 0.10704802822837993,
+    "p90": 0.47541822224023383,
+    "mean": 0.2003804625867714,
+    "worst_off_decile_mean": 0.0022058975472705254
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0017 -> 0.0022 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 34% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 9,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 41.39096396609928,
+    "p90_intervention_min": 38.20471434017833,
+    "change_pct": -7.697935299430587,
+    "n_calls": 5851,
+    "unreachable_calls_baseline": 2,
+    "unreachable_calls_intervention": 3,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004517208182388829,
+    "p50": 0.04781997158666219,
+    "p90": 0.4727645612066297,
+    "mean": 0.18068298759086718,
+    "worst_off_decile_mean": 0.0020526932746952587
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004575331122685906,
+    "p50": 0.0701853025945065,
+    "p90": 0.47448339864986305,
+    "mean": 0.18561347864196587,
+    "worst_off_decile_mean": 0.002272797340963162
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0021 -> 0.0023 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 32% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 10,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 39.712323251519024,
+    "p90_intervention_min": 29.965534087696238,
+    "change_pct": -24.543487677845604,
+    "n_calls": 5576,
+    "unreachable_calls_baseline": 0,
+    "unreachable_calls_intervention": 0,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004528716782581111,
+    "p50": 0.030185717645141733,
+    "p90": 0.4721979043167491,
+    "mean": 0.17290558410095952,
+    "worst_off_decile_mean": 0.002043461313907531
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004654396786914887,
+    "p50": 0.03232881386368038,
+    "p90": 0.4776992149734861,
+    "mean": 0.18491089755753742,
+    "worst_off_decile_mean": 0.0026033406775900847
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0020 -> 0.0026 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 33% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 11,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 41.39076396898399,
+    "p90_intervention_min": 28.472936629473075,
+    "change_pct": -31.20944409045177,
+    "n_calls": 5677,
+    "unreachable_calls_baseline": 0,
+    "unreachable_calls_intervention": 0,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.0045437258283299664,
+    "p50": 0.03238979983363137,
+    "p90": 0.44929078893607227,
+    "mean": 0.17053040269972314,
+    "worst_off_decile_mean": 0.0021197706100986057
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.00468016547597956,
+    "p50": 0.033485813484538864,
+    "p90": 0.46828610536698945,
+    "mean": 0.18464472412766333,
+    "worst_off_decile_mean": 0.002725707422263204
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0021 -> 0.0027 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 32% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 12,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 40.98920016597125,
+    "p90_intervention_min": 30.842933367627776,
+    "change_pct": -24.753512528323945,
+    "n_calls": 5802,
+    "unreachable_calls_baseline": 2,
+    "unreachable_calls_intervention": 2,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004102926391500451,
+    "p50": 0.025181348072357713,
+    "p90": 0.45530671549001245,
+    "mean": 0.1636519868679021,
+    "worst_off_decile_mean": 0.0016577326612524112
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004645748028562134,
+    "p50": 0.027887138575333453,
+    "p90": 0.46901273151726663,
+    "mean": 0.17550210372700195,
+    "worst_off_decile_mean": 0.0022466101075857077
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0017 -> 0.0022 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 34% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 13,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 41.79744082564722,
+    "p90_intervention_min": 38.50965825898466,
+    "change_pct": -7.865990122163547,
+    "n_calls": 5720,
+    "unreachable_calls_baseline": 2,
+    "unreachable_calls_intervention": 4,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004069528950815055,
+    "p50": 0.03331727505415333,
+    "p90": 0.46103207066228397,
+    "mean": 0.16936165715331242,
+    "worst_off_decile_mean": 0.0015237832801348575
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004409392563374171,
+    "p50": 0.03395969915518988,
+    "p90": 0.46474520960682053,
+    "mean": 0.17400785561960067,
+    "worst_off_decile_mean": 0.0017896919491916566
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0015 -> 0.0018 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 34% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 14,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 40.67893581046632,
+    "p90_intervention_min": 29.340358218890458,
+    "change_pct": -27.873338782521813,
+    "n_calls": 5756,
+    "unreachable_calls_baseline": 0,
+    "unreachable_calls_intervention": 0,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004540332177010421,
+    "p50": 0.09345902720503413,
+    "p90": 0.46514287469327886,
+    "mean": 0.18737280634394224,
+    "worst_off_decile_mean": 0.0020879051298098583
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.005437630752396333,
+    "p50": 0.10222809209619593,
+    "p90": 0.47388982699418786,
+    "mean": 0.20209830962483513,
+    "worst_off_decile_mean": 0.002614010817874647
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0021 -> 0.0026 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 31% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 15,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 41.08790434850267,
+    "p90_intervention_min": 35.231464255514844,
+    "change_pct": -14.253440728722019,
+    "n_calls": 5759,
+    "unreachable_calls_baseline": 4,
+    "unreachable_calls_intervention": 10,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.0045513444575853235,
+    "p50": 0.06919418586976762,
+    "p90": 0.46503017707288485,
+    "mean": 0.1783065341883743,
+    "worst_off_decile_mean": 0.001869117402729847
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.00463774965730592,
+    "p50": 0.09246570506182758,
+    "p90": 0.4699667651027461,
+    "mean": 0.1866401473010896,
+    "worst_off_decile_mean": 0.0022289659759465834
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0019 -> 0.0022 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 33% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 16,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 42.13499339881702,
+    "p90_intervention_min": 39.29211164712655,
+    "change_pct": -6.747080092743735,
+    "n_calls": 5719,
+    "unreachable_calls_baseline": 1,
+    "unreachable_calls_intervention": 2,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.00453124393143806,
+    "p50": 0.08555411954544168,
+    "p90": 0.4673411921518988,
+    "mean": 0.180070906348334,
+    "worst_off_decile_mean": 0.0020472705739299365
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004579388120148719,
+    "p50": 0.0918395076834867,
+    "p90": 0.4683923559644121,
+    "mean": 0.1845935408259268,
+    "worst_off_decile_mean": 0.0022561389738086986
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0020 -> 0.0023 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 31% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 17,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 40.4524063774229,
+    "p90_intervention_min": 32.34004932857515,
+    "change_pct": -20.05407780481357,
+    "n_calls": 5677,
+    "unreachable_calls_baseline": 0,
+    "unreachable_calls_intervention": 0,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.00438616964035513,
+    "p50": 0.08994006223430559,
+    "p90": 0.46669610910583803,
+    "mean": 0.18270843334826856,
+    "worst_off_decile_mean": 0.0017373071859521064
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004626800596138343,
+    "p50": 0.10750654422544699,
+    "p90": 0.47493469036147123,
+    "mean": 0.1933364630031778,
+    "worst_off_decile_mean": 0.0021105983243456133
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0017 -> 0.0021 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 34% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 18,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 41.17870594244157,
+    "p90_intervention_min": 35.127155057484764,
+    "change_pct": -14.695825782907047,
+    "n_calls": 5826,
+    "unreachable_calls_baseline": 0,
+    "unreachable_calls_intervention": 0,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.0043973785906175275,
+    "p50": 0.06871656506291948,
+    "p90": 0.46794526943386056,
+    "mean": 0.1809348912061043,
+    "worst_off_decile_mean": 0.0019675904539669946
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004603140896315491,
+    "p50": 0.08980632628356931,
+    "p90": 0.4697527485130654,
+    "mean": 0.19048199558394105,
+    "worst_off_decile_mean": 0.002393874577255597
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0020 -> 0.0024 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 34% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  },
+  {
+   "seed": 19,
+   "primary": {
+    "metric": "ems_response_minutes_p90",
+    "p90_baseline_min": 40.50629325865765,
+    "p90_intervention_min": 38.2169817926229,
+    "change_pct": -5.6517426845652885,
+    "n_calls": 5766,
+    "unreachable_calls_baseline": 0,
+    "unreachable_calls_intervention": 0,
+    "unreachable_note": "calls on disconnected OSM graph islands are excluded from p90, counted here"
+   },
+   "rqli_baseline": {
+    "n": 2000,
+    "p10": 0.004493548513421003,
+    "p50": 0.054022350024212046,
+    "p90": 0.46650940108912387,
+    "mean": 0.17316995985083286,
+    "worst_off_decile_mean": 0.0018347552778054152
+   },
+   "rqli_intervention": {
+    "n": 2000,
+    "p10": 0.004556805675885593,
+    "p50": 0.05743746393736548,
+    "p90": 0.46818098982806483,
+    "mean": 0.17632066034356614,
+    "worst_off_decile_mean": 0.0019829188637913386
+   },
+   "constraints": {
+    "no_loss_of_essential_service": {
+     "passed": true,
+     "note": "max per-household essential-domain score drop = 0.0000 (domains with data: care_access, power_reliability)"
+    },
+    "protect_lowest_income_quintile": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no rate model in this card"
+    },
+    "water_within_recharge": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no withdrawal model in this run (cards adding water load must supply one)"
+    },
+    "no_displacement": {
+     "passed": null,
+     "status": "not_tested",
+     "note": "no housing-cost channel in this card"
+    },
+    "worst_off_decile_not_worse_off": {
+     "passed": true,
+     "note": "baseline worst-decile 0.0018 -> 0.0020 (per-seed; 90% CI checked across seeds)"
+    },
+    "political_variables_excluded": {
+     "passed": true,
+     "note": "denylist clean on all indicator tables (files fenced at load time)"
+    }
+   },
+   "constraints_passed": true,
+   "constraints_not_tested": [
+    "protect_lowest_income_quintile",
+    "water_within_recharge",
+    "no_displacement"
+   ],
+   "domains_scored": [
+    "care_access",
+    "connectivity",
+    "cost_burden",
+    "economic_security",
+    "education_access",
+    "mobility",
+    "power_reliability"
+   ],
+   "baseline_version": "b7",
+   "provenance_floor": "assumed",
+   "indicator_provenance": {
+    "minutes_to_emergency_care": "derived (OSM road graph to observed hospital; speeds assumed)",
+    "minutes_to_primary_care": "derived (nearest Rural Health Clinic or FQHC site, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "minutes_to_obstetric_care": "derived (nearest hospital staffing obstetrics, CMS Q3 2026; TIGER roads; speeds assumed)",
+    "school_travel_minutes_one_way": "derived (OSM road graph to observed schools)",
+    "ems_response_minutes_p90": "derived approximation (aggregate p90 ratio applied per household)",
+    "usable_download_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "usable_upload_mbps": "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)",
+    "outage_hours_per_year": "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)",
+    "energy_cost_share_of_income": "derived (DOE LEAD 2022 county bill by income band over calibrated income)",
+    "detour_minutes_from_closed_or_posted_bridges": "derived (NBI poor bridges removed from OSM graph)",
+    "days_under_health_based_violation": "observed (EPA SDWIS 2021-2025, by EPA service area); known for 33% of households, so reported and not scored",
+    "household_can_do_remote_learning": "derived (FCC availability: a land-based offer of 25 Mbps or more)",
+    "change_in_utility_rates_and_local_taxes": "baseline definition (0)"
+   },
+   "households_model": "acs-quintiles-v2"
+  }
+ ],
+ "effect_summary": {
+  "effect_sizes": [
+   -20.368418249599124,
+   -16.880963643146913,
+   -3.1681686435361254,
+   -15.108357666259705,
+   -16.373748189757972,
+   -23.790305971903674,
+   -3.9683190720822625,
+   -13.247935453573604,
+   -18.389510908031294,
+   -7.697935299430587,
+   -24.543487677845604,
+   -31.20944409045177,
+   -24.753512528323945,
+   -7.865990122163547,
+   -27.873338782521813,
+   -14.253440728722019,
+   -6.747080092743735,
+   -20.05407780481357,
+   -14.695825782907047,
+   -5.6517426845652885
+  ],
+  "interval_90": [
+   -28.04014404791831,
+   -3.9283115506549553
+  ],
+  "worst_off_decile_delta_p05": 0.00012484899039578087
+ },
+ "constraints_passed_all_seeds": true,
+ "promoted": false,
+ "promotion_note": "promotion additionally requires full-physics confirmation; engines here are reduced-order",
+ "guardrails": {
+  "synthetic_population": true,
+  "no_address_level_records": true,
+  "political_variables_excluded": true,
+  "rqli_reported_as_distribution": true,
+  "negative_results_recorded": true
+ },
+ "status": "ran"
+}
