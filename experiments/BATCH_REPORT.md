@@ -3,6 +3,8 @@
 > **Withdrawn in part (2026-11-22, D-421):** the EXP-0004 and EXP-0009 sections are removed. Two runs withdrawn: they ran on Omaha and Winnebago reservation land without the nations' request.
 >
 > **Superseded in part (2026-11-21, D-104):** the RQLI tables below and EXP-0002's quintile shares came from the earlier SAIPE lognormal income model. See `RERUN_ACS_INCOMES_2026-11-21.md`. Verdicts, primary metrics and constraint results are unchanged.
+>
+> **Superseded in full for every live card (2026-12-22, D-133 to D-140):** all eight were rerun on observed and derived baselines, and the numbers below are kept only as the November 12 record. EXP-0002 (telehealth) went from met to not met, EXP-0007's figure was wrong before, and constraints nobody tested are no longer counted as passed. Current results: `RERUN_OBSERVED_BASELINES_2026-12-22.md` and `ledger/`.
 
 Run 2026-11-12, mode promotion-eligible (20 seeds) — BUT promotion additionally requires
 full-physics confirmation; all engines here are reduced-order with assumed device

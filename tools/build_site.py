@@ -194,7 +194,16 @@ VIEWER_VENDOR = "/vendor/viewer-v8/"     # v9 (D-074): places.js + detail.js
 # went out with the old credit; it is swapped in place, without a version bump, so no back-fill treats them as out of date.
 OLD_CREDIT = "RuralSim · A GRAD company"
 CREDIT = "RuralSim is built by the team behind Get Rural America Done."
+# D-215: the camera stopped drawing at 400 km, and a large county opens from further away than that, so its map was
+# blank. The line below follows the opening distance, and is added in place, without a version bump, like the credit.
+FIT_LINE = "  FIT.r = Math.max(sy * h / hv, sx * h / w) * 1.1 / (2 * Math.tan(camera.fov * Math.PI / 360));\n"
+FAR_LINE = ("  controls.maxDistance = FIT.r * 4; camera.far = Math.max(400000, FIT.r * 8); "
+            "camera.updateProjectionMatrix();   // D-215\n")
 _BLOCK_START = '<script type="importmap">'
+
+
+def needs_far_line(html: str) -> bool:
+    return FIT_LINE in html and FAR_LINE not in html
 
 
 def _script_block(html: str) -> tuple[int, int] | None:
@@ -233,6 +242,8 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
         block, status = new, "upgraded"
     if OLD_CREDIT in block:
         block, status = block.replace(OLD_CREDIT, CREDIT), "upgraded"
+    if needs_far_line(block):
+        block, status = block.replace(FIT_LINE, FIT_LINE + FAR_LINE, 1), "upgraded"
     if three_base:
         base = three_base if three_base.endswith("/") else three_base + "/"
         block = (block.replace('"./vendor/three.module.js"', f'"{base}three.module.js"')

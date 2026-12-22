@@ -155,6 +155,27 @@ def test_old_credit_is_swapped_in_a_current_viewer_and_repack_no_longer_skips_it
     assert repack_viewers.one(S3(fixed), "b", e, False)[1] == "current"
 
 
+def test_camera_reaches_the_opening_distance_and_published_viewers_get_the_line_in_place():
+    # D-215: North Slope opens 765 km up and Los Angeles 475 km on a phone; the camera stopped drawing at 400 km
+    assert TPL.count(bs.FIT_LINE + bs.FAR_LINE) == 1
+    three = bs.SITE_URL + bs.SHARED_VENDOR
+    now, _ = bs.upgrade_viewer(PILOT, three_base=three)
+    out = now.replace(bs.FAR_LINE, "").replace(bs.GZ_OFF, bs.GZ_ON)     # a v9 viewer published before D-215
+    assert bs.VIEWER_CURRENT in out and bs.needs_far_line(out)
+    fixed, st = bs.upgrade_viewer(out, three_base=three)
+    assert st == "upgraded" and fixed == now.replace(bs.GZ_OFF, bs.GZ_ON)
+    assert bs.upgrade_viewer(fixed, three_base=three) == (fixed, "current")
+    import io, repack_viewers
+
+    class S3:
+        def __init__(self, h): self.h, self.put = h, None
+        def get_object(self, **k): return {"Body": io.BytesIO(self.h.encode())}
+        def put_object(self, **k): self.put = k["Body"].decode()
+    e, s3 = {"fips5": "02185", "dir": "x"}, S3(out)
+    assert repack_viewers.one(s3, "b", e, False)[1] == "repacked" and s3.put == fixed
+    assert repack_viewers.one(S3(fixed), "b", e, False)[1] == "current"
+
+
 def test_v7_five_views_change_presets_not_facts():
     # D-070 step 2: five views, carried in the link; a view picks layers, label order and card order only
     mod = (REPO / "site" / bs.VIEWER_VENDOR.strip("/") / "places.js").read_text()
