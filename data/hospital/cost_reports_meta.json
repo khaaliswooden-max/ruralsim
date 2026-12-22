@@ -1,0 +1,186 @@
+{
+ "source": "CMS Healthcare Cost Report Information System, hospital Form CMS-2552-10",
+ "retrieved": "2026-12-22",
+ "license": "public domain (U.S. CMS)",
+ "seal": {
+  "years": "file year 2023 and later",
+  "hospitals": "sha256('ruralsim-cah-v1:' + ccn) mod 10 < 3"
+ },
+ "files": [
+  {
+   "year": 2011,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2011.zip",
+   "bytes": 136911382,
+   "sha256": "80a5364cfb976b0f8500c23b891fdc07719e8efb399b262de21886a995a76256",
+   "last_modified": "Mon, 05 Oct 2026 23:47:58 GMT",
+   "sealed": false,
+   "reports_kept": 953,
+   "reports_refused_held_out": 387
+  },
+  {
+   "year": 2012,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2012.zip",
+   "bytes": 139153577,
+   "sha256": "6bd2f78e4c4229ebccf788cb1f3da6c25ce9d4aa3f70d99b5077f280c50c2f6c",
+   "last_modified": "Mon, 05 Oct 2026 23:48:08 GMT",
+   "sealed": false,
+   "reports_kept": 959,
+   "reports_refused_held_out": 391
+  },
+  {
+   "year": 2013,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2013.zip",
+   "bytes": 140955634,
+   "sha256": "6693b8174b9d6d10c3dab75f7bdaad829c33b9feabea6367d02827a233163951",
+   "last_modified": "Mon, 05 Oct 2026 23:48:19 GMT",
+   "sealed": false,
+   "reports_kept": 960,
+   "reports_refused_held_out": 390
+  },
+  {
+   "year": 2014,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2014.zip",
+   "bytes": 139663440,
+   "sha256": "9608b4a65830a25b423a7a68f44b53dc3fc35c1cc163309a1530b7fb1bb20662",
+   "last_modified": "Mon, 05 Oct 2026 23:48:27 GMT",
+   "sealed": false,
+   "reports_kept": 966,
+   "reports_refused_held_out": 390
+  },
+  {
+   "year": 2015,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2015.zip",
+   "bytes": 139591078,
+   "sha256": "45e2fe181aa3dc648fc7ea169ea7c72c25127ddbda699b8b148cf99b968ba367",
+   "last_modified": "Mon, 05 Oct 2026 23:48:40 GMT",
+   "sealed": false,
+   "reports_kept": 973,
+   "reports_refused_held_out": 393
+  },
+  {
+   "year": 2016,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2016.zip",
+   "bytes": 139117658,
+   "sha256": "f1215113d3458437ac973c14d2250fe6a19406efd9bb5d63d76258cff4693daf",
+   "last_modified": "Mon, 05 Oct 2026 23:48:43 GMT",
+   "sealed": false,
+   "reports_kept": 967,
+   "reports_refused_held_out": 390
+  },
+  {
+   "year": 2017,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2017.zip",
+   "bytes": 139098891,
+   "sha256": "b3f66b7188b2dfb08e4d8ead4a3004cf5db8e144b54eebabb6f2b551ccdb45cb",
+   "last_modified": "Mon, 05 Oct 2026 23:48:56 GMT",
+   "sealed": false,
+   "reports_kept": 964,
+   "reports_refused_held_out": 392
+  },
+  {
+   "year": 2018,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2018.zip",
+   "bytes": 139460292,
+   "sha256": "2a3e60f4e4e88410d90df790e6d2c1d0f23d7883eba57be1ce32b22dacbc373a",
+   "last_modified": "Mon, 05 Oct 2026 23:49:10 GMT",
+   "sealed": false,
+   "reports_kept": 976,
+   "reports_refused_held_out": 391
+  },
+  {
+   "year": 2019,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2019.zip",
+   "bytes": 138909879,
+   "sha256": "a1b7f2048034d1c00a6b366d87f1ea57a73867f8778091d4bbafaa43c0cf2012",
+   "last_modified": "Mon, 05 Oct 2026 23:49:12 GMT",
+   "sealed": false,
+   "reports_kept": 986,
+   "reports_refused_held_out": 392
+  },
+  {
+   "year": 2020,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2020.zip",
+   "bytes": 137366306,
+   "sha256": "90a42362736f9ab479a8907474ce93ced20929fa72ce69a59125eebef1eb522d",
+   "last_modified": "Mon, 05 Oct 2026 23:49:31 GMT",
+   "sealed": false,
+   "reports_kept": 984,
+   "reports_refused_held_out": 391
+  },
+  {
+   "year": 2021,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2021.zip",
+   "bytes": 136901310,
+   "sha256": "7f00467c060c24f79833352530255ad751b5138bcdf0eb8304e5875e5bcd4275",
+   "last_modified": "Mon, 05 Oct 2026 23:49:29 GMT",
+   "sealed": false,
+   "reports_kept": 986,
+   "reports_refused_held_out": 389
+  },
+  {
+   "year": 2022,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2022.zip",
+   "bytes": 136452978,
+   "sha256": "02b0ba92cb36cf8fc996779e0b8406164d3a74fd15305c515697592f82974415",
+   "last_modified": "Mon, 05 Oct 2026 23:49:47 GMT",
+   "sealed": false,
+   "reports_kept": 982,
+   "reports_refused_held_out": 386
+  },
+  {
+   "year": 2023,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2023.zip",
+   "bytes": 136799140,
+   "sha256": "fff18bb36d8b448fc7ea5961415307255fe602e0344b8d44b1f7df75b9a6c321",
+   "last_modified": "Mon, 05 Oct 2026 23:49:50 GMT",
+   "sealed": true
+  },
+  {
+   "year": 2024,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2024.zip",
+   "bytes": 135705434,
+   "sha256": "291749abb7dca4d20aa93e7a5f6c560c4052206a626b8755963a7891b0dc8af2",
+   "last_modified": "Mon, 05 Oct 2026 23:50:08 GMT",
+   "sealed": true
+  },
+  {
+   "year": 2025,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2025.zip",
+   "bytes": 83547522,
+   "sha256": "6c6bfd9dfcd0ea76e7fa9628df2f22a2239e7930a109f887e297cf333b832bba",
+   "last_modified": "Mon, 05 Oct 2026 23:50:02 GMT",
+   "sealed": true
+  },
+  {
+   "year": 2026,
+   "url": "https://downloads.cms.gov/files/hcris/hosp10fy2026.zip",
+   "bytes": 302360,
+   "sha256": "51f55f9ebd934dacd09390b3f06e6a0deb417c81b773828441cb3a7ccda400d5",
+   "last_modified": "Mon, 05 Oct 2026 23:50:02 GMT",
+   "sealed": true
+  }
+ ],
+ "fields": {
+  "net_patient_revenue": "G300000 00300 00100",
+  "operating_expense": "G300000 00400 00100",
+  "contributions": "G300000 00600 00100",
+  "investment_income": "G300000 00700 00100",
+  "government_appropriations": "G300000 02300 00100",
+  "covid_phe_funding": "G300000 02450 00100",
+  "other_income_total": "G300000 02500 00100",
+  "other_expense_total": "G300000 02800 00100",
+  "net_income": "G300000 02900 00100",
+  "cash": "G000000 00100 00100",
+  "temporary_investments": "G000000 00200 00100",
+  "investments": "G000000 03100 00100",
+  "total_assets": "G000000 03600 00100",
+  "depreciation": "A700003 00300 00900",
+  "beds": "S300001 01400 00200",
+  "acute_days": "S300001 00100 00800",
+  "swing_snf_days": "S300001 00500 00800",
+  "swing_nf_days": "S300001 00600 00800",
+  "nursery_days": "S300001 01300 00800",
+  "labor_delivery_cost": "A000000 05200 00700",
+  "salaries": "A000000 20000 00100"
+ }
+}

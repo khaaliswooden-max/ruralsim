@@ -1,0 +1,63 @@
+# Critical Access Hospital engine, v1 (D-212). Design record for tools/hospital/.
+# STATUS: built and fitted on development hospitals and years only. Not back-tested. Every output is SPECULATIVE.
+# Two parts, and the back-test covers only the first:
+#   A. forecast  - next fiscal year's level of four channels, for one hospital. To be tested by validation/backtest/cah_v1.
+#   B. scenario  - what losing a service line does to money and to residents' travel. SPECIFIED, NOT TESTED.
+version: hospital-v1
+unit: one Critical Access Hospital (CMS number ending 1300-1399), one fiscal year
+source: CMS Form 2552-10 cost reports (data/hospital/cost_reports_meta.json); worksheet, line and column per field are in that file
+
+forecast:
+  form: "next = last + sum(b * x), clipped to the channel's range; b minimises absolute error"
+  interval: "80%: forecast plus the 10th and 90th percentile of past out-of-year errors, scaled by the hospital's own past year-to-year moves and level"
+  channels:
+    operating_margin:
+      unit: percent of operating revenue, clipped to -50..50
+      definition: >-
+        (R - G-3 line 4) / R, where R = G-3 line 3 + line 25, less contributions (line 6), investment income (line 7),
+        government appropriations (line 23) and COVID-19 PHE funding (line 24.50). Other expense (line 28) is not
+        subtracted, and relief money written on other lines is not found
+      drivers:
+        to_own_mean: a single year is noisy; hospitals return toward their own 5-year mean
+        to_own_median: the same, robust to one odd year
+        to_typical: slow pull toward the median hospital
+        cost_growth: cost-based payment follows cost, but only the Medicare share of it
+        shift: common yearly drift
+    days_cash_on_hand:
+      unit: days, clipped to 0..730
+      definition: "(G col 1 lines 1 + 2 + 31) / ((G-3 line 4 - A-7 part III line 3 col 9 depreciation) / days in period)"
+      drivers:
+        cash_flow: net income plus depreciation, as days of expense
+        covid_burn: relief money on hand is repaid or spent
+        dilution: the same cash covers fewer days when costs grow
+        to_own_mean: return toward own history
+        to_own_median: the same, robust
+        shift: common yearly drift
+    acute_days:
+      unit: days per 365, S-3 part I line 1 col 8 (swing-bed, nursery and intensive-care days excluded)
+      drivers: {drift: proportional yearly decline, to_own_mean: return to own history, to_own_median: the same, momentum: last year's change}
+    swing_days:
+      unit: days per 365, S-3 part I lines 5 + 6 col 8
+      drivers: {drift: proportional yearly decline, to_own_median: return to own history, momentum: last year's change}
+
+scenario:   # stage 5 implements this; no code exists yet
+  service_lines: [obstetrics, emergency, inpatient_acute, surgery]
+  residents_travel_time:
+    method: >-
+      Synthetic households (D-136), TIGER roads and CMS service flags (D-137). Minutes to the nearest hospital
+      offering the line, before and after this hospital stops offering it. Destinations across county lines count.
+    outputs_in_this_order: [worst-off tenth mean minutes added, share of residents pushed past 30 and 60 minutes, median minutes added, who is unreachable]
+    assumed: [road speeds by class, residents go to the nearest hospital offering the line, receiving hospitals have room]
+    not_modelled: [bypass of the local hospital, weather, ambulance availability, receiving-hospital capacity]
+  hospital_finances:
+    method: "change in operating income, dollars a year = -(line revenue) + (1 - F) * (line cost) + M * 0.9898 * F * (line cost)"
+    terms:
+      line_revenue: worksheet C charges times the hospital's own revenue-to-charge ratio
+      line_cost: worksheet B part I, column 26
+      F: "share of the line's cost that stays (overhead, standby staff). ASSUMED 0.4 to 0.8, always shown as a range"
+      M: "Medicare share of days, S-3 line 1 col 6 / col 8. Recomputed after the line closes. Stranded cost is re-spread onto cost-based payment. A poor proxy outside inpatient care"
+      "0.9898": 101% of cost less the 2% sequester
+    known_gap: Medicaid payment methods differ by state and are not modelled
+  evidence: >-
+    None. No public file records where residents went after a closure, and closures are too few to test the
+    margin response (pre-registration section 7). The scenario view must say so beside every number.

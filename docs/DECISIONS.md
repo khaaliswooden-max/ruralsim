@@ -954,3 +954,14 @@ Upload speed was a random number between 0.5 and 25 Mbps for every household. Th
 - **Rerun.** All eight live cards were rerun at 20 seeds as new records (`experiments/RERUN_OBSERVED_BASELINES_2026-12-22.md`). One verdict changed: EXP-0002, met to not met. One same-day EXP-0007 record made before the fix is kept and superseded.
 
 *Invalidated by:* a model for any constraint now marked not tested; a card that needs a county total from another year.
+
+## D-212 (2026-12-22, evidence) — Hospital back-test v1 registered: one-year forecasts for Critical Access Hospitals, sealed years and hospitals, not run
+- **Purpose.** The first RuralSim channel that can be tested on more than 1,000 real units. `validation/backtest/cah_v1/PREREGISTRATION.md` fixes the data, engine, exclusions, ten tests and wording before any held-out outcome is opened.
+- **Data.** CMS Form 2552-10 cost reports, mirrored with source, vintage and sha256 (`tools/mirror_cost_reports.py`). Years from FY2023 and a hashed 30% of hospitals are sealed; loader and CI refuse them.
+- **Four channels:** operating margin, days cash on hand, acute days, swing-bed days. Each must beat last year's value by 3% beyond chance, in both years and at hospitals never seen; beat a one-line rule (half last year, half own average) beyond chance; cover 75% to 85% overall and 70% to 90% in each year and for steady and volatile hospitals; and fail no state, size or ownership group.
+- **Service-line loss is specified, not tested.** No public file records where residents went, and closures are too few to test the money. It stays SPECULATIVE whatever this back-test says.
+- **It can fail.** Twelve of thirteen bad or unlucky synthetic engines fail in all 200 trials; the other fails in 94%. In rehearsal on past years 3 of 28 channel-and-pair cases would have passed. The registered expectation is that all four channels most likely miss.
+- **Reviewed before registration** by an agent that had not written it: twelve findings, five fixed in code, the rest disclosed (`validation/backtest/cah_v1/REVIEW.md`).
+- **Runs only after Khaalis merges the pull request**, once, with the frozen files named by hash.
+
+*Invalidated by:* a CMS form change that moves the lines used; a finding that a sealed row was read before the run.
