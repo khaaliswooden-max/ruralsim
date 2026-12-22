@@ -163,3 +163,12 @@ agency publications), and paid utility interconnection data (feeders).
   Project 58000 rule (effective 2027-01-06) without reading 16 TAC 25.194, which decides which
   loads it covers.
 - **County screen (D-128).** The screen's site rate runs from the county plus the lowest school district to every unit that could cover a site, because which units cover a parcel is not public without parcel data. Agreement counts are what the Comptroller's registries list; a county's own unregistered agreements are not seen. The screen shows revenue bounds only: no service costs, no net figure, no jobs.
+
+## 9. Hospital engine limits (D-212, 2026-12-22)
+
+- **Not back-tested.** `tools/hospital/` is registered against sealed years and has not been scored. Treat every output as
+  SPECULATIVE.
+- **It forecasts; it does not explain.** A good forecast of next year's margin is not evidence about what closing a service
+  line would do. That scenario is specified and has no test.
+- **Survivors only.** A hospital that closes or converts files no full-year report, so the worst outcomes never enter an error score.
+- **The data are what hospitals filed.** Most reports are settled without audit, and definitions of cash and investments vary by hospital.
