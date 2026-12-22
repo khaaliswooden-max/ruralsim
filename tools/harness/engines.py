@@ -26,6 +26,42 @@ def load_facilities(fips: str) -> dict:
 
 # ---------------------------------------------------------------- baselines
 
+BASELINE = "b1"          # part of the baseline-cache key; bump when any baseline indicator changes
+MIN_COVERAGE = 0.90      # an indicator known for fewer households is reported, not scored (D-133)
+
+
+def settle(out: pd.DataFrame, tags: dict) -> tuple[pd.DataFrame, dict]:
+    """Keep a thinly covered indicator out of the score. Scoring it for some households and not
+    others would rank people by whether we have their data; its values stay under `<id>__reported`."""
+    for ind in list(tags):
+        if ind not in out:
+            continue
+        c = float(out[ind].notna().mean())
+        if c == 0:
+            del out[ind]
+            tags[ind] = f"missing (no household has a value: {tags[ind]})"
+        elif c < MIN_COVERAGE:
+            out = out.rename(columns={ind: f"{ind}__reported"})
+            tags[ind] += f"; known for {c:.0%} of households, so reported and not scored"
+    return out, tags
+
+
+def violation_days(fips: str, hh: pd.DataFrame) -> np.ndarray:
+    """Days per year under a health-based violation at each household's water system, mean of the
+    five years in data/observed/water_<fips5>.json. NaN outside every mapped service area (a
+    private well, or a system EPA has not mapped). Where areas overlap, the smallest one."""
+    from shapely import contains_xy
+    from shapely.geometry import shape
+    out = np.full(len(hh), np.nan)
+    f = ROOT / "data" / "observed" / f"water_{fips}.json"
+    if not f.exists():
+        return out
+    sys_ = [(shape(s["area"]), np.mean(list(s["days_by_year"].values())))
+            for s in json.loads(f.read_text())["systems"].values() if s["area"]]
+    for g, d in sorted(sys_, key=lambda t: -t[0].area):
+        out[contains_xy(g, hh["x"].to_numpy(), hh["y"].to_numpy())] = d
+    return out
+
 def travel_minutes_to(net, hh: pd.DataFrame, targets: list[list[float]]) -> np.ndarray:
     """Minutes from each household to the nearest target over the road graph."""
     if not targets:
@@ -106,7 +142,8 @@ def baseline_indicators(fips: str, net, hh: pd.DataFrame) -> tuple[pd.DataFrame,
     out["detour_minutes_from_closed_or_posted_bridges"] = det
     tags["detour_minutes_from_closed_or_posted_bridges"] = "derived (NBI poor bridges removed from OSM graph)"
 
-    # water: SDWIS violation day counts not fetched -> omit days_under_health_based_violation
+    out["days_under_health_based_violation"] = violation_days(fips, hh)
+    tags["days_under_health_based_violation"] = "observed (EPA SDWIS 2021-2025, by EPA service area)"
     out["supply_interruption_hours"] = 6.0
     tags["supply_interruption_hours"] = "assumed placeholder"
 
@@ -119,7 +156,7 @@ def baseline_indicators(fips: str, net, hh: pd.DataFrame) -> tuple[pd.DataFrame,
     out["change_in_utility_rates_and_local_taxes"] = 0.0
     tags["change_in_utility_rates_and_local_taxes"] = "baseline definition (0)"
 
-    return out, tags
+    return settle(out, tags)
 
 
 def bridge_detour_minutes(fips: str, net, hh: pd.DataFrame, hosp, sample: int = 200) -> np.ndarray:

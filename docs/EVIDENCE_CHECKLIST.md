@@ -11,7 +11,7 @@ engine could not have failed is a failure.
 - [x] Stage 1 · LIMITS §7 corrected (D-131)
 - [x] Stage 2 · provenance table for the 21 RQLI indicators, with code lines (D-132)
 - [ ] Stage 2 · FCC broadband replaces assumed bandwidth
-- [ ] Stage 2 · SDWIS replaces the missing water-violation indicator
+- [x] Stage 2 · SDWIS replaces the missing water-violation indicator: observed for 13% to 63% of households, so reported and not scored (D-133)
 - [ ] Stage 2 · EIA-861 reliability replaces assumed outage hours
 - [ ] Stage 2 · primary care and obstetric destinations separated from the nearest hospital
 - [ ] Stage 2 · affected cards rerun as new ledger records; verdict changes reported
@@ -37,3 +37,4 @@ Indicators per scored pilot (of 21), from `docs/RQLI_PROVENANCE.md`:
 | | Observed | Derived | Assumed | Definition | Missing |
 |---|---|---|---|---|---|
 | Before stage 2 | 0 | 5 | 9 | 1 | 6 |
+| After SDWIS (D-133) | 1 (not scored) | 5 | 9 | 1 | 5 |
