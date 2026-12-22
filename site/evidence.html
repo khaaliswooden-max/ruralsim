@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>County evidence · RuralSim</title>
+<meta name="description" content="Every county number with its source, how it was made and whether it has been tested, and what happens to drive times if the hospital cuts a service.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+<style>
+  .picks { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: end; margin: 20px 0 0; }
+  .picks fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .picks legend { font: 14px/1 var(--sans); color: var(--dim); padding: 0; margin-bottom: 7px; }
+  .seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: var(--w, 130px); gap: 2px; padding: 2px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet-2); }
+  #views { --w: 214px; }  /* set widths, so the web font arriving moves nothing */
+  .seg button { font: 500 14.5px/1.2 var(--sans); color: var(--ink); background: none; border: 0; border-radius: 4px; padding: 9px 8px; min-height: 38px; cursor: pointer; }
+  .seg button:hover { background: var(--hover); }
+  .seg button[aria-pressed="true"] { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--water); }
+  .seg small { display: block; font-size: 12px; font-weight: 400; color: var(--dim); margin-top: 2px; }
+  .pagehead .two { max-width: 1040px; } @media (min-width: 1000px) { .two span { display: block; } }  /* line breaks do not depend on the font */
+  #view { min-height: 100vh; display: flow-root; }  /* the footer starts below the fold, so loading data never moves it (CLS 0) */
+  .headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 30px 0 0; }
+  .headline h2 { font-size: 24px; }
+  .headline a { font-size: 14px; }
+
+  /* the 21 numbers as 21 squares: solid = a public record, lighter = calculated, open = nobody publishes it */
+  .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 24px; margin-top: 18px; }
+  .strip .grp { font: 14px/1.35 var(--sans); color: var(--dim); }
+  .strip b { display: block; color: var(--ink); font: 650 24px/1.15 var(--sans); }
+  .sq { display: flex; gap: 3px; margin-bottom: 8px; }
+  .sq a { width: 22px; height: 22px; border-radius: 3px; display: block; }
+  .sq a:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .k-observed { background: var(--s4); } .k-derived { background: var(--s1); } .k-definition { background: var(--dim); }
+  .k-missing, .k-untested { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dim); }
+  .how { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; white-space: nowrap; }
+  .how i { width: 12px; height: 12px; border-radius: 2px; flex: none; }
+
+  .ev { background: var(--card); table-layout: fixed; }
+  .ev thead th:nth-child(1) { width: 24%; } .ev thead th:nth-child(2) { width: 15%; } .ev thead th:nth-child(3) { width: 17%; } .ev thead th:nth-child(5) { width: 12%; }
+  .rec thead th:nth-child(1) { width: 11%; } .rec thead th:nth-child(2) { width: 30%; } .rec thead th:nth-child(3) { width: auto; } .rec thead th:nth-child(4) { width: 13%; }
+  .ev td, .ev tbody th { vertical-align: top; }
+  .ev tbody th { text-align: left; font-weight: 600; min-width: 200px; }
+  .ev tr.dom th { background: var(--sheet-2); font: 650 13px/1.3 var(--sans); padding: 7px 12px; }
+  .ev tr.dom:hover { background: none; }
+  .ev .v { font-weight: 650; font-size: 16px; white-space: nowrap; }
+  .ev .v small, .ev .sub { display: block; font: 13px/1.4 var(--sans); color: var(--dim); }
+  .ev .src { max-width: 46ch; font-size: 13.5px; }
+  .ev .src a { white-space: nowrap; }
+  .ev tr:target { background: var(--flag-bg); }
+  .ev tr { scroll-margin-top: 90px; }
+  .ev td[data-l]::first-letter { text-transform: uppercase; }
+  .rec .tag { min-width: 64px; text-align: center; }
+  .rec td { vertical-align: top; }
+
+  .answer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px 44px; margin-top: 26px; align-items: start; }
+  .answer > * { min-width: 0; }
+  .hero .num { font: 750 72px/1 var(--sans); letter-spacing: -.035em; }
+  .hero .num small { font: 600 24px/1 var(--sans); letter-spacing: -.01em; margin-left: 8px; }
+  .hero .what { font: 600 18px/1.4 var(--sans); margin: 12px 0 6px; max-width: 34ch; }
+  .hero p { color: var(--dim); font-size: 15px; margin: 0; max-width: 46ch; }
+  .fig { background: var(--card); border: 1px solid var(--rule); border-radius: 4px; padding: 14px 16px; margin: 0; }
+  .fig + .fig, .hero + .fig { margin-top: 22px; }
+  .fig h3 { font-size: 15px; margin: 0 0 4px; }
+  .fig .sub { font: 13.5px/1.45 var(--sans); color: var(--dim); margin: 0 0 10px; }
+  .fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .fig svg text { font-family: var(--sans); fill: var(--ink); }
+  .fig svg text.t { fill: var(--dim); }
+  .ax { stroke: var(--rule); stroke-width: 1; }
+  .rng { stroke: var(--s1); stroke-width: 8; stroke-linecap: round; opacity: .55; }
+  .go { stroke: var(--dim); stroke-width: 2; }
+  .was { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
+  .now { fill: var(--s4); stroke: var(--card); stroke-width: 2; }
+  .key { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 13px/1.3 var(--sans); color: var(--dim); margin-top: 10px; }
+  .key span { display: inline-flex; align-items: center; gap: 6px; }
+  .key svg { width: 20px; height: 12px; flex: none; }
+  .key i { width: 16px; height: 12px; border-radius: 2px; flex: none; box-shadow: inset 0 0 0 1px var(--rule); }
+  .map { position: relative; }
+  .map svg { max-height: 560px; }
+  .map text { paint-order: stroke; stroke: var(--card); stroke-width: .22em; font-weight: 600; stroke-linejoin: round; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--sheet); font: 13px/1.4 var(--sans); padding: 7px 10px; border-radius: 4px; white-space: nowrap; z-index: 5; }
+  .tip b { display: block; }
+  .shares { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 22px; border: 1px solid var(--rule); border-radius: 4px; background: var(--card); }
+  .shares div { padding: 12px 14px; border-left: 1px solid var(--rule); font: 13px/1.4 var(--sans); color: var(--dim); }
+  .shares div:first-child { border-left: 0; }
+  .shares b { display: block; color: var(--ink); font: 650 22px/1.2 var(--sans); }
+  .go-to { list-style: none; margin: 0; padding: 0; font: 14px/1.4 var(--sans); }
+  .go-to li { display: grid; grid-template-columns: 1fr 44px; gap: 2px 12px; padding: 7px 0; border-top: 1px solid var(--rule); }
+  .go-to li:first-child { border-top: 0; }
+  .go-to .pc { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .go-to .bar2 { grid-column: 1 / -1; height: 6px; border-radius: 0 4px 4px 0; background: var(--s4); }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  ul.plain { margin: 0; padding-left: 18px; font: 15px/1.55 var(--sans); max-width: 80ch; }
+  ul.plain li { margin-bottom: 6px; }
+  details.tbl { margin-top: 12px; font: 14px/1.4 var(--sans); }
+  details.tbl summary { cursor: pointer; color: var(--water); padding: 4px 0; }
+  .busy { padding: 40px 0; color: var(--dim); }
+  .err { border: 1px solid var(--miss); color: var(--miss); background: var(--card); padding: 14px 16px; border-radius: 4px; margin-top: 22px; }
+
+  @media (max-width: 1000px) { .strip { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 900px) { .answer, .twocol { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 720px) {
+    .picks { gap: 14px; } .picks fieldset, .seg { width: 100%; }
+    .seg { display: grid; grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+    .strip { grid-template-columns: minmax(0, 1fr); }
+    .hero .num { font-size: 60px; }
+    .sq a { width: 24px; height: 24px; } .sq { flex-wrap: wrap; }
+    /* each row becomes a card, so nothing scrolls sideways */
+    .ev, .ev tbody, .ev tr, .ev td, .ev tbody th { display: block; width: auto; max-width: none; }
+    .ev thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .ev tr { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+    .ev tr.dom { padding: 0; }
+    .ev td, .ev tbody th { border: 0; padding: 3px 14px; }
+    .ev tbody tr:not(.dom) th { font-size: 16px; }
+    .ev td[data-l]::before { content: attr(data-l); color: var(--dim); }
+    .shares { grid-template-columns: 1fr 1fr; } .shares div:nth-child(odd) { border-left: 0; } .shares div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  }
+</style>
+<link rel="modulepreload" href="/evidence.js">
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="mark" href="/"><img src="/brand/ruralsim-wordmark.svg" alt="RuralSim" width="108" height="22"></a>
+    <nav aria-label="Site">
+      <a href="/">Overview</a>
+      <a href="/screen">Texas screen</a>
+      <a href="/experiments">Experiments</a>
+      <a href="/national">County table</a>
+      <a href="/evidence" aria-current="page">Evidence</a>
+      <a href="/validation">Validation</a>
+      <a href="/company">Company</a>
+      <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>
+    </nav>
+    <div class="jump"></div>
+  </header>
+
+  <main>
+  <div class="pagehead">
+    <h1>County evidence</h1>
+    <p class="two"><span>Where each number comes from, how it was made, and whether it has ever been tested against what really happened.</span> <span>Then a question every rural county faces: if the hospital cut a service, who would drive further, and by how much?</span></p>
+  </div>
+  <div class="picks">
+    <fieldset><legend>County</legend><div class="seg" id="counties">
+      <button type="button" data-c="01131" aria-pressed="false">Wilcox, AL</button><button type="button" data-c="16081" aria-pressed="false">Teton, ID</button><button type="button" data-c="20019" aria-pressed="false">Chautauqua, KS</button><button type="button" data-c="54047" aria-pressed="false">McDowell, WV</button>
+    </div></fieldset>
+    <fieldset><legend>Show</legend><div class="seg" id="views">
+      <button type="button" data-v="evidence" aria-pressed="false">The evidence</button><button type="button" data-v="hospital" aria-pressed="false">If the hospital cut a service</button>
+    </div></fieldset>
+  </div>
+  <div id="view" aria-live="polite"><p class="busy" aria-busy="true">Loading the county’s numbers…</p></div>
+  </main>
+  <footer class="foot">
+    <p class="disclose">RuralSim is built by the team behind Get Rural America Done. Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</p>
+    <p>Data: U.S. Census Bureau, USDA ERS, CMS, USGS 3DEP and NHD, EPA SDWIS, FHWA National Bridge Inventory, EIA, BTS, USGS PAD-US, and Open-Meteo. Code and full provenance are on <a href="https://github.com/khaaliswooden-max/ruralsim">GitHub</a>.</p>
+    <p>Code: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/LICENSE">Apache 2.0</a>. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Other data keeps its publisher's terms; RuralSim's own results and writing are CC BY 4.0. <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/DATA_LICENSE.md">Details</a>.</p>
+  </footer>
+</div>
+<script type="module" src="/evidence.js"></script>
+</body>
+</html>

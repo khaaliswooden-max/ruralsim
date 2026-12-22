@@ -174,3 +174,11 @@ agency publications), and paid utility interconnection data (feeders).
 - **Mostly a return to average.** The margin forecast is not better, beyond chance, than taking half of last year and half of the
   hospital's own five-year mean. The ranges have been too narrow in unusual years.
 - **The data are what hospitals filed.** Most reports are settled without audit, and definitions of cash and investments vary by hospital.
+
+## 10. Evidence and hospital scenario views (D-214, 2026-12-22)
+- **The scenario has no back-test and cannot have one from public data today.** Its interval covers driving speed and the draw of homes only, so the true uncertainty is wider.
+- It sends everyone to the nearest hospital offering the line. Bypass, insurance, beds, weather and ambulance transport are not modelled.
+- Service lines are what each hospital reported to CMS at its last survey, which for the four pilots runs from 2019 to 2026. A line that opened or closed since is wrong here.
+- The evidence table and the scenario use different road networks (OpenStreetMap inside the county; TIGER across county lines), so "drive to the county hospital" differs by a few minutes between them.
+- "Across homes" in the evidence table is how homes differ, not an error bar. The error of each indicator is unknown.
+- Both views cover the four scored pilots only.

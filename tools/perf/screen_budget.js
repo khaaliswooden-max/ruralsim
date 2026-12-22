@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Texas county screen budget (D-128). Serves the built site (public/) the way vercel.json does
-// (cleanUrls, gzip), loads the screen's three views cold in headless Chromium on a rural link,
+// Screen budget (D-128; county evidence and hospital views added by D-214). Serves the built site (public/) the way vercel.json does
+// (cleanUrls, gzip), loads each view cold in headless Chromium on a rural link,
 // and fails on any miss:
 //   LCP < 2.0 s, INP < 200 ms, CLS = 0 (layout shift total under 0.001),
 //   no horizontal scroll at 390 px or 1366 px, and no axe-core WCAG 2.2 A/AA violation.
@@ -20,6 +20,8 @@ const VIEWS = [
   { id: "list", url: "/screen", act: async (p) => { await p.click("button[data-k='pop']"); await p.fill("#q", "hill"); } },
   { id: "county", url: "/screen?c=48217", act: async (p) => { await p.fill("#mw", ""); await p.type("#mw", "250"); await p.fill("#ab", "50"); } },
   { id: "compare", url: "/screen?cmp=48217,48001,48023", act: async (p) => { await p.fill("#mw", ""); await p.type("#mw", "40"); } },
+  { id: "evidence", url: "/evidence?c=54047", act: async (p) => { await p.click("[data-c='20019']"); await p.waitForTimeout(700); await p.click("[data-v='hospital']"); } },
+  { id: "hospital", url: "/evidence?c=16081&v=hospital", act: async (p) => { await p.click("[data-l='obstetrics']"); await p.click("[data-l='surgery']"); await p.click("details.tbl summary"); } },
 ];
 const DEVICES = [
   { id: "desktop-1440", viewport: { width: 1440, height: 900 }, cpu: 1 },
@@ -140,7 +142,7 @@ const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.fl
   }
   await browser.close(); srv.close();
   rows.sort((a, b) => a.ok - b.ok);
-  const md = ["## Texas county screen budget (D-128)", "",
+  const md = ["## Screen budget (D-128, D-214)", "",
     `Cold cache, ${NET.down_mbps} Mbps down, ${NET.rtt_ms} ms RTT; phone adds 4x CPU throttle; median of ${RUNS} loads.`, "",
     "| | View | Line | Measured | Bar |", "|---|---|---|---|---|",
     ...rows.map((r) => `| ${r.ok ? "pass" : "**MISS**"} | ${r.at} | ${r.line} | ${String(r.v).replace(/\|/g, "/")} | ${r.bar} |`)].join("\n");

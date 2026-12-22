@@ -14,7 +14,7 @@
   .key { display: flex; gap: 26px; flex-wrap: wrap; font: 14px/1.4 var(--sans); color: var(--dim); margin-top: 14px; }
   .index { margin-top: 22px; }
   .index .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .index .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .index .filters button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
   .key span { display: inline-flex; align-items: center; gap: 8px; }
   .key i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
@@ -24,9 +24,9 @@
   .exp .where a { color: var(--dim); }
   .grade { display: inline-block; font: 600 12px/1 var(--sans); letter-spacing: .06em; color: var(--dim); border: 1px solid var(--rule); padding: 6px 8px; border-radius: 4px; margin: 0 0 16px 6px; vertical-align: top; }
   .verdict { display: inline-block; font: 600 14px/1 var(--sans); padding: 7px 10px; border-radius: 4px; margin-bottom: 16px; }
-  .v-met { background: rgba(63,106,58,.12); color: var(--met); }
-  .v-not_met { background: rgba(163,54,31,.10); color: var(--miss); }
-  .v-conditional { background: rgba(86,99,107,.12); color: var(--ink); }
+  .v-met { background: var(--met-bg); color: var(--met); }
+  .v-not_met { background: var(--miss-bg); color: var(--miss); }
+  .v-conditional { background: var(--dim-bg); color: var(--ink); }
   .exp .hyp { font-size: 16px; line-height: 1.55; }
   .why { font: 15px/1.55 var(--sans); }
 
@@ -68,6 +68,7 @@
       <a href="/screen">Texas screen</a>
       <a href="/experiments" aria-current="page">Experiments</a>
       <a href="/national">County table</a>
+      <a href="/evidence">Evidence</a>
       <a href="/validation">Validation</a>
       <a href="/company">Company</a>
       <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>

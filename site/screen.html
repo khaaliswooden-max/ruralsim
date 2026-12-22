@@ -14,12 +14,12 @@
 <style>
   .controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; margin: 22px 0 12px; font: 14px var(--sans); }
   .controls label { display: flex; flex-direction: column; gap: 6px; color: var(--dim); }
-  .controls input, .controls select { font: 15px var(--sans); color: var(--ink); background: #fff;
+  .controls input, .controls select { font: 15px var(--sans); color: var(--ink); background: var(--card);
       border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; min-height: 40px; }
   .controls input[type=search] { min-width: 240px; }
   .controls input[type=number] { width: 9.5em; }
   .controls .count { margin-left: auto; color: var(--dim); padding-bottom: 9px; }
-  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 4px; background: var(--card); }
   .tablewrap.scroll { max-height: min(70vh, 860px); overflow: auto; }
   table { border-collapse: collapse; width: 100%; font: 14px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
   th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
@@ -27,12 +27,12 @@
   thead th { position: sticky; top: 0; z-index: 1; background: var(--sheet-2); font-weight: 500; color: var(--dim); white-space: nowrap; }
   thead th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   thead th button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
-  tbody tr:hover { background: rgba(27,37,46,.04); }
+  tbody tr:hover { background: var(--hover); }
   caption { text-align: left; padding: 10px 12px; color: var(--dim); font: 13px var(--sans); caption-side: bottom; }
   .empty { padding: 28px; text-align: center; color: var(--dim); }
   .skel td { color: transparent; }
   .skel td::after { content: ''; display: block; height: 12px; border-radius: 3px; background: var(--sheet-2); }
-  .err { border: 1px solid var(--miss); color: var(--miss); background: #fff; padding: 14px 16px; border-radius: 4px; margin-top: 22px; }
+  .err { border: 1px solid var(--miss); color: var(--miss); background: var(--card); padding: 14px 16px; border-radius: 4px; margin-top: 22px; }
   .range { white-space: nowrap; }
   .range i { font-style: normal; color: var(--dim); padding: 0 .25em; }
   .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 32px; }
@@ -56,6 +56,7 @@
       <a href="/screen" aria-current="page">Texas screen</a>
       <a href="/experiments">Experiments</a>
       <a href="/national">County table</a>
+      <a href="/evidence">Evidence</a>
       <a href="/validation">Validation</a>
       <a href="/company">Company</a>
       <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>

@@ -157,6 +157,36 @@ def road_field(parts, sources, houses_box):
         kind: np.r_[t[inside], np.minimum(t[p[k]] + m[k] * x, t[q[k]] + m[k] * (1 - x))] for kind, t in out.items()}
 
 
+def road_parts(us, me, mid, utm: str, cache) -> tuple[list, list[dict]]:
+    """Road segments with assumed speeds: every road in the county and its neighbours, main roads out to the search radius."""
+    import geopandas as gpd
+    ring = us[us.geometry.distance(me) < 1].GEOID
+    states = sorted(set(us[us.d <= max(RADIUS_M.values())].STATEFP))
+    urls = [TIGER + f"ROADS/tl_2024_{g}_roads.zip" for g in ring] + \
+           [TIGER + f"PRISECROADS/tl_2024_{s}_prisecroads.zip" for s in states]
+    parts, files = [], []
+    for u in urls:
+        p = fetch(u, cache)
+        files.append({"url": u, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
+        g = gpd.read_file(p, columns=["MTFCC"]).to_crs(utm)
+        g = g[g.geometry.distance(mid) <= max(RADIUS_M.values())].explode(index_parts=False)
+        xy = g.geometry.get_coordinates()
+        row = np.repeat(np.arange(len(g)), g.geometry.count_coordinates())
+        c = np.round(xy.to_numpy(), 1)
+        same = row[1:] == row[:-1]
+        k = g.MTFCC.map(KMH).fillna(OTHER_KMH).to_numpy(float)[row[1:]]
+        parts.append((c[:-1][same], c[1:][same], k[same]))
+    return parts, files
+
+
+def grid_points(nodes) -> np.ndarray:
+    """A road point every 200 m is enough to place a household: the index of the one nearest each cell's middle."""
+    cell = np.floor(nodes / 200).astype(int)
+    off = np.hypot(*(nodes / 200 - cell - 0.5).T)
+    o = np.lexsort((off, cell[:, 1], cell[:, 0]))
+    return o[np.r_[True, (np.diff(cell[o], axis=0) != 0).any(1)]]
+
+
 def build(fips: str, dest: list[dict], cache: pathlib.Path) -> dict:
     import geopandas as gpd
     import pyproj
@@ -181,31 +211,11 @@ def build(fips: str, dest: list[dict], cache: pathlib.Path) -> dict:
                 if shp[r["fips5"]].distance(Point(xy)) <= 15_000:
                     r["xy"], r["placed"] = xy, how
                     break
-    ring = us[us.geometry.distance(me) < 1].GEOID
-    states = sorted(set(us[us.d <= max(RADIUS_M.values())].STATEFP))
-    urls = [TIGER + f"ROADS/tl_2024_{g}_roads.zip" for g in ring] + \
-           [TIGER + f"PRISECROADS/tl_2024_{s}_prisecroads.zip" for s in states]
-    parts, files = [], []
-    for u in urls:
-        p = fetch(u, cache)
-        files.append({"url": u, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
-        g = gpd.read_file(p, columns=["MTFCC"]).to_crs(tm["utm"])
-        g = g[g.geometry.distance(mid) <= max(RADIUS_M.values())].explode(index_parts=False)
-        xy = g.geometry.get_coordinates()
-        row = np.repeat(np.arange(len(g)), g.geometry.count_coordinates())
-        c = np.round(xy.to_numpy(), 1)
-        same = row[1:] == row[:-1]
-        k = g.MTFCC.map(KMH).fillna(OTHER_KMH).to_numpy(float)[row[1:]]
-        parts.append((c[:-1][same], c[1:][same], k[same]))
+    parts, files = road_parts(us, me, mid, tm["utm"], cache)
     src = {k: np.array([r["xy"] for r in cand if r["kind"] == k and r["xy"]]).reshape(-1, 2) for k in RADIUS_M}
     x0, y0, x1, y1 = me.bounds
     nodes, t = road_field(parts, src, (x0 - 2000, y0 - 2000, x1 + 2000, y1 + 2000))
-    # a road point every 200 m is enough to place a household; keep the one nearest each cell's middle
-    cell = np.floor(nodes / 200).astype(int)
-    off = np.hypot(*(nodes / 200 - cell - 0.5).T)
-    o = np.lexsort((off, cell[:, 1], cell[:, 0]))
-    first = np.r_[True, (np.diff(cell[o], axis=0) != 0).any(1)]
-    keep = o[first]
+    keep = grid_points(nodes)
     n2 = lambda v: None if np.isnan(v) else round(float(v), 1)   # noqa: E731
     pts = [[round(float(x - ox)), round(float(y - oy)), n2(p), n2(b)] for (x, y), p, b in
            zip(nodes[keep], t["primary"][keep], t["obstetric"][keep])]

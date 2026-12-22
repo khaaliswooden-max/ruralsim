@@ -19,7 +19,7 @@
   .controls .check input { accent-color: var(--water); width: 16px; height: 16px; }
   .controls .count { margin-left: auto; color: var(--dim); padding-bottom: 9px; }
   .controls .acts { display: flex; gap: 8px; flex-wrap: wrap; }
-  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 4px; background: var(--card); }
   table { border-collapse: collapse; width: 100%; font: 14px/1.35 var(--sans); font-variant-numeric: tabular-nums; }
   th, td { padding: 8px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
   th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
@@ -27,8 +27,8 @@
   thead button { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
   thead button:focus-visible { outline: 2px solid var(--water); outline-offset: 2px; }
   thead th[aria-sort] button { color: var(--ink); }
-  tbody tr:hover { background: rgba(27,37,46,.04); }
-  td.na { color: #8a959b; }
+  tbody tr:hover { background: var(--hover); }
+  td.na { color: var(--dim); }
   tr.pilot td:first-child a { color: var(--water); }
   .zero { color: var(--miss); }
   .more { margin-top: 16px; }
@@ -44,6 +44,7 @@
       <a href="/screen">Texas screen</a>
       <a href="/experiments">Experiments</a>
       <a href="/national" aria-current="page">County table</a>
+      <a href="/evidence">Evidence</a>
       <a href="/validation">Validation</a>
       <a href="/company">Company</a>
       <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>
