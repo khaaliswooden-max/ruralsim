@@ -1,0 +1,16 @@
+{
+ "merge_commit": "33275fb63f0d1a54f7ced60390158683fb3772c8",
+ "pull_request": 153,
+ "approved_by": "Khaalis, merge request of 2026-12-22T05:11:40Z",
+ "sha256": {
+  "validation/backtest/cah_v1/PREREGISTRATION.md": "fae52c7dccc4ba6d142e8707cf61d26f55c3706ef7c77031b4f3257dd251786f",
+  "specs/hospital_engine_spec.yaml": "0903834819130c7b50098988692fb0f385b9c3ac492f5cbf25adc92f51e1929e",
+  "tools/hospital/engine.py": "02ab086bc14976d2b03d46abfd29aafc156a773fcd21ad2dcfd4ca3592179669",
+  "tools/hospital/params.json": "6e14bc6ade4dd3fe7df1c3671174a901523d5a809096b2ceebb947384ae619ab",
+  "tools/hospital/score.py": "f97d49e540451c9b809ac3ca98c40e50af6d95f45f30b5b17dc7739b59a4e85b",
+  "tools/hospital/panel.py": "5d7dd6c4dd78a46d09c4362d0cf3dd1a04358e10416ccde73a8d5af673deb843",
+  "tools/hospital/run_backtest.py": "0125f44154c517a6a71f79cd386976cb2aacc2d7497abdfd6ddb71bf19937f7c",
+  "tools/hospital/seal.py": "111f56bdf09eccf4109f023a99ead8a46d9acea2370852a112a60aa6193825ec",
+  "tools/mirror_cost_reports.py": "402513faf9c9b64a74c7d861b8267128dc53abfa197afd03a3348ed049e0f6d0"
+ }
+}
