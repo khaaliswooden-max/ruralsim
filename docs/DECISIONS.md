@@ -861,3 +861,14 @@ Stage 2, first source. `days_under_health_based_violation` was missing although 
 - Thurston NE is not built (D-420). The baseline cache key now carries a baseline version, so no old cached value can enter a new run.
 
 *Invalidated by:* EPA service areas that reach 90% of a pilot's households (the indicator then scores, by the same rule); a corrected SDWIS record; household placement by population instead of buildings.
+
+## D-134 (2026-12-22, evidence) — Outage hours come from EIA-861; the longest-outage placeholder is withdrawn
+Stage 2, second source. Every pilot household had 8.0 outage hours a year and a 24-hour longest outage, both typed in.
+- **Method.** `tools/mirror_eia_reliability.py` mirrors SAIDI for every reporting utility, 2021 to 2025, from EIA's annual files (4,788 utility-state-years; url, sha256 and size in `data/observed/eia861_reliability_meta.json`). A household takes the five-year mean of its utility's SAIDI **with major event days**, because those are the outages people live through.
+- **Which utility.** The HIFLD territory the household stands in, kept only if EIA lists that utility in the county. Standing in two territories, or in one whose utility files no reliability data, gives no value. Maps that overlap cannot say who serves a house, and averaging the two would invent a number.
+- **Result.** McDowell WV: 23.7 hours a year for every household, three times the old assumption and at the edge of the spec's floor of 24, so its power score falls close to zero. Teton ID: 0.69 hours for 99% of households. Wilcox AL: 5.1 hours, known for 34% of households, so reported and not scored (D-133). Chautauqua KS: missing, because Caney Valley co-op files the short form without reliability and its territory overlaps Evergy's.
+- **Limits.** SAIDI is the utility's average across its whole state footprint: Appalachian Power's figure covers about 417,000 West Virginia customers, not McDowell. A remote county is plausibly worse than its utility's average, and this cannot show it. **Fall River (Teton) reported 168 minutes in 2021 and between 7 and 11 in every year since.** That is either a real improvement or a change in what it reports; the file does not say, and the figure is used as filed.
+- **Longest outage** is withdrawn to missing. EIA-861 gives yearly totals, not event lengths, and no public source was found that does so by county or utility. DOE's EAGLE-I county outage record is a candidate and has not been examined.
+- EXP-0003 and EXP-0008 draw outages from their own assumed processes, not from this indicator. They are unchanged here.
+
+*Invalidated by:* a utility-to-household map without overlaps; EIA-861 reliability below the state level; a correction by Fall River.

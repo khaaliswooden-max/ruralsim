@@ -33,7 +33,7 @@ def test_every_indicator_has_one_row_with_a_current_code_line():
 def test_the_document_matches_the_engine():
     """Chautauqua KS is the fastest pilot; its column must equal a fresh run of the engine."""
     col = list(p.PILOTS).index("20019")
-    fresh = p.table("20019", n=80)
+    fresh = p.table("20019")   # same 2,000 households as the document: coverage decides a status
     assert {i: v["status"] for i, v in fresh.items()} == {i: s[col] for i, (s, _) in rows().items()}
 
 

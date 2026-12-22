@@ -11,6 +11,7 @@ pytest.importorskip("networkx")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import build_water_violations as W  # noqa: E402
+from tools import mirror_eia_reliability as R  # noqa: E402
 from tools.harness import engines  # noqa: E402
 
 
@@ -44,3 +45,28 @@ def test_thin_indicators_are_reported_not_scored():
     out, tags = engines.settle(o, {"a": "observed (x)", "b": "observed (x)", "c": "observed (x)"})
     assert "a" in out and "b" not in out and "b__reported" in out and "c" not in out
     assert tags["c"].startswith("missing") and "not scored" in tags["b"] and "not scored" not in tags["a"]
+
+
+def eia(**at):
+    row = [2025, 7, "Test Co", "KS", "Cooperative"] + ["."] * 23
+    for k, v in at.items():
+        row[int(k[1:])] = v
+    return row
+
+
+def test_eia_row_prefers_ieee_falls_back_and_never_reads_a_dot():
+    r = R.parse(eia(_5=120.0, _8=60.0, _17=999.0, _14=50))
+    assert (r["standard"], r["saidi_min_with_med"], r["saidi_min_without_med"]) == ("IEEE", 120.0, 60.0)
+    r = R.parse(eia(_17=90.0, _23=50))
+    assert (r["standard"], r["saidi_min_with_med"], r["saidi_min_without_med"]) == ("other", 90.0, None)
+    assert R.parse(eia()) is None and R.parse(["Data Year"] + [None] * 27) is None
+
+
+def test_outage_hours_match_the_filed_minutes_and_ambiguity_is_a_gap():
+    from tools.harness import households
+    rel = pd.read_csv(ROOT / "data/observed/eia861_reliability.csv", dtype={"utility_id": str})
+    apco = rel[(rel.utility_id == "733") & (rel.state == "WV")]
+    v = engines.outage_hours("54047", households.make_households("54047", n=50))
+    assert len(apco) == 5 and np.allclose(v, apco.saidi_min_with_med.mean() / 60)
+    # Chautauqua: the co-op and Evergy overlap on the map and the co-op files no reliability data
+    assert np.isnan(engines.outage_hours("20019", households.make_households("20019", n=50))).mean() > 0.9

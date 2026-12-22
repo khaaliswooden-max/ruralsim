@@ -26,7 +26,8 @@ def load_facilities(fips: str) -> dict:
 
 # ---------------------------------------------------------------- baselines
 
-BASELINE = "b1"          # part of the baseline-cache key; bump when any baseline indicator changes
+BASELINE = "b2"          # part of the baseline-cache key; bump when any baseline indicator changes
+STATES = {"01": "AL", "16": "ID", "20": "KS", "54": "WV"}   # the scored pilots
 MIN_COVERAGE = 0.90      # an indicator known for fewer households is reported, not scored (D-133)
 
 
@@ -37,13 +38,49 @@ def settle(out: pd.DataFrame, tags: dict) -> tuple[pd.DataFrame, dict]:
         if ind not in out:
             continue
         c = float(out[ind].notna().mean())
-        if c == 0:
+        if c < 0.01:             # none, or a few at a mapped edge
             del out[ind]
-            tags[ind] = f"missing (no household has a value: {tags[ind]})"
+            tags[ind] = f"missing (under 1% of households have a value: {tags[ind]})"
         elif c < MIN_COVERAGE:
             out = out.rename(columns={ind: f"{ind}__reported"})
             tags[ind] += f"; known for {c:.0%} of households, so reported and not scored"
     return out, tags
+
+
+def outage_hours(fips: str, hh: pd.DataFrame) -> np.ndarray:
+    """Hours per year without power for the average customer of each household's utility: EIA-861
+    SAIDI, major event days included, five-year mean (2021-2025). NaN where the household stands in
+    no utility's mapped territory or in more than one, or its utility did not report all five years.
+    Only utilities EIA lists in the county count; the mapped edges spill over county lines."""
+    import csv
+    import pyproj
+    from shapely import contains_xy
+    from shapely.geometry import shape
+    out = np.full(len(hh), np.nan)
+    obs, world = ROOT / "data" / "observed", viewer_dir(fips).parent
+    terr = world / "layers_raw" / "civic" / "territories.geojson"
+    if not terr.exists() or not (obs / "eia861_reliability.csv").exists():
+        return out
+    here = {r["utility_id"] for r in csv.DictReader(open(obs / "eia861_county_utilities.csv")) if r["fips5"] == fips}
+    saidi: dict[str, dict] = {}
+    for r in csv.DictReader(open(obs / "eia861_reliability.csv")):
+        if r["utility_id"] in here and r["state"] == STATES[fips[:2]]:
+            saidi.setdefault(r["utility_id"], {})[r["year"]] = float(r["saidi_min_with_med"])
+    tm = json.loads((viewer_dir(fips) / "terrain_meta.json").read_text())
+    ox, oy = pyproj.Transformer.from_crs(4326, tm["utm"], always_xy=True).transform(*tm["enu_origin_deg"])
+    lon, lat = pyproj.Transformer.from_crs(tm["utm"], 4326, always_xy=True).transform(
+        hh["x"].to_numpy() + ox, hh["y"].to_numpy() + oy)
+    n = np.zeros(len(hh), int)
+    for g in json.loads(terr.read_text())["features"]:
+        uid = g["properties"]["ID"]
+        if uid not in here:
+            continue
+        inside = contains_xy(shape(g["geometry"]), lon, lat)
+        n += inside
+        years = saidi.get(uid, {})
+        out[inside] = np.mean(list(years.values())) / 60 if len(years) == 5 else np.nan
+    out[n != 1] = np.nan
+    return out
 
 
 def violation_days(fips: str, hh: pd.DataFrame) -> np.ndarray:
@@ -124,11 +161,9 @@ def baseline_indicators(fips: str, net, hh: pd.DataFrame) -> tuple[pd.DataFrame,
     out["broadband_cost_share_of_income"] = 80.0 * 12 / hh["income"].clip(lower=1)  # $80/mo assumed
     tags["broadband_cost_share_of_income"] = "assumed ($80/mo plan over calibrated income)"
 
-    # power reliability: county SAIDI not fetched -> assumed
-    out["outage_hours_per_year"] = 8.0
-    out["longest_outage_hours"] = 24.0
-    tags["outage_hours_per_year"] = "assumed (rural SAIDI placeholder; EIA reliability not in bundle)"
-    tags["longest_outage_hours"] = "assumed"
+    out["outage_hours_per_year"] = outage_hours(fips, hh)
+    tags["outage_hours_per_year"] = "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)"
+    # longest outage: EIA-861 reports yearly totals, no event durations -> omit (D-134)
 
     # economic security
     essentials = 0.62 * hh["income"]  # assumed essentials share
