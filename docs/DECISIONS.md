@@ -840,3 +840,13 @@ Stage 1 of Khaalis's evidence brief (2026-12-22). Until now no workflow ran the 
 - **Count:** 602 distinct tests in 29 files. No engine code, parameter, ledger record or result changed.
 
 *Invalidated by:* a pandapower release that supports pandas 3 (then two environments become one, D-103); the suite outgrowing 20 minutes per environment (split it, never filter it by path).
+
+## D-132 (2026-12-22, evidence) — Every RQLI indicator carries a generated provenance status; today none is observed
+First step of stage 2 of the evidence brief. `docs/RQLI_PROVENANCE.md` lists all 21 indicators of `specs/rqli_spec.yaml` with their status in each pilot, the share of households with a value, and the code line that sets it. `tools/harness/provenance.py` generates it from the tags the engine attaches, and a test fails when the document and the engine disagree.
+- **The count, in all four scored pilots: 0 observed, 5 derived, 9 assumed, 6 missing, 1 zero by definition.** The RQLI is a proposal for what to measure, not a measurement.
+- **Status rule.** *Assumed* means an assumed number sets the value or how it varies between households: the fixed bill divided by a calibrated income is assumed, because the bill is. *Derived* may use an assumed detail (road speeds) as long as observed geography drives the result, and the tag names the detail. "0 by definition" (cost burden at baseline) is kept apart from both.
+- **Correction to the brief.** `jobs_reachable_within_45_min` is not computed anywhere, and neither the code nor LIMITS said so.
+- Thurston NE has no column: no score is produced for reservation land (D-420).
+- No engine value, card or ledger record changes here.
+
+*Invalidated by:* a change to the spec's indicator list or to a tag (rerun the generator).

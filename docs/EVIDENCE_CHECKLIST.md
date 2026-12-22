@@ -9,7 +9,7 @@ engine could not have failed is a failure.
 - [x] Stage 1 · full test suite on every pull request (D-131)
 - [x] Stage 1 · `test_publish_world.py` skips instead of ending the run (D-131)
 - [x] Stage 1 · LIMITS §7 corrected (D-131)
-- [ ] Stage 2 · provenance table for the 21 RQLI indicators, with code lines
+- [x] Stage 2 · provenance table for the 21 RQLI indicators, with code lines (D-132)
 - [ ] Stage 2 · FCC broadband replaces assumed bandwidth
 - [ ] Stage 2 · SDWIS replaces the missing water-violation indicator
 - [ ] Stage 2 · EIA-861 reliability replaces assumed outage hours
@@ -32,4 +32,8 @@ engine could not have failed is a failure.
 | Held-out comparisons scored by a method that could fail | 27 (24 water site-years, 3 rate events; v1 and v2) | 27 |
 | Channels tested by a method that could fail | 2 (water, rates); the grid "passes" could not fail (D-211) | 2 |
 
-The indicator counts start with stage 2's provenance table.
+Indicators per scored pilot (of 21), from `docs/RQLI_PROVENANCE.md`:
+
+| | Observed | Derived | Assumed | Definition | Missing |
+|---|---|---|---|---|---|
+| Before stage 2 | 0 | 5 | 9 | 1 | 6 |
