@@ -126,8 +126,11 @@ agency publications), and paid utility interconnection data (feeders).
   sheds count like houses and an apartment block counts once, so households are not spread the
   way residents are. Every travel time, and every "share of households" (water-system coverage
   included, D-133), inherits this. The size of it: 77% of synthetic households fall inside an
-  incorporated place in Chautauqua KS against 54% of residents (Census 2024 estimates); 25%
-  against 35% in McDowell WV; 34% against 28% in Wilcox AL; 41% against 39% in Teton ID.
+  incorporated place in Chautauqua KS against 54% of residents (Census 2024 estimates); 44%
+  against 35% in McDowell WV; 35% against 28% in Wilcox AL; 44% against 39% in Teton ID. Only 241
+  buildings are mapped inside Wilcox County and 508 inside Chautauqua.
+- **Every seed-card record dated before 2026-12-22 placed 8% to 61% of its households outside the
+  county** (D-135). Do not quote those records without this line.
 
 ## 8. Deterministic layer limits (D-124, 2026-12-19)
 

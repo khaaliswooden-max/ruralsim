@@ -19,11 +19,11 @@ Percentages are the share of synthetic households with a value. An indicator kno
 
 | Domain | Indicator | Wilcox AL | Teton ID | Chautauqua KS | McDowell WV | Set at |
 |---|---|---|---|---|---|---|
-| care_access | `minutes_to_emergency_care` | derived (97%) | derived (100%) | derived (100%) | derived (99%) | tools/harness/engines.py:142 |
-| care_access | `minutes_to_primary_care` | derived (97%) | derived (100%) | derived (100%) | derived (99%) | tools/harness/engines.py:144 |
+| care_access | `minutes_to_emergency_care` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:142 |
+| care_access | `minutes_to_primary_care` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:144 |
 | care_access | `minutes_to_obstetric_care` | missing | missing | missing | missing | no line: never computed |
-| care_access | `ems_response_minutes_p90` | derived (97%) | derived (100%) | derived (100%) | derived (99%) | tools/harness/engines.py:153 |
-| power_reliability | `outage_hours_per_year` | observed (34%, not scored) | observed (99%) | missing | observed (100%) | tools/harness/engines.py:165 |
+| care_access | `ems_response_minutes_p90` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:153 |
+| power_reliability | `outage_hours_per_year` | observed (87%, not scored) | observed (100%) | missing | observed (100%) | tools/harness/engines.py:165 |
 | power_reliability | `longest_outage_hours` | missing | missing | missing | missing | no line: never computed |
 | connectivity | `usable_download_mbps` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:160 |
 | connectivity | `usable_upload_mbps` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:159 |
@@ -31,11 +31,11 @@ Percentages are the share of synthetic households with a value. An indicator kno
 | economic_security | `income_after_essentials` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:171 |
 | economic_security | `jobs_reachable_within_45_min` | missing | missing | missing | missing | no line: never computed |
 | economic_security | `energy_cost_share_of_income` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:173 |
-| water | `days_under_health_based_violation` | observed (13%, not scored) | observed (36%, not scored) | observed (63%, not scored) | observed (17%, not scored) | tools/harness/engines.py:181 |
+| water | `days_under_health_based_violation` | observed (34%, not scored) | observed (40%, not scored) | observed (97%) | observed (38%, not scored) | tools/harness/engines.py:181 |
 | water | `supply_interruption_hours` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:183 |
 | mobility | `minutes_to_grocery` | missing | missing | missing | missing | no line: never computed |
 | mobility | `detour_minutes_from_closed_or_posted_bridges` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:178 |
-| education_access | `school_travel_minutes_one_way` | derived (99%) | derived (100%) | derived (100%) | derived (99%) | tools/harness/engines.py:149 |
+| education_access | `school_travel_minutes_one_way` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:149 |
 | education_access | `household_can_do_remote_learning` | assumed (100%) | assumed (100%) | assumed (100%) | assumed (100%) | tools/harness/engines.py:187 |
 | environment | `night_noise_dba_at_dwelling` | missing | missing | missing | missing | no line: never computed |
 | environment | `pm25_annual` | missing | missing | missing | missing | no line: never computed |
@@ -46,7 +46,7 @@ Percentages are the share of synthetic households with a value. An indicator kno
 - `minutes_to_emergency_care`: derived (OSM road graph to observed hospital; speeds assumed)
 - `minutes_to_primary_care`: derived proxy (hospital used as primary-care destination; clinic layer not fetched)
 - `ems_response_minutes_p90`: derived + assumed (turnout 6 min assumed; station=hospital)
-- `outage_hours_per_year` (Wilcox AL): observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county); known for 34% of households, so reported and not scored
+- `outage_hours_per_year` (Wilcox AL): observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county); known for 87% of households, so reported and not scored
 - `outage_hours_per_year` (Teton ID, McDowell WV): observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)
 - `outage_hours_per_year` (Chautauqua KS): missing (under 1% of households have a value: observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county))
 - `usable_download_mbps`: assumed (scaled from upload; FCC BDC layer not in pilot bundle)
@@ -54,10 +54,10 @@ Percentages are the share of synthetic households with a value. An indicator kno
 - `broadband_cost_share_of_income`: assumed ($80/mo plan over calibrated income)
 - `income_after_essentials`: calibrated income minus assumed essentials share 0.62
 - `energy_cost_share_of_income`: assumed ($220/mo energy over calibrated income)
-- `days_under_health_based_violation` (Wilcox AL): observed (EPA SDWIS 2021-2025, by EPA service area); known for 13% of households, so reported and not scored
-- `days_under_health_based_violation` (Teton ID): observed (EPA SDWIS 2021-2025, by EPA service area); known for 36% of households, so reported and not scored
-- `days_under_health_based_violation` (Chautauqua KS): observed (EPA SDWIS 2021-2025, by EPA service area); known for 63% of households, so reported and not scored
-- `days_under_health_based_violation` (McDowell WV): observed (EPA SDWIS 2021-2025, by EPA service area); known for 17% of households, so reported and not scored
+- `days_under_health_based_violation` (Wilcox AL): observed (EPA SDWIS 2021-2025, by EPA service area); known for 34% of households, so reported and not scored
+- `days_under_health_based_violation` (Teton ID): observed (EPA SDWIS 2021-2025, by EPA service area); known for 40% of households, so reported and not scored
+- `days_under_health_based_violation` (Chautauqua KS): observed (EPA SDWIS 2021-2025, by EPA service area)
+- `days_under_health_based_violation` (McDowell WV): observed (EPA SDWIS 2021-2025, by EPA service area); known for 38% of households, so reported and not scored
 - `supply_interruption_hours`: assumed placeholder
 - `detour_minutes_from_closed_or_posted_bridges`: derived (NBI poor bridges removed from OSM graph)
 - `school_travel_minutes_one_way`: derived (OSM road graph to observed schools)

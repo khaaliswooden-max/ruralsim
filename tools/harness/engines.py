@@ -26,7 +26,7 @@ def load_facilities(fips: str) -> dict:
 
 # ---------------------------------------------------------------- baselines
 
-BASELINE = "b2"          # part of the baseline-cache key; bump when any baseline indicator changes
+BASELINE = "b3"          # part of the baseline-cache key; bump when any baseline indicator or household placement changes
 STATES = {"01": "AL", "16": "ID", "20": "KS", "54": "WV"}   # the scored pilots
 MIN_COVERAGE = 0.90      # an indicator known for fewer households is reported, not scored (D-133)
 

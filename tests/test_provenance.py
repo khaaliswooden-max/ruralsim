@@ -18,7 +18,7 @@ def rows():
     for line in DOC.splitlines():
         m = re.match(r"\| \w+ \| `(\w+)` \| (.+) \| (.+) \|$", line)
         if m:
-            out[m[1]] = ([c.split(" ")[0] for c in m[2].split(" | ")], m[3])
+            out[m[1]] = (m[2].split(" | "), m[3])
     return out
 
 
@@ -26,7 +26,7 @@ def test_every_indicator_has_one_row_with_a_current_code_line():
     r = rows()
     assert list(r) == [i for _, i in p.indicators()] and len(r) == 21
     for ind, (statuses, line) in r.items():
-        assert len(statuses) == len(p.PILOTS) and set(statuses) <= set(p.STATUSES)
+        assert len(statuses) == len(p.PILOTS) and {s.split(" ")[0] for s in statuses} <= set(p.STATUSES)
         assert line == (p.code_line(ind) or "no line: never computed"), f"{ind}: rerun tools.harness.provenance"
 
 
@@ -34,7 +34,7 @@ def test_the_document_matches_the_engine():
     """Chautauqua KS is the fastest pilot; its column must equal a fresh run of the engine."""
     col = list(p.PILOTS).index("20019")
     fresh = p.table("20019")   # same 2,000 households as the document: coverage decides a status
-    assert {i: v["status"] for i, v in fresh.items()} == {i: s[col] for i, (s, _) in rows().items()}
+    assert {i: p.cell(v) for i, v in fresh.items()} == {i: s[col] for i, (s, _) in rows().items()}
 
 
 def test_status_reads_the_tag():
