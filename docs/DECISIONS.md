@@ -872,3 +872,13 @@ Stage 2, second source. Every pilot household had 8.0 outage hours a year and a 
 - EXP-0003 and EXP-0008 draw outages from their own assumed processes, not from this indicator. They are unchanged here.
 
 *Invalidated by:* a utility-to-household map without overlaps; EIA-861 reliability below the state level; a correction by Fall River.
+
+## D-135 (2026-12-22, evidence) — Synthetic households stay inside their county; every pilot result before this used neighbours too
+Found while checking why water coverage was so low (D-133). `make_households` drew from every building in the world's building layer, which covers the bounding box **around** the county.
+- **Size of the fault.** Share of synthetic households that stood inside the county: Wilcox AL 39%, McDowell WV 46%, Chautauqua KS 63%, Teton ID 92%. The rest lived in a neighbouring county while carrying the pilot county's incomes and travelling to its hospital. **Every seed-card result on the ledger was computed this way.** The records stay as they are; the cards that are not withdrawn are rerun as new records once the baseline changes of stage 2 are in.
+- **Fix.** Buildings outside the county polygon are dropped before the draw, and a county with no boundary is refused. A test checks all 2,000 draws in all four pilots.
+- **D-133 and D-134 corrected.** Coverage was understated because it was measured on the wrong households. Water-violation days are now known for 34% (Wilcox), 40% (Teton), **97% (Chautauqua, so it scores there)** and 38% (McDowell). Outage hours: Wilcox rises from 34% to 87%, still under the 90% rule, so reported and not scored; Teton and McDowell 100%; Chautauqua still missing.
+- **What the fix exposes.** Only 241 buildings are mapped inside Wilcox County and 508 inside Chautauqua, so those pilots now have 241 and 508 households, not 2,000. OpenStreetMap is thin there, and 241 mapped buildings are not a sample of a county of about 9,900 people. Placement by Census housing counts is the next change.
+- Thurston NE is not scored (D-420); its two cards stay withdrawn and are not rerun.
+
+*Invalidated by:* household placement from another source (this rule must hold there too).

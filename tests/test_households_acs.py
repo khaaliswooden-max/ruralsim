@@ -45,3 +45,12 @@ def test_d420_tribal_land_masked_from_synthetic_population():
     assert "Winnebago Reservation" in nations
     assert h.tribal_mask("01131") == (None, [])
     assert h.tribal_mask("20019") == (None, [])        # Osage sliver at the state line is not tribal land
+
+
+@pytest.mark.parametrize("fips", ["01131", "16081", "20019", "54047"])
+def test_every_household_stands_inside_its_county(fips):
+    """D-135: the building layer covers the bounding box; residents of neighbours are not residents."""
+    from shapely import contains_xy
+    hh = H.make_households(fips, n=2000, seed=0)
+    county = H.county_polygon(fips).buffer(26)      # the 25 m jitter may cross the line
+    assert contains_xy(county, hh["x"].to_numpy(), hh["y"].to_numpy()).all()

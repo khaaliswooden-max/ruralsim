@@ -1,5 +1,8 @@
 """Synthetic household population for a pilot county.
 
+Households stay inside the county (D-135). Until 2026-12-22 they stood on every building in the
+world's bounding box, so 8% to 61% of a pilot's "residents" lived in a neighbouring county.
+
 GUARDRAIL: synthetic people, never real ones. Households are random points placed on
 OSM building centroids (derived locations). No address-level records are read or
 written; outputs are aggregates and deciles only.
@@ -125,9 +128,16 @@ def make_households(fips: str, n: int = 2000, seed: int = 0) -> pd.DataFrame:
     if not b:
         raise RuntimeError(f"no buildings for fips {fips}")
     cent = np.array([[bb["c"][0], bb["c"][1]] for bb in b])
+    # The building layer covers the box around the county, neighbours included (D-135)
+    from shapely import contains_xy
+    county = county_polygon(fips)
+    if county is None:
+        raise RuntimeError(f"no county boundary for fips {fips}: households cannot be kept inside it")
+    cent = cent[contains_xy(county, cent[:, 0], cent[:, 1])]
+    if not len(cent):
+        raise RuntimeError(f"no building inside the county for fips {fips}")
     tland, nations = tribal_mask(fips)
     if tland is not None:   # D-420: no modelled population on tribal land without the nation's request
-        from shapely import contains_xy
         keep = ~contains_xy(tland, cent[:, 0], cent[:, 1])
         cent = cent[keep]
         if not len(cent):
@@ -158,7 +168,7 @@ def make_households(fips: str, n: int = 2000, seed: int = 0) -> pd.DataFrame:
     qs = pd.qcut(hh["income"], 5, labels=False)
     hh["income_quintile"] = qs + 1
     hh.attrs["provenance"] = {
-        "location": "derived (OSM building centroids + jitter)",
+        "location": "derived (OSM building centroids inside the county + jitter)",
         "income": income_tag,
         "income_model": MODEL if ar is not None else "saipe-lognormal-v1 (fallback)",
         "identity": "synthetic — no real persons, no address-level records",
@@ -187,6 +197,17 @@ def _polys(rings):
     return out
 
 
+def county_polygon(fips: str):
+    """The county in the world's ENU frame, or None."""
+    from shapely.ops import unary_union
+    cdir = next((ROOT / "worlds").glob(f"{fips}_*/viewer_data"), None)
+    if cdir is None or not (cdir / "boundaries.json").exists():
+        return None
+    b = json.load(open(cdir / "boundaries.json"))
+    county = unary_union(_polys(b.get("county_parts") or b.get("county") or []))
+    return None if county.is_empty else county
+
+
 def tribal_mask(fips: str):
     """(union of tribal land inside the county, nations) in the world's ENU frame, or (None, [])."""
     from shapely.ops import unary_union
@@ -194,8 +215,8 @@ def tribal_mask(fips: str):
     if cdir is None or not (cdir / "boundaries.json").exists():
         return None, []
     b = json.load(open(cdir / "boundaries.json"))
-    county = unary_union(_polys(b.get("county_parts") or b.get("county") or []))
-    if county.is_empty:
+    county = county_polygon(fips)
+    if county is None:
         return None, []
     core = county.buffer(-TRIBAL_EDGE_M)
     inside, nations = [], []
