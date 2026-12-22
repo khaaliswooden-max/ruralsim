@@ -974,3 +974,15 @@ Upload speed was a random number between 0.5 and 25 Mbps for every household. Th
 - **Spent and sealed.** FY2023, FY2024 and the 30% of hospitals held back can never be held out again. FY2025 and later stay unopened, and are the only test data for a v2.
 
 *Invalidated by:* a restated CMS file that changes a verdict when rescored; a finding that a sealed row was read before the run.
+
+## D-214 (2026-12-22, evidence) — Every number shows its source, tag and back-test record; hospital service loss is shown worst-off tenth first
+- **Evidence view** (`/evidence`, linked from every page and from each scored pilot's 3D view). Each of the 21 indicators shows its value, how homes differ, its tag, its source, the code line and its back-test record. Values and tags come from the harness (`tools/build_evidence.py`); a test fails if the page and the engine differ. The record reads *never tested* for all of them, because none has been.
+- **All seven back-tested channels are listed, misses first.** The grid pass from D-211 is shown as *no evidence, not citable*.
+- **Hospital view.** `tools/build_service_lines.py` removes one service line at the county's hospital and measures the drive to the nearest hospital that still offers it (CMS Provider of Services Q3 2026, TIGER 2024 roads), 20 draws of 2,000 synthetic homes with speeds 20% slower to 20% faster. The first figure is the mean minutes added for the tenth of homes that lose most.
+- **That tenth is usually in the hospital's own town.** The furthest tenth by total drive is shown beside it, because the two groups differ.
+- **Where the line is already gone, the page says so** and shows today's drive instead of a zero. No scored pilot's hospital is listed as offering obstetrics.
+- **No money effect is shown.** It has no test, and the margin forecast missed (D-213). The view stays SPECULATIVE.
+- **Published for privacy and D-420:** 2 km squares taken from roads, never the synthetic homes; no tribal pilot.
+- **Look.** One palette for light and dark across the site, a one-hue scale checked for even steps and contrast, and a stand-in font of matching width so text does not move as the web font loads. Both views are held to the screen budget (D-128).
+
+*Invalidated by:* a public record of where residents went after a rural service closed (then it can be back-tested); a CMS file that changes what a pilot hospital offers.

@@ -55,6 +55,7 @@
       <a href="/screen">Texas screen</a>
       <a href="/experiments">Experiments</a>
       <a href="/national">County table</a>
+      <a href="/evidence">Evidence</a>
       <a href="/validation">Validation</a>
       <a href="/company">Company</a>
       <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>
@@ -188,9 +189,9 @@ document.getElementById('pilotrows').innerHTML = pilots.map(p => `
     <td class="n">${p.peak_decade === '2020' ? 'At peak' : `${p.pct_of_peak}% <span class="dim">of ${p.peak_decade}</span>`}</td>
     <td class="n">$${fmt(p.median_income)}</td>
     <td class="n">${p.poverty_rate}%</td>
-    <td>${esc(hosp(p.hospitals))}</td>
+    <td>${p.fips === '31173' ? esc(hosp(p.hospitals)) : `<a href="/evidence?c=${p.fips}&v=hospital">${esc(hosp(p.hospitals))}</a>`}</td>
     <td class="val">${valCell(valBy[p.fips])}</td>
-    <td class="open"><a href="${viewer(p)}">3D</a><a href="/national?q=${p.fips}">Data</a><a href="/validation?q=${p.fips}">Checks</a></td>
+    <td class="open"><a href="${viewer(p)}">3D</a><a href="/national?q=${p.fips}">Data</a><a href="/validation?q=${p.fips}">Checks</a>${p.fips === '31173' ? '' : `<a href="/evidence?c=${p.fips}">Evidence</a>`}</td>
   </tr>`).join('');
 
 // experiment results, misses first

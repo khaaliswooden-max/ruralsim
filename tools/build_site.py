@@ -332,6 +332,16 @@ def brand_viewer_html(html, home="/", overture=False):
     return html.replace("<body>", "<body>\n" + disc, 1)
 
 
+def evidence_link(html, fips):
+    """Link a pilot's 3D view to its evidence and hospital views (D-214). The viewer script builds its own page, so the
+    link is added once that exists: in the top bar, and in the layers note, which is the one phones show."""
+    js = ("<script>(function(){var u='/evidence?c=%s',go=function(){var b=document.querySelector('#rs-bar a'),n=document.querySelector('#rs-panel .pnote');"
+          "if(!b||!n)return false;b.insertAdjacentHTML('afterend','<a href=\"'+u+'\">Evidence</a><a href=\"'+u+'&v=hospital\">If the hospital cut a service</a>');"
+          "n.insertAdjacentHTML('beforeend',' <a href=\"'+u+'\">Sources and tests behind this county</a>');return true};"
+          "if(!go()){var o=new MutationObserver(function(){if(go())o.disconnect()});o.observe(document.body,{childList:true})}})()</script>") % fips
+    return html.replace("</body>", js + "\n</body>", 1)
+
+
 _REMOTE_INDEX = None
 
 
@@ -584,6 +594,8 @@ def main():
                 shutil.copytree(src / sub, dst / sub)
         idx = dst / "viewer" / "index.html"
         html, _ = upgrade_viewer(brand_viewer_html(idx.read_text()), three_base=SHARED_VENDOR)  # D-500
+        if (SITE / "data" / "evidence" / f"county_{fips}.json").exists():
+            html = evidence_link(html, fips)
         idx.write_text(head_tags(html, f"/worlds/{name}/viewer/"))
         b0, b1 = slim_viewer_data(dst / "viewer_data")
         print(f"  {name}: viewer data {b0/1e6:.1f} -> {b1/1e6:.1f} MB")

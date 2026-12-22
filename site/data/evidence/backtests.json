@@ -1,0 +1,55 @@
+[
+ {
+  "channel": "Data-center water use",
+  "verdict": "MISS",
+  "grade": "SPECULATIVE",
+  "note": "2 of 2 sites missed; 4 to 15 times too low at one",
+  "url": "validation/backtest/v2/RESULTS_2026-11-24.md"
+ },
+ {
+  "channel": "Electric rates near a data center",
+  "verdict": "MISS",
+  "grade": "SPECULATIVE",
+  "note": "1 of 1 scored site missed",
+  "url": "validation/backtest/v2/RESULTS_2026-11-24.md"
+ },
+ {
+  "channel": "Hospital operating margin, one year ahead",
+  "verdict": "MISS",
+  "grade": "SPECULATIVE",
+  "note": "7% closer than last year's value, but no better than a one-line rule",
+  "hospitals": 1313,
+  "url": "validation/backtest/cah_v1/RESULTS_2026-12-22.md"
+ },
+ {
+  "channel": "Hospital days cash on hand, one year ahead",
+  "verdict": "MISS",
+  "grade": "SPECULATIVE",
+  "note": "4% further off than last year's value",
+  "hospitals": 1284,
+  "url": "validation/backtest/cah_v1/RESULTS_2026-12-22.md"
+ },
+ {
+  "channel": "Hospital swing-bed days, one year ahead",
+  "verdict": "MISS",
+  "grade": "SPECULATIVE",
+  "note": "1% further off than last year's value",
+  "hospitals": 1331,
+  "url": "validation/backtest/cah_v1/RESULTS_2026-12-22.md"
+ },
+ {
+  "channel": "Grid overload near a data center",
+  "verdict": "NO TEST",
+  "grade": "NOT CITABLE",
+  "note": "3 of 3 sites passed, but the engine could not have said no, so the pass is no evidence",
+  "url": "validation/backtest/v2/RESULTS_2026-11-24.md"
+ },
+ {
+  "channel": "Hospital acute days, one year ahead",
+  "verdict": "PASS",
+  "grade": "PLAUSIBLE",
+  "note": "6% closer than last year's value; a fixed 4% yearly decline does as well",
+  "hospitals": 1328,
+  "url": "validation/backtest/cah_v1/RESULTS_2026-12-22.md"
+ }
+]
