@@ -6,7 +6,7 @@
 DOE's Low-Income Energy Affordability Data (2022 update) estimates yearly electricity, gas and other
 fuel costs by county and income band. It is itself a model: Census survey records fitted to county
 totals and utility data. Writes data/observed/energy_costs_lead.csv: one row per pilot and band, with
-mean income and mean yearly cost (each fuel averaged over the homes that report it, then added).
+occupied homes, mean income and mean yearly cost (each fuel averaged over the homes that report it, then added).
 CC BY 4.0, U.S. DOE / NREL.
 """
 from __future__ import annotations
@@ -30,7 +30,8 @@ def bands(d):
     import pandas as pd
     c = d.groupby("AMI150")[[f"{k}{t}UNITS" for k in ("HINCP", "ELEP", "GASP", "FULP") for t in ("*", " ")]].sum()
     each = {k: c[f"{k}*UNITS"] / c[f"{k} UNITS"] for k in ("HINCP", "ELEP", "GASP", "FULP")}
-    return pd.DataFrame({"income_mean": each["HINCP"].round(),
+    return pd.DataFrame({"occupied_homes": d.groupby("AMI150").UNITS.sum().round().astype(int),
+                         "income_mean": each["HINCP"].round(),
                          "energy_cost_usd_per_year": (each["ELEP"] + each["GASP"].fillna(0) + each["FULP"].fillna(0)).round()
                          }).sort_values("income_mean").reset_index()
 

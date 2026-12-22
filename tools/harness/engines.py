@@ -125,6 +125,18 @@ def broadband_offer(fips: str, hh: pd.DataFrame, rng) -> np.ndarray:
     return out
 
 
+def county_size(fips: str) -> tuple[int, int]:
+    """(residents in the 2020 Census, occupied homes in DOE LEAD). A result must not depend on how
+    many synthetic households were drawn (D-140)."""
+    import csv
+    obs = ROOT / "data" / "observed"
+    people = sum(json.loads((obs / f"settlement_{fips}.json").read_text())["people"])
+    homes = sum(int(r["occupied_homes"]) for r in csv.DictReader(open(obs / "energy_costs_lead.csv")) if r["fips5"] == fips)
+    if not homes:
+        raise RuntimeError(f"no home count for {fips}")
+    return people, homes
+
+
 def energy_cost(fips: str, income: np.ndarray) -> np.ndarray:
     """Yearly energy bill by income: a line through DOE LEAD's county income bands, flat beyond both ends."""
     import csv
@@ -349,8 +361,7 @@ def _los_clear(ex, ey, grid, a, b, n=40, clearance_m=10.0):
 def eng_exp0001_ems(fips, net, hh, base_vals, params, rng):
     """EXP-0001: EMS pre-positioning. Event simulation over one year of calls.
     Call rate and turnout assumed; geometry observed."""
-    pop = len(hh)
-    calls_per_day = params.get("calls_per_day", pop * 0.3 / 365 / 2.0)  # 0.3 calls/capita/yr assumed; hh~2 pop
+    calls_per_day = params.get("calls_per_day", county_size(fips)[0] * 0.3 / 365)  # 0.3 calls/resident/yr assumed
     try:
         n_amb = int(params.get("ambulances", 3))
     except (TypeError, ValueError):
@@ -526,7 +537,7 @@ def eng_exp0007_datacenter(fips, hh, params, rng):
     solar_mw = params.get("solar_mw", 0)
     storage_mwh = params.get("storage_mwh", 0)
     load_mw = it_mw * pue
-    county_hh = len(hh) * 10  # scale synthetic sample to county, assumed factor 10
+    county_hh = county_size(fips)[1]
     base_bill_kwh = 12_000  # per household/yr, assumed
     rate = 0.12  # $/kWh, assumed
     rev_req = county_hh * base_bill_kwh * rate

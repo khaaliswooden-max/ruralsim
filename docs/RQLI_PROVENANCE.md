@@ -19,27 +19,27 @@ Percentages are the share of synthetic households with a value. An indicator kno
 
 | Domain | Indicator | Wilcox AL | Teton ID | Chautauqua KS | McDowell WV | Set at |
 |---|---|---|---|---|---|---|
-| care_access | `minutes_to_emergency_care` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:180 |
-| care_access | `minutes_to_primary_care` | derived (100%) | derived (100%) | derived (100%) | derived (99%) | tools/harness/engines.py:183 |
-| care_access | `minutes_to_obstetric_care` | derived (100%) | derived (100%) | derived (100%) | derived (99%) | tools/harness/engines.py:185 |
-| care_access | `ems_response_minutes_p90` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:193 |
-| power_reliability | `outage_hours_per_year` | observed (58%, not scored) | observed (100%) | missing | observed (100%) | tools/harness/engines.py:202 |
+| care_access | `minutes_to_emergency_care` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:192 |
+| care_access | `minutes_to_primary_care` | derived (100%) | derived (100%) | derived (100%) | derived (99%) | tools/harness/engines.py:195 |
+| care_access | `minutes_to_obstetric_care` | derived (100%) | derived (100%) | derived (100%) | derived (99%) | tools/harness/engines.py:197 |
+| care_access | `ems_response_minutes_p90` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:205 |
+| power_reliability | `outage_hours_per_year` | observed (58%, not scored) | observed (100%) | missing | observed (100%) | tools/harness/engines.py:214 |
 | power_reliability | `longest_outage_hours` | missing | missing | missing | missing | no line: never computed |
-| connectivity | `usable_download_mbps` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:197 |
-| connectivity | `usable_upload_mbps` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:198 |
+| connectivity | `usable_download_mbps` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:209 |
+| connectivity | `usable_upload_mbps` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:210 |
 | connectivity | `broadband_cost_share_of_income` | missing | missing | missing | missing | no line: never computed |
 | economic_security | `income_after_essentials` | missing | missing | missing | missing | no line: never computed |
 | economic_security | `jobs_reachable_within_45_min` | missing | missing | missing | missing | no line: never computed |
-| economic_security | `energy_cost_share_of_income` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:208 |
-| water | `days_under_health_based_violation` | observed (28%, not scored) | observed (28%, not scored) | observed (89%, not scored) | observed (33%, not scored) | tools/harness/engines.py:216 |
+| economic_security | `energy_cost_share_of_income` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:220 |
+| water | `days_under_health_based_violation` | observed (28%, not scored) | observed (28%, not scored) | observed (89%, not scored) | observed (33%, not scored) | tools/harness/engines.py:228 |
 | water | `supply_interruption_hours` | missing | missing | missing | missing | no line: never computed |
 | mobility | `minutes_to_grocery` | missing | missing | missing | missing | no line: never computed |
-| mobility | `detour_minutes_from_closed_or_posted_bridges` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:213 |
-| education_access | `school_travel_minutes_one_way` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:189 |
-| education_access | `household_can_do_remote_learning` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:222 |
+| mobility | `detour_minutes_from_closed_or_posted_bridges` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:225 |
+| education_access | `school_travel_minutes_one_way` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:201 |
+| education_access | `household_can_do_remote_learning` | derived (100%) | derived (100%) | derived (100%) | derived (100%) | tools/harness/engines.py:234 |
 | environment | `night_noise_dba_at_dwelling` | missing | missing | missing | missing | no line: never computed |
 | environment | `pm25_annual` | missing | missing | missing | missing | no line: never computed |
-| cost_burden | `change_in_utility_rates_and_local_taxes` | definition (100%) | definition (100%) | definition (100%) | definition (100%) | tools/harness/engines.py:227 |
+| cost_burden | `change_in_utility_rates_and_local_taxes` | definition (100%) | definition (100%) | definition (100%) | definition (100%) | tools/harness/engines.py:239 |
 
 ## What each tag says
 

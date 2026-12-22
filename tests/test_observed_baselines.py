@@ -144,3 +144,12 @@ def test_energy_bill_is_the_lead_band_average_and_flat_beyond_the_bands():
 def test_no_typed_in_number_sets_a_baseline_any_more():
     from tools.harness import provenance as p
     assert not [i for i, v in p.table("20019", n=60).items() if v["status"] == "assumed"]
+
+
+def test_county_level_cards_do_not_depend_on_the_sample_size():
+    """EXP-0007 took the county to be ten times the sample: 686 households gave +16.7%, 2,000 gave +5.7%."""
+    people, homes = engines.county_size("01131")
+    assert people == 10_600 and 3_000 < homes < 4_500
+    small, large = (engines.eng_exp0007_datacenter("01131", pd.DataFrame({"x": range(n)}), {"it_load_mw": 20}, None)
+                    for n in (100, 2000))
+    assert small == large
