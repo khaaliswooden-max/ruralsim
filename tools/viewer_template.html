@@ -442,6 +442,7 @@ function fitCamera(b){
   const sx = Math.max(...xs)-Math.min(...xs), sy = Math.max(...ys)-Math.min(...ys);
   const {w, h} = mapSize(), pd = pads(), hv = Math.max(h - pd.top - pd.bottom, 1);
   FIT.r = Math.max(sy * h / hv, sx * h / w) * 1.1 / (2 * Math.tan(camera.fov * Math.PI / 360));
+  controls.maxDistance = FIT.r * 4; camera.far = Math.max(400000, FIT.r * 8); camera.updateProjectionMatrix();   // D-215
   const camP = new URLSearchParams(location.search).get('cam');
   if (camP){
     // ?cam=x,y,height in ENU metres (y north): an oblique view from the south-east, as before
