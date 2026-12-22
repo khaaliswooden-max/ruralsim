@@ -23,18 +23,18 @@ engine could not have failed is a failure.
 - [x] Stage 3 · hospital engine specified (`specs/hospital_engine_spec.yaml`)
 - [x] Stage 3 · back-test pre-registered, held-out years sealed, bad engine shown to fail
 - [x] Stage 3 · an independent reviewer has tried to break the pre-registration: 12 findings, 5 fixed, 7 disclosed or corrected (`validation/backtest/cah_v1/REVIEW.md`)
-- [ ] **STOP** · Khaalis merges the pre-registration before anything is scored
-- [ ] Stage 4 · freeze, run once, publish misses first
+- [x] **STOP** · Khaalis merges the pre-registration before anything is scored
+- [x] Stage 4 · frozen, run once, misses published first: three miss, one passes thinly (D-213, `validation/backtest/cah_v1/RESULTS_2026-12-22.md`)
 - [ ] Stage 5 · evidence view and hospital scenario view
 
 ## Before and after
 
-| Measure | Before (`968ed4e`) | After stage 1 |
-|---|---|---|
-| Distinct tests run on every pull request | 0 (46 paid-access and 1 parity test on path filters) | 602 |
-| Test files that contributed no test | 2 of 28 | 0 of 29 |
-| Held-out comparisons scored by a method that could fail | 27 (24 water site-years, 3 rate events; v1 and v2) | 27 |
-| Channels tested by a method that could fail | 2 (water, rates); the grid "passes" could not fail (D-211) | 2 |
+| Measure | Before (`968ed4e`) | After stage 1 | After stage 4 |
+|---|---|---|---|
+| Distinct tests run on every pull request | 0 (46 paid-access and 1 parity test on path filters) | 602 | 658 |
+| Test files that contributed no test | 2 of 28 | 0 of 29 | 0 of 32 |
+| Held-out comparisons scored by a method that could fail | 27 (24 water site-years, 3 rate events; v1 and v2) | 27 | 10,375 (27, and 10,348 hospital-years by channel; far fewer independent, since each hospital counts up to eight times) |
+| Channels tested by a method that could fail | 2 (water, rates); the grid "passes" could not fail (D-211) | 2 | 6 (adds margin, days cash, swing days: missed; acute days: passed) |
 
 Indicators per scored pilot (of 21), from `docs/RQLI_PROVENANCE.md`:
 

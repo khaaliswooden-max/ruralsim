@@ -1,0 +1,1884 @@
+{
+ "run_date": "2026-12-22",
+ "unseal": {
+  "merge_commit": "33275fb63f0d1a54f7ced60390158683fb3772c8",
+  "pull_request": 153,
+  "approved_by": "Khaalis, merge request of 2026-12-22T05:11:40Z",
+  "sha256": {
+   "validation/backtest/cah_v1/PREREGISTRATION.md": "fae52c7dccc4ba6d142e8707cf61d26f55c3706ef7c77031b4f3257dd251786f",
+   "specs/hospital_engine_spec.yaml": "0903834819130c7b50098988692fb0f385b9c3ac492f5cbf25adc92f51e1929e",
+   "tools/hospital/engine.py": "02ab086bc14976d2b03d46abfd29aafc156a773fcd21ad2dcfd4ca3592179669",
+   "tools/hospital/params.json": "6e14bc6ade4dd3fe7df1c3671174a901523d5a809096b2ceebb947384ae619ab",
+   "tools/hospital/score.py": "f97d49e540451c9b809ac3ca98c40e50af6d95f45f30b5b17dc7739b59a4e85b",
+   "tools/hospital/panel.py": "5d7dd6c4dd78a46d09c4362d0cf3dd1a04358e10416ccde73a8d5af673deb843",
+   "tools/hospital/run_backtest.py": "0125f44154c517a6a71f79cd386976cb2aacc2d7497abdfd6ddb71bf19937f7c",
+   "tools/hospital/seal.py": "111f56bdf09eccf4109f023a99ead8a46d9acea2370852a112a60aa6193825ec",
+   "tools/mirror_cost_reports.py": "402513faf9c9b64a74c7d861b8267128dc53abfa197afd03a3348ed049e0f6d0"
+  }
+ },
+ "files": [
+  {
+   "year": 2011,
+   "sha256": "80a5364cfb976b0f8500c23b891fdc07719e8efb399b262de21886a995a76256",
+   "same_as_registered": true
+  },
+  {
+   "year": 2012,
+   "sha256": "6bd2f78e4c4229ebccf788cb1f3da6c25ce9d4aa3f70d99b5077f280c50c2f6c",
+   "same_as_registered": true
+  },
+  {
+   "year": 2013,
+   "sha256": "6693b8174b9d6d10c3dab75f7bdaad829c33b9feabea6367d02827a233163951",
+   "same_as_registered": true
+  },
+  {
+   "year": 2014,
+   "sha256": "9608b4a65830a25b423a7a68f44b53dc3fc35c1cc163309a1530b7fb1bb20662",
+   "same_as_registered": true
+  },
+  {
+   "year": 2015,
+   "sha256": "45e2fe181aa3dc648fc7ea169ea7c72c25127ddbda699b8b148cf99b968ba367",
+   "same_as_registered": true
+  },
+  {
+   "year": 2016,
+   "sha256": "f1215113d3458437ac973c14d2250fe6a19406efd9bb5d63d76258cff4693daf",
+   "same_as_registered": true
+  },
+  {
+   "year": 2017,
+   "sha256": "b3f66b7188b2dfb08e4d8ead4a3004cf5db8e144b54eebabb6f2b551ccdb45cb",
+   "same_as_registered": true
+  },
+  {
+   "year": 2018,
+   "sha256": "2a3e60f4e4e88410d90df790e6d2c1d0f23d7883eba57be1ce32b22dacbc373a",
+   "same_as_registered": true
+  },
+  {
+   "year": 2019,
+   "sha256": "a1b7f2048034d1c00a6b366d87f1ea57a73867f8778091d4bbafaa43c0cf2012",
+   "same_as_registered": true
+  },
+  {
+   "year": 2020,
+   "sha256": "90a42362736f9ab479a8907474ce93ced20929fa72ce69a59125eebef1eb522d",
+   "same_as_registered": true
+  },
+  {
+   "year": 2021,
+   "sha256": "7f00467c060c24f79833352530255ad751b5138bcdf0eb8304e5875e5bcd4275",
+   "same_as_registered": true
+  },
+  {
+   "year": 2022,
+   "sha256": "02b0ba92cb36cf8fc996779e0b8406164d3a74fd15305c515697592f82974415",
+   "same_as_registered": true
+  },
+  {
+   "year": 2023,
+   "sha256": "fff18bb36d8b448fc7ea5961415307255fe602e0344b8d44b1f7df75b9a6c321",
+   "same_as_registered": true
+  },
+  {
+   "year": 2024,
+   "sha256": "291749abb7dca4d20aa93e7a5f6c560c4052206a626b8755963a7891b0dc8af2",
+   "same_as_registered": true
+  }
+ ],
+ "target_years_scored": [
+  2023,
+  2024
+ ],
+ "target_years_too_incomplete": [],
+ "attrition": {
+  "2023": {
+   "origin_full_year": 1345,
+   "target_full_year": 1317,
+   "partial_or_odd_period_only": 27,
+   "no_report": 1,
+   "median_margin_of_those_missing": -2.25,
+   "median_margin_of_those_scored": 0.27
+  },
+  "2024": {
+   "origin_full_year": 1332,
+   "target_full_year": 1310,
+   "partial_or_odd_period_only": 19,
+   "no_report": 3,
+   "median_margin_of_those_missing": -9.84,
+   "median_margin_of_those_scored": 1.52
+  }
+ },
+ "channels": {
+  "operating_margin": {
+   "verdict": "MISS",
+   "tests": {
+    "beats_naive_by_3pct": true,
+    "beats_naive_beyond_chance": true,
+    "beats_naive_in_every_year": true,
+    "beats_naive_on_held_out_hospitals": true,
+    "beats_one_line_rule": false,
+    "coverage_in_band": true,
+    "coverage_holds_each_year": true,
+    "coverage_holds_for_steady_and_volatile": true,
+    "interval_score_beats_naive": true,
+    "no_failing_group": true
+   },
+   "hospitals": 1313,
+   "rows": 2583,
+   "mae_engine": 6.64796280959997,
+   "mae_naive": 7.147221208436712,
+   "ratio": 0.9301465024970252,
+   "ratio_ci90": [
+    0.9113695234485809,
+    0.9489234815454696
+   ],
+   "ratio_by_year": {
+    "2023": 0.9229354917347983,
+    "2024": 0.9379234429945738
+   },
+   "ratio_held_out_hospitals": 0.9213389818875234,
+   "ratio_to_one_line_rule": 0.9930817498096808,
+   "ratio_to_one_line_rule_ci90": [
+    0.9842846132020013,
+    1.0018788864173602
+   ],
+   "coverage": 0.8215253581107239,
+   "coverage_by_year": {
+    "2023": 0.8143297380585516,
+    "2024": 0.8287937743190662
+   },
+   "coverage_by_past_swings": {
+    "larger half": 0.8394388152766953,
+    "smaller half": 0.8062256809338522
+   },
+   "interval_score_ratio": 0.9334631210173183,
+   "groups": [
+    {
+     "by": "state",
+     "group": "IL",
+     "hospitals": 50,
+     "ratio": 1.0412006064056845,
+     "coverage": 0.8787878787878788,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "IA",
+     "hospitals": 81,
+     "ratio": 1.0155034623184078,
+     "coverage": 0.71875,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "SD",
+     "hospitals": 39,
+     "ratio": 1.0041507547403117,
+     "coverage": 0.8701298701298701,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "WI",
+     "hospitals": 50,
+     "ratio": 0.9834726137117575,
+     "coverage": 0.85,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "past_swings",
+     "group": "smaller half",
+     "hospitals": 723,
+     "ratio": 0.9712687022772466,
+     "coverage": 0.8062256809338522,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "OK",
+     "hospitals": 40,
+     "ratio": 0.9684403593193398,
+     "coverage": 0.7368421052631579,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "GA",
+     "hospitals": 30,
+     "ratio": 0.9677763974378362,
+     "coverage": 0.7966101694915254,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "size",
+     "group": "middle",
+     "hospitals": 518,
+     "ratio": 0.9639427895537497,
+     "coverage": 0.8051391862955032,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "ownership",
+     "group": "nonprofit",
+     "hospitals": 749,
+     "ratio": 0.9526534261213662,
+     "coverage": 0.8226466575716235,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MI",
+     "hospitals": 34,
+     "ratio": 0.9504643594169269,
+     "coverage": 0.9090909090909091,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "OH",
+     "hospitals": 33,
+     "ratio": 0.9354414363705298,
+     "coverage": 0.8,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "size",
+     "group": "large",
+     "hospitals": 456,
+     "ratio": 0.9337268729213122,
+     "coverage": 0.8505882352941176,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "hospital_seen",
+     "group": "development",
+     "hospitals": 936,
+     "ratio": 0.9337097290940518,
+     "coverage": 0.8169473112438892,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "TX",
+     "hospitals": 87,
+     "ratio": 0.9241949308876208,
+     "coverage": 0.7988165680473372,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "hospital_seen",
+     "group": "held_out",
+     "hospitals": 377,
+     "ratio": 0.9213389818875235,
+     "coverage": 0.8328840970350404,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "ownership",
+     "group": "for_profit",
+     "hospitals": 52,
+     "ratio": 0.9164717596167791,
+     "coverage": 0.6836734693877551,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MO",
+     "hospitals": 34,
+     "ratio": 0.9128515043599487,
+     "coverage": 0.7313432835820896,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MN",
+     "hospitals": 75,
+     "ratio": 0.9064308517984891,
+     "coverage": 0.9054054054054054,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "CO",
+     "hospitals": 32,
+     "ratio": 0.90551962468387,
+     "coverage": 0.84375,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "WA",
+     "hospitals": 39,
+     "ratio": 0.9052387133184515,
+     "coverage": 0.8311688311688312,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "ownership",
+     "group": "government",
+     "hospitals": 521,
+     "ratio": 0.9047660763892797,
+     "coverage": 0.8331697742885181,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "past_swings",
+     "group": "larger half",
+     "hospitals": 735,
+     "ratio": 0.9014043928410519,
+     "coverage": 0.8394388152766953,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "size",
+     "group": "small",
+     "hospitals": 432,
+     "ratio": 0.8965512472404754,
+     "coverage": 0.8097622027534418,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MS",
+     "hospitals": 31,
+     "ratio": 0.8832295251112758,
+     "coverage": 0.8166666666666667,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "KS",
+     "hospitals": 80,
+     "ratio": 0.8632166026846038,
+     "coverage": 0.9299363057324841,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "CA",
+     "hospitals": 37,
+     "ratio": 0.8529314482684478,
+     "coverage": 0.7702702702702703,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "IN",
+     "hospitals": 33,
+     "ratio": 0.842760009715425,
+     "coverage": 0.8787878787878788,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MT",
+     "hospitals": 39,
+     "ratio": 0.8421741349655784,
+     "coverage": 0.8974358974358975,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "NE",
+     "hospitals": 63,
+     "ratio": 0.8377817604374755,
+     "coverage": 0.824,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "ND",
+     "hospitals": 35,
+     "ratio": 0.7962766198794421,
+     "coverage": 0.7611940298507462,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "AK",
+     "hospitals": 10,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "AL",
+     "hospitals": 5,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "AR",
+     "hospitals": 27,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "AZ",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "FL",
+     "hospitals": 10,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "HI",
+     "hospitals": 9,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "ID",
+     "hospitals": 27,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "KY",
+     "hospitals": 28,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "LA",
+     "hospitals": 25,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "MA",
+     "hospitals": 3,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "ME",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NC",
+     "hospitals": 20,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NH",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NM",
+     "hospitals": 12,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NV",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NY",
+     "hospitals": 17,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "OR",
+     "hospitals": 25,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "PA",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "SC",
+     "hospitals": 3,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "TN",
+     "hospitals": 15,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "UT",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "VA",
+     "hospitals": 8,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "VT",
+     "hospitals": 8,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "WV",
+     "hospitals": 19,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "WY",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "past_swings",
+     "group": "unknown",
+     "hospitals": 15,
+     "verdict": "CANNOT TELL"
+    }
+   ]
+  },
+  "days_cash_on_hand": {
+   "verdict": "MISS",
+   "tests": {
+    "beats_naive_by_3pct": false,
+    "beats_naive_beyond_chance": false,
+    "beats_naive_in_every_year": false,
+    "beats_naive_on_held_out_hospitals": false,
+    "beats_one_line_rule": true,
+    "coverage_in_band": false,
+    "coverage_holds_each_year": false,
+    "coverage_holds_for_steady_and_volatile": false,
+    "interval_score_beats_naive": true,
+    "no_failing_group": false
+   },
+   "hospitals": 1284,
+   "rows": 2520,
+   "mae_engine": 35.300363835544886,
+   "mae_naive": 34.02904377472156,
+   "ratio": 1.0373598526376382,
+   "ratio_ci90": [
+    1.0264130867526937,
+    1.0483066185225827
+   ],
+   "ratio_by_year": {
+    "2023": 1.0487492657787016,
+    "2024": 1.026667578246445
+   },
+   "ratio_held_out_hospitals": 1.0383568569186166,
+   "ratio_to_one_line_rule": 0.8196509801435665,
+   "ratio_to_one_line_rule_ci90": [
+    0.7983444736428308,
+    0.8409574866443023
+   ],
+   "coverage": 0.8972222222222223,
+   "coverage_by_year": {
+    "2023": 0.8918705603788477,
+    "2024": 0.902633679169992
+   },
+   "coverage_by_past_swings": {
+    "larger half": 0.9113418530351438,
+    "smaller half": 0.8834796488427773
+   },
+   "interval_score_ratio": 0.9865286096125393,
+   "groups": [
+    {
+     "by": "size",
+     "group": "middle",
+     "hospitals": 509,
+     "ratio": 1.0477699746763578,
+     "coverage": 0.9052287581699346,
+     "verdict": "FAILS"
+    },
+    {
+     "by": "ownership",
+     "group": "nonprofit",
+     "hospitals": 723,
+     "ratio": 1.0476058160930561,
+     "coverage": 0.890625,
+     "verdict": "FAILS"
+    },
+    {
+     "by": "past_swings",
+     "group": "larger half",
+     "hospitals": 685,
+     "ratio": 1.0445539701164956,
+     "coverage": 0.9113418530351438,
+     "verdict": "FAILS"
+    },
+    {
+     "by": "hospital_seen",
+     "group": "held_out",
+     "hospitals": 372,
+     "ratio": 1.0383568569186163,
+     "coverage": 0.9039780521262003,
+     "verdict": "FAILS"
+    },
+    {
+     "by": "hospital_seen",
+     "group": "development",
+     "hospitals": 912,
+     "ratio": 1.0369338050221828,
+     "coverage": 0.8944723618090452,
+     "verdict": "FAILS"
+    },
+    {
+     "by": "past_swings",
+     "group": "smaller half",
+     "hospitals": 690,
+     "ratio": 1.025277313168272,
+     "coverage": 0.8834796488427773,
+     "verdict": "FAILS"
+    },
+    {
+     "by": "state",
+     "group": "OH",
+     "hospitals": 33,
+     "ratio": 1.1871348454776296,
+     "coverage": 0.875,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "SD",
+     "hospitals": 35,
+     "ratio": 1.1028795984030593,
+     "coverage": 0.927536231884058,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "IN",
+     "hospitals": 33,
+     "ratio": 1.1009448626971021,
+     "coverage": 0.9692307692307692,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "OK",
+     "hospitals": 38,
+     "ratio": 1.0913199802731595,
+     "coverage": 0.958904109589041,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "IL",
+     "hospitals": 50,
+     "ratio": 1.0786126791256614,
+     "coverage": 0.9191919191919192,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "MN",
+     "hospitals": 65,
+     "ratio": 1.0778604423231701,
+     "coverage": 0.828125,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "ND",
+     "hospitals": 34,
+     "ratio": 1.0742435950540388,
+     "coverage": 0.8923076923076924,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "MO",
+     "hospitals": 34,
+     "ratio": 1.0639043739309115,
+     "coverage": 0.9701492537313433,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "WI",
+     "hospitals": 50,
+     "ratio": 1.0600440690748039,
+     "coverage": 0.9285714285714286,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "ownership",
+     "group": "for_profit",
+     "hospitals": 52,
+     "ratio": 1.0588335621063965,
+     "coverage": 0.8888888888888888,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "GA",
+     "hospitals": 30,
+     "ratio": 1.041291865030213,
+     "coverage": 0.9152542372881356,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "TX",
+     "hospitals": 87,
+     "ratio": 1.0402668899481484,
+     "coverage": 0.8764705882352941,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "NE",
+     "hospitals": 63,
+     "ratio": 1.036170942861613,
+     "coverage": 0.928,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "size",
+     "group": "small",
+     "hospitals": 417,
+     "ratio": 1.0330438184369157,
+     "coverage": 0.8935064935064935,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "size",
+     "group": "large",
+     "hospitals": 449,
+     "ratio": 1.030457526645345,
+     "coverage": 0.8918269230769231,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "ownership",
+     "group": "government",
+     "hospitals": 518,
+     "ratio": 1.0223717403214336,
+     "coverage": 0.9072063178677197,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "CA",
+     "hospitals": 37,
+     "ratio": 1.0077877809618618,
+     "coverage": 0.918918918918919,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "IA",
+     "hospitals": 79,
+     "ratio": 1.0064794404794197,
+     "coverage": 0.9102564102564102,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "KS",
+     "hospitals": 80,
+     "ratio": 1.0038665319217333,
+     "coverage": 0.9554140127388535,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "WA",
+     "hospitals": 36,
+     "ratio": 0.9960917129408794,
+     "coverage": 0.8169014084507042,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MT",
+     "hospitals": 39,
+     "ratio": 0.9940162223843204,
+     "coverage": 0.8461538461538461,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MS",
+     "hospitals": 31,
+     "ratio": 0.9867376538981316,
+     "coverage": 0.8983050847457628,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MI",
+     "hospitals": 34,
+     "ratio": 0.9856279411962245,
+     "coverage": 0.8181818181818182,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "CO",
+     "hospitals": 32,
+     "ratio": 0.9843797858334475,
+     "coverage": 0.890625,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "AK",
+     "hospitals": 9,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "AL",
+     "hospitals": 5,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "AR",
+     "hospitals": 27,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "AZ",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "FL",
+     "hospitals": 10,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "HI",
+     "hospitals": 9,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "ID",
+     "hospitals": 25,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "KY",
+     "hospitals": 28,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "LA",
+     "hospitals": 25,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "MA",
+     "hospitals": 3,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "ME",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NC",
+     "hospitals": 20,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NH",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NM",
+     "hospitals": 12,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NV",
+     "hospitals": 12,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NY",
+     "hospitals": 18,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "OR",
+     "hospitals": 21,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "PA",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "SC",
+     "hospitals": 3,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "TN",
+     "hospitals": 15,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "UT",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "VA",
+     "hospitals": 8,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "VT",
+     "hospitals": 8,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "WV",
+     "hospitals": 19,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "WY",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "past_swings",
+     "group": "unknown",
+     "hospitals": 15,
+     "verdict": "CANNOT TELL"
+    }
+   ]
+  },
+  "acute_days": {
+   "verdict": "PASS",
+   "tests": {
+    "beats_naive_by_3pct": true,
+    "beats_naive_beyond_chance": true,
+    "beats_naive_in_every_year": true,
+    "beats_naive_on_held_out_hospitals": true,
+    "beats_one_line_rule": true,
+    "coverage_in_band": true,
+    "coverage_holds_each_year": true,
+    "coverage_holds_for_steady_and_volatile": true,
+    "interval_score_beats_naive": true,
+    "no_failing_group": true
+   },
+   "hospitals": 1328,
+   "rows": 2618,
+   "mae_engine": 158.22816518356257,
+   "mae_naive": 167.532177401512,
+   "ratio": 0.9444643270190946,
+   "ratio_ci90": [
+    0.9332610051018311,
+    0.955667648936358
+   ],
+   "ratio_by_year": {
+    "2023": 0.9044637233136739,
+    "2024": 0.9931498978282975
+   },
+   "ratio_held_out_hospitals": 0.9662328653339971,
+   "ratio_to_one_line_rule": 0.8366031565562454,
+   "ratio_to_one_line_rule_ci90": [
+    0.8181992942228975,
+    0.8550070188895933
+   ],
+   "coverage": 0.8307868601986249,
+   "coverage_by_year": {
+    "2023": 0.8035034272658035,
+    "2024": 0.8582375478927203
+   },
+   "coverage_by_past_swings": {
+    "larger half": 0.8223076923076923,
+    "smaller half": 0.8448540706605223
+   },
+   "interval_score_ratio": 0.9898044913571195,
+   "groups": [
+    {
+     "by": "state",
+     "group": "WA",
+     "hospitals": 39,
+     "ratio": 1.0482145754419077,
+     "coverage": 0.8589743589743589,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "ownership",
+     "group": "for_profit",
+     "hospitals": 53,
+     "ratio": 0.997764927641293,
+     "coverage": 0.803921568627451,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "ND",
+     "hospitals": 36,
+     "ratio": 0.9820585173517861,
+     "coverage": 0.8732394366197183,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MI",
+     "hospitals": 35,
+     "ratio": 0.9777271028140531,
+     "coverage": 0.7647058823529411,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "NE",
+     "hospitals": 63,
+     "ratio": 0.9752408817512103,
+     "coverage": 0.872,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "OH",
+     "hospitals": 33,
+     "ratio": 0.9719389541058351,
+     "coverage": 0.7230769230769231,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "TX",
+     "hospitals": 87,
+     "ratio": 0.9684433611484411,
+     "coverage": 0.8176470588235294,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "hospital_seen",
+     "group": "held_out",
+     "hospitals": 379,
+     "ratio": 0.9662328653339971,
+     "coverage": 0.839572192513369,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "IA",
+     "hospitals": 81,
+     "ratio": 0.964249846083452,
+     "coverage": 0.84472049689441,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "size",
+     "group": "small",
+     "hospitals": 433,
+     "ratio": 0.9626397905982487,
+     "coverage": 0.8480697384806973,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "GA",
+     "hospitals": 30,
+     "ratio": 0.9572725128959835,
+     "coverage": 0.7288135593220338,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MS",
+     "hospitals": 30,
+     "ratio": 0.9524296626724136,
+     "coverage": 0.7068965517241379,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "size",
+     "group": "middle",
+     "hospitals": 520,
+     "ratio": 0.9516724816486515,
+     "coverage": 0.8178913738019169,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "ownership",
+     "group": "government",
+     "hospitals": 532,
+     "ratio": 0.9487681249012577,
+     "coverage": 0.8373435996150145,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "past_swings",
+     "group": "larger half",
+     "hospitals": 715,
+     "ratio": 0.9470973509164058,
+     "coverage": 0.8223076923076923,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "OK",
+     "hospitals": 40,
+     "ratio": 0.9463699391161463,
+     "coverage": 0.8552631578947368,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MO",
+     "hospitals": 34,
+     "ratio": 0.9442338816668512,
+     "coverage": 0.8208955223880597,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "past_swings",
+     "group": "smaller half",
+     "hospitals": 713,
+     "ratio": 0.9409744226821336,
+     "coverage": 0.8448540706605223,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "ownership",
+     "group": "nonprofit",
+     "hospitals": 752,
+     "ratio": 0.9379726410509654,
+     "coverage": 0.8280297901150981,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "hospital_seen",
+     "group": "development",
+     "hospitals": 949,
+     "ratio": 0.9360498168082226,
+     "coverage": 0.8272727272727273,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "size",
+     "group": "large",
+     "hospitals": 469,
+     "ratio": 0.9348611025340675,
+     "coverage": 0.8287671232876712,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "WI",
+     "hospitals": 53,
+     "ratio": 0.9319673794487908,
+     "coverage": 0.7641509433962265,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "SD",
+     "hospitals": 40,
+     "ratio": 0.9317768921897744,
+     "coverage": 0.9358974358974359,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "CA",
+     "hospitals": 37,
+     "ratio": 0.9294763797863338,
+     "coverage": 0.7702702702702703,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "CO",
+     "hospitals": 32,
+     "ratio": 0.9272511003669307,
+     "coverage": 0.859375,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MN",
+     "hospitals": 75,
+     "ratio": 0.9054574350199206,
+     "coverage": 0.8590604026845637,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "IN",
+     "hospitals": 33,
+     "ratio": 0.9050680400644767,
+     "coverage": 0.7424242424242424,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "IL",
+     "hospitals": 50,
+     "ratio": 0.8965379597187566,
+     "coverage": 0.8282828282828283,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "KS",
+     "hospitals": 81,
+     "ratio": 0.8878327368702474,
+     "coverage": 0.8930817610062893,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "MT",
+     "hospitals": 40,
+     "ratio": 0.8411393795169543,
+     "coverage": 0.9,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "AK",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "AL",
+     "hospitals": 5,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "AR",
+     "hospitals": 27,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "AZ",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "FL",
+     "hospitals": 10,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "HI",
+     "hospitals": 9,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "ID",
+     "hospitals": 27,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "KY",
+     "hospitals": 28,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "LA",
+     "hospitals": 26,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "MA",
+     "hospitals": 3,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "ME",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NC",
+     "hospitals": 20,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NH",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NM",
+     "hospitals": 12,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NV",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NY",
+     "hospitals": 18,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "OR",
+     "hospitals": 25,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "PA",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "SC",
+     "hospitals": 3,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "TN",
+     "hospitals": 15,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "UT",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "VA",
+     "hospitals": 8,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "VT",
+     "hospitals": 8,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "WV",
+     "hospitals": 19,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "WY",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "past_swings",
+     "group": "unknown",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    }
+   ]
+  },
+  "swing_days": {
+   "verdict": "MISS",
+   "tests": {
+    "beats_naive_by_3pct": false,
+    "beats_naive_beyond_chance": false,
+    "beats_naive_in_every_year": false,
+    "beats_naive_on_held_out_hospitals": false,
+    "beats_one_line_rule": true,
+    "coverage_in_band": true,
+    "coverage_holds_each_year": true,
+    "coverage_holds_for_steady_and_volatile": true,
+    "interval_score_beats_naive": false,
+    "no_failing_group": false
+   },
+   "hospitals": 1331,
+   "rows": 2627,
+   "mae_engine": 233.8337978733923,
+   "mae_naive": 231.96002109243867,
+   "ratio": 1.0080780160828098,
+   "ratio_ci90": [
+    1.0002795863332707,
+    1.0158764458323488
+   ],
+   "ratio_by_year": {
+    "2023": 1.0006666717178683,
+    "2024": 1.0152816321693392
+   },
+   "ratio_held_out_hospitals": 1.0226764773077999,
+   "ratio_to_one_line_rule": 0.9126437903721355,
+   "ratio_to_one_line_rule_ci90": [
+    0.886870906923153,
+    0.938416673821118
+   ],
+   "coverage": 0.8169014084507042,
+   "coverage_by_year": {
+    "2023": 0.8132118451025057,
+    "2024": 0.8206106870229007
+   },
+   "coverage_by_past_swings": {
+    "larger half": 0.828352490421456,
+    "smaller half": 0.8068965517241379
+   },
+   "interval_score_ratio": 1.0000418833214575,
+   "groups": [
+    {
+     "by": "state",
+     "group": "GA",
+     "hospitals": 30,
+     "ratio": 1.123410436977006,
+     "coverage": 0.8813559322033898,
+     "verdict": "FAILS"
+    },
+    {
+     "by": "state",
+     "group": "MS",
+     "hospitals": 31,
+     "ratio": 1.084757583489345,
+     "coverage": 0.8666666666666667,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "IL",
+     "hospitals": 50,
+     "ratio": 1.0505213163268492,
+     "coverage": 0.7777777777777778,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "MO",
+     "hospitals": 34,
+     "ratio": 1.0456887819675584,
+     "coverage": 0.8059701492537313,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "ownership",
+     "group": "for_profit",
+     "hospitals": 53,
+     "ratio": 1.0430158492247794,
+     "coverage": 0.7450980392156863,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "OH",
+     "hospitals": 33,
+     "ratio": 1.0388781136290195,
+     "coverage": 0.7846153846153846,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "hospital_seen",
+     "group": "held_out",
+     "hospitals": 379,
+     "ratio": 1.0226764773077996,
+     "coverage": 0.8170894526034713,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "OK",
+     "hospitals": 40,
+     "ratio": 1.0180191296181984,
+     "coverage": 0.8831168831168831,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "MI",
+     "hospitals": 35,
+     "ratio": 1.01753885456785,
+     "coverage": 0.8088235294117647,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "size",
+     "group": "middle",
+     "hospitals": 520,
+     "ratio": 1.0152180465259852,
+     "coverage": 0.8074468085106383,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "TX",
+     "hospitals": 87,
+     "ratio": 1.013711412816862,
+     "coverage": 0.7941176470588235,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "MN",
+     "hospitals": 76,
+     "ratio": 1.0131332122892793,
+     "coverage": 0.8013245033112583,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "size",
+     "group": "large",
+     "hospitals": 470,
+     "ratio": 1.0118357557633484,
+     "coverage": 0.8086560364464692,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "past_swings",
+     "group": "larger half",
+     "hospitals": 724,
+     "ratio": 1.0099881660906604,
+     "coverage": 0.828352490421456,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "CA",
+     "hospitals": 37,
+     "ratio": 1.0088112229782789,
+     "coverage": 0.7567567567567568,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "ownership",
+     "group": "nonprofit",
+     "hospitals": 754,
+     "ratio": 1.0074342687702296,
+     "coverage": 0.8211875843454791,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "MT",
+     "hospitals": 41,
+     "ratio": 1.0051292943081491,
+     "coverage": 0.8536585365853658,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "ownership",
+     "group": "government",
+     "hospitals": 533,
+     "ratio": 1.0048166661563869,
+     "coverage": 0.8178331735378715,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "past_swings",
+     "group": "smaller half",
+     "hospitals": 722,
+     "ratio": 1.003832162642445,
+     "coverage": 0.8068965517241379,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "hospital_seen",
+     "group": "development",
+     "hospitals": 952,
+     "ratio": 1.0024163491423121,
+     "coverage": 0.8168264110756124,
+     "verdict": "WORSE, WITHIN CHANCE"
+    },
+    {
+     "by": "state",
+     "group": "CO",
+     "hospitals": 32,
+     "ratio": 0.9964132103703304,
+     "coverage": 0.84375,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "size",
+     "group": "small",
+     "hospitals": 435,
+     "ratio": 0.9960826141909328,
+     "coverage": 0.8368355995055624,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "IN",
+     "hospitals": 33,
+     "ratio": 0.9948261902601903,
+     "coverage": 0.8636363636363636,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "ND",
+     "hospitals": 36,
+     "ratio": 0.9943977643932157,
+     "coverage": 0.8028169014084507,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "WI",
+     "hospitals": 53,
+     "ratio": 0.9924552849282422,
+     "coverage": 0.7452830188679245,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "KS",
+     "hospitals": 81,
+     "ratio": 0.989635060211101,
+     "coverage": 0.8616352201257862,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "NE",
+     "hospitals": 63,
+     "ratio": 0.967132241152753,
+     "coverage": 0.88,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "IA",
+     "hospitals": 81,
+     "ratio": 0.963834967020636,
+     "coverage": 0.8136645962732919,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "WA",
+     "hospitals": 39,
+     "ratio": 0.945396283701467,
+     "coverage": 0.8717948717948718,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "SD",
+     "hospitals": 40,
+     "ratio": 0.9356135426794997,
+     "coverage": 0.8461538461538461,
+     "verdict": "HOLDS"
+    },
+    {
+     "by": "state",
+     "group": "AK",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "AL",
+     "hospitals": 5,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "AR",
+     "hospitals": 27,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "AZ",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "FL",
+     "hospitals": 10,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "HI",
+     "hospitals": 9,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "ID",
+     "hospitals": 27,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "KY",
+     "hospitals": 28,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "LA",
+     "hospitals": 26,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "MA",
+     "hospitals": 3,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "ME",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NC",
+     "hospitals": 20,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NH",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NM",
+     "hospitals": 12,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NV",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "NY",
+     "hospitals": 18,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "OR",
+     "hospitals": 25,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "PA",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "SC",
+     "hospitals": 3,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "TN",
+     "hospitals": 15,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "UT",
+     "hospitals": 13,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "VA",
+     "hospitals": 8,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "VT",
+     "hospitals": 8,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "WV",
+     "hospitals": 19,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "state",
+     "group": "WY",
+     "hospitals": 16,
+     "verdict": "CANNOT TELL"
+    },
+    {
+     "by": "past_swings",
+     "group": "unknown",
+     "hospitals": 17,
+     "verdict": "CANNOT TELL"
+    }
+   ]
+  }
+ }
+}

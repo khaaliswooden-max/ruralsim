@@ -965,3 +965,12 @@ Upload speed was a random number between 0.5 and 25 Mbps for every household. Th
 - **Runs only after Khaalis merges the pull request**, once, with the frozen files named by hash.
 
 *Invalidated by:* a CMS form change that moves the lines used; a finding that a sealed row was read before the run.
+
+## D-213 (2026-12-22, evidence) — Hospital back-test v1 run once: margin, days cash and swing-bed days miss; acute days pass, thinly
+- **Verdicts by the registered rule** (`validation/backtest/cah_v1/RESULTS_2026-12-22.md`, 10,348 comparisons, FY2023 and FY2024). Operating margin MISS: beats last year's value by 7% but not the one-line rule beyond chance. Days cash on hand MISS: 4% worse than last year's value. Swing-bed days MISS: 1% worse. Acute days PASS: 6% better.
+- **Grades.** The one-year acute-days forecast is PLAUSIBLE. The other three stay SPECULATIVE. Service-line loss stays SPECULATIVE and untested.
+- **The pass is one term.** A fixed 4% yearly decline alone does as well as the engine. A trend baseline was missing from the rule; any later version must include it.
+- **What RuralSim shows instead of the engine for the three misses:** last year's value for cash and swing days; half last year and half own five-year mean for margin.
+- **Spent and sealed.** FY2023, FY2024 and the 30% of hospitals held back can never be held out again. FY2025 and later stay unopened, and are the only test data for a v2.
+
+*Invalidated by:* a restated CMS file that changes a verdict when rescored; a finding that a sealed row was read before the run.
