@@ -10,6 +10,8 @@ No network: downloads are replaced with local stand-ins.
 """
 import hashlib, json, pathlib, sys, tempfile
 
+import pytest
+
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
 import fetch_osm as fo  # noqa: E402
@@ -245,6 +247,7 @@ def test_nhd_state_names_match_usgs_staged_products():
 
 def test_nhd_read_dedupes_across_states_and_clips_to_envelope(tmp_path, monkeypatch):
     """Neighbouring states' GeoPackages share border watersheds; keep each feature once."""
+    pytest.importorskip("duckdb", reason="pipeline environment (requirements.txt)")
     import duckdb, nhd_mirror as nm
     con = duckdb.connect(); con.sql("INSTALL spatial; LOAD spatial;")
     for st in ("a", "b"):
@@ -500,6 +503,7 @@ def test_gauge_day_of_year_stats_summarize():
 
 
 def test_nfhl_county_status_drops_neighbour_slivers_and_classes_zones(monkeypatch):
+    pytest.importorskip("geopandas", reason="pipeline environment (requirements.txt)")
     import types, mirror_nfhl as mn
     from shapely.geometry import box, mapping
     county = box(0, 0, 0.1, 0.1)
@@ -527,6 +531,7 @@ def test_nfhl_county_status_drops_neighbour_slivers_and_classes_zones(monkeypatc
 
 
 def test_bdc_fiber_tables_keep_counts_not_locations(tmp_path):
+    pytest.importorskip("duckdb", reason="pipeline environment (requirements.txt)")
     import duckdb, mirror_bdc_fiber as mb
     csv = tmp_path / "ri.csv"
     csv.write_text("frn,provider_id,brand_name,location_id,technology,max_advertised_download_speed,"
@@ -548,6 +553,7 @@ def test_bdc_fiber_tables_keep_counts_not_locations(tmp_path):
 
 def test_bdc_fiber_reads_quoted_names_after_unquoted_rows(tmp_path):
     """Nebraska J26 (2026-11-22): a quoted name with a comma at line 54,895; the sniffer had chosen no quoting."""
+    pytest.importorskip("duckdb", reason="pipeline environment (requirements.txt)")
     import duckdb, mirror_bdc_fiber as mb
     hdr = ("frn,provider_id,brand_name,location_id,technology,max_advertised_download_speed,"
            "max_advertised_upload_speed,low_latency,business_residential_code,state_usps,block_geoid,h3_res8_id\n")
@@ -602,6 +608,7 @@ def test_mesh_step_caps_giant_counties_and_keeps_160m_elsewhere():
 
 def test_antimeridian_county_is_clipped_to_the_western_hemisphere(monkeypatch):
     """Aleutians West AK (02016) crosses 180 deg; its bbox spanned the globe in build #47."""
+    pytest.importorskip("geopandas", reason="pipeline environment (requirements.txt)")
     import county_config as cc
     from shapely.geometry import box, mapping, MultiPolygon
     geom = MultiPolygon([box(-179.2, 51.2, -165.9, 57.3), box(172.4, 52.3, 179.9, 53.1)])
@@ -613,6 +620,7 @@ def test_antimeridian_county_is_clipped_to_the_western_hemisphere(monkeypatch):
 
 def test_honolulu_drops_the_northwestern_hawaiian_islands(monkeypatch):
     """Build #47: Honolulu's 21-degree box (out to Kure, 178.3 W) broke the DEM mosaic."""
+    pytest.importorskip("geopandas", reason="pipeline environment (requirements.txt)")
     import county_config as cc
     from shapely.geometry import box, mapping, MultiPolygon
     geom = MultiPolygon([box(-158.3, 21.2, -157.6, 21.8), box(-178.4, 28.3, -178.2, 28.5), box(-166.3, 23.7, -166.1, 23.9)])

@@ -1,0 +1,35 @@
+# Evidence checklist
+
+The working checklist for Khaalis's evidence brief of 2026-12-22: raise RuralSim's evidence, not its
+feature count. Updated in the pull request that changes a line. An honest miss is a success; a pass the
+engine could not have failed is a failure.
+
+## Status
+
+- [x] Stage 1 · full test suite on every pull request (D-131)
+- [x] Stage 1 · `test_publish_world.py` skips instead of ending the run (D-131)
+- [x] Stage 1 · LIMITS §7 corrected (D-131)
+- [ ] Stage 2 · provenance table for the 21 RQLI indicators, with code lines
+- [ ] Stage 2 · FCC broadband replaces assumed bandwidth
+- [ ] Stage 2 · SDWIS replaces the missing water-violation indicator
+- [ ] Stage 2 · EIA-861 reliability replaces assumed outage hours
+- [ ] Stage 2 · primary care and obstetric destinations separated from the nearest hospital
+- [ ] Stage 2 · affected cards rerun as new ledger records; verdict changes reported
+- [ ] Stage 3 · CMS 2552-10 mirror: source, vintage, sha256, defects recorded
+- [ ] Stage 3 · hospital engine specified
+- [ ] Stage 3 · back-test pre-registered, held-out years sealed, bad engine shown to fail
+- [ ] Stage 3 · an independent reviewer has tried to break the pre-registration
+- [ ] **STOP** · Khaalis merges the pre-registration before anything is scored
+- [ ] Stage 4 · freeze, run once, publish misses first
+- [ ] Stage 5 · evidence view and hospital scenario view
+
+## Before and after
+
+| Measure | Before (`968ed4e`) | After stage 1 |
+|---|---|---|
+| Distinct tests run on every pull request | 0 (46 paid-access and 1 parity test on path filters) | 602 |
+| Test files that contributed no test | 2 of 28 | 0 of 29 |
+| Held-out comparisons scored by a method that could fail | 27 (24 water site-years, 3 rate events; v1 and v2) | 27 |
+| Channels tested by a method that could fail | 2 (water, rates); the grid "passes" could not fail (D-211) | 2 |
+
+The indicator counts start with stage 2's provenance table.

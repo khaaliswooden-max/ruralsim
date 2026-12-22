@@ -90,10 +90,21 @@ agency publications), and paid utility interconnection data (feeders).
 
 ## 7. Experiment harness limits (v1, 2026-11-12)
 
-- Only two of ten seed cards have domain engines (EXP-0002 telehealth, EXP-0006 drone
-  reachability). The rest are registered `engine_pending`; power-flow, water, robotics
-  dynamics and economy engines are not implemented. No card may report a result without
-  its engine.
+- **All ten seed cards have an engine and have run at 20 seeds** (since D-026, 2026-11-12; this section
+  said "two of ten" until D-131). Two of them, EXP-0004 and EXP-0009, are withdrawn (D-421) and are never
+  rerun. EXP-0011 to EXP-0014 run on the separate AI-infrastructure engine (`tools/engines/ai_infra`).
+- **Having an engine is not having evidence.** The seed-card engines are reduced-order and none has been
+  back-tested. Three of the four "met" verdicts could not have come out otherwise, given their assumed
+  parameters, and are not evidence for the hypothesis:
+  - EXP-0002 (telehealth): the cut in travel minutes is the assumed eligible-visit share (35%) times the
+    share of households above 3 Mbps upload, which is itself drawn from an assumed uniform range
+    (`apply_exp0002_telehealth` and `baseline_indicators` in `tools/harness/engines.py`).
+  - EXP-0003 (battery): 8 MWh over an assumed 0.2 MW critical load is 40 hours of ride-through, against
+    assumed outages with a 2-hour median.
+  - EXP-0008 (microgrid): the assumed 0.5 MW generator is larger than the assumed 0.3 MW critical load, so
+    no weather can make it fail.
+- Not modelled in the seed-card engines: feeder voltage (EXP-0007 reports it as indeterminate), robot
+  dynamics (EXP-0005 is a mission-time count), and any household outage process.
 - Connectivity, outage, broadband-cost and energy-cost indicators are `assumed`
   placeholders (FCC BDC and EIA reliability layers are not in the pilot bundle). Any
   result depending on them carries provenance floor `assumed` and cannot be promoted
