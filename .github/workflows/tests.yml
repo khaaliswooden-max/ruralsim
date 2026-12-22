@@ -1,0 +1,77 @@
+# D-131: the full test suite on every pull request, in the pinned environments it was written for.
+# No single environment can run every test: the engine pins pandas 2.3 and the pipeline pins
+# pandas 3.0 (D-103), and the paid-access service keeps its own packages (D-418). So each
+# environment runs everything it can, and the last job joins the three reports and fails if any
+# test failed anywhere, passed nowhere, or a test file contributed no test at all.
+# No path filter on purpose: a change anywhere can break a test somewhere.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    name: ${{ matrix.env }} environment
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - env: pipeline
+            install: -r requirements.txt -r tests/requirements-pipeline.txt
+            select: tests --ignore=tests/test_paid_access.py
+          - env: engine
+            install: -r tools/engines/ai_infra/requirements.txt
+            select: tests --ignore=tests/test_paid_access.py
+          - env: paid-access
+            install: -r services/paid_access/requirements.txt pytest==9.1.1
+            select: tests/test_paid_access.py
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            tests/requirements-pipeline.txt
+            tools/engines/ai_infra/requirements.txt
+            services/paid_access/requirements.txt
+      - uses: actions/setup-node@v4   # test_screen_parity compares the JS port with Python
+        with:
+          node-version: "22"
+      - run: pip install -q ${{ matrix.install }}
+      - run: python -m pytest -q -rs --junitxml=report-${{ matrix.env }}.xml ${{ matrix.select }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.env }}
+          path: report-${{ matrix.env }}.xml
+          if-no-files-found: error
+
+  every-test-ran:
+    name: Every test ran somewhere
+    needs: suite
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: report-*
+          merge-multiple: true
+      - run: python tests/check_every_test_ran.py report-pipeline.xml report-engine.xml report-paid-access.xml >> "$GITHUB_STEP_SUMMARY"

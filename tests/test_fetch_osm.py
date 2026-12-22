@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline test for tools/fetch_osm.py extraction semantics (D-028).
 
-    python3 tests/test_fetch_osm.py
+    python3 -m pytest -q tests/test_fetch_osm.py
 
 Builds two tiny OSM XML "state extracts" that overlap at a shared border, clips them
 to two county targets, and checks the behaviors the stage builder depends on:
@@ -10,6 +10,10 @@ rings (including untagged member ways and untagged way nodes), segment-crossing 
 and de-duplication of features present in both extracts. No network.
 """
 import json, pathlib, sys, tempfile
+
+import pytest
+
+pytest.importorskip("osmium", reason="pipeline environment (requirements.txt)")
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
@@ -71,7 +75,7 @@ def ids(feats):
     return sorted((f["properties"]["osm_type"][0], f["properties"]["osm_id"]) for f in feats)
 
 
-def main():
+def test_extraction_semantics():
     with tempfile.TemporaryDirectory() as d:
         d = pathlib.Path(d)
         # "state 1" carries everything; "state 2" overlaps it with the cross-border way 105
@@ -116,9 +120,3 @@ def main():
         p = load(A, "places")[0]["properties"]
         assert p == {"osm_type": "node", "osm_id": 9, "place": "village", "name": "Testville"}, p
         assert not (A.out / ".osm_parts").exists()
-
-    print("test_fetch_osm: all checks passed")
-
-
-if __name__ == "__main__":
-    main()

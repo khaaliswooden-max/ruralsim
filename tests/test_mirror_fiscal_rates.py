@@ -103,6 +103,7 @@ def test_ks_miss_prints_the_text_around_the_county(capsys):
 
 
 def test_one_state_failing_does_not_block_the_other(monkeypatch, tmp_path):
+    pytest.importorskip("duckdb", reason="pipeline environment (requirements.txt)")
     import pandas as pd
     monkeypatch.setattr(m, "texas", lambda: (pd.DataFrame(columns=m.COLUMNS), {"state": "TX"}))
     monkeypatch.setattr(m, "kansas", lambda: (_ for _ in ()).throw(m.LayoutChanged("ks moved")))

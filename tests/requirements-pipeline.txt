@@ -1,0 +1,4 @@
+# Test-only packages for the pipeline environment (D-131). Install after requirements.txt:
+#   pip install -r requirements.txt -r tests/requirements-pipeline.txt
+moto[s3]==5.2.7
+pytest==9.1.1
