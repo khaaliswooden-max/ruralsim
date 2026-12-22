@@ -986,3 +986,20 @@ Upload speed was a random number between 0.5 and 25 Mbps for every household. Th
 - **Look.** One palette for light and dark across the site, a one-hue scale checked for even steps and contrast, and a stand-in font of matching width so text does not move as the web font loads. Both views are held to the screen budget (D-128).
 
 *Invalidated by:* a public record of where residents went after a rural service closed (then it can be back-tested); a CMS file that changes what a pilot hospital offers.
+
+## D-215 (2026-12-22, viewer) — The camera draws as far as the county needs; published viewers get the line in place
+- **Fault.** The camera stopped drawing at 400 km. A county too large for that opens from further away, so its map was blank: 49 counties on a phone screen of 390 by 664 points and 9 on a laptop map of 1,014 by 684, by the viewer's own fit formula. Los Angeles opens at 475 km on a phone, North Slope at 755 km on a laptop.
+- **Fix.** The drawing limit is now eight times the opening distance, never under 400 km. Zooming out by wheel or pinch stops at four times the opening distance, where the button already stopped.
+- **No version bump.** `upgrade_viewer` adds the one line to a published v9 viewer in place, as it does for the credit, so no back-fill treats v9 counties as out of date. "Repack published viewers" carries it out, and must wait for "Add town detail to published viewers" to finish: repacking a v8 county makes it v9, and the town-detail run would then skip it.
+- **Checked** in Chromium on the published files of Los Angeles (phone), North Slope and Hill TX (laptop), at the opening view and fully zoomed out and tilted.
+
+*Invalidated by:* a change to the fit formula or to the zoom limit in `viewer_template.html`.
+
+## D-216 (2026-12-22, viewer) — Texas and Kansas land cover is rebuilt from the 2025 national raster
+- **Fault.** The 359 Texas and Kansas counties were built while CropScape was down, from a 2021 copy that covers only part of many of them. 285 have a gap over 2% of the county, among them 142 of the 168 counties on /screen; Hill TX has no land cover on 43%.
+- **Fix.** `tools/refresh_land_cover.py` reads each county's window of the 2025 raster (D-043) and rewrites `land_cover.png` and its `layer_meta.json` entry. The rest of the viewer data is unchanged, and so are snapshots, which record what a county was built from. A county already on 2025 is skipped; one that would lose cover is refused. Run by "Refresh published land cover", dry run first, never beside another workflow that rewrites `layer_meta.json`.
+- **Dry run on the public files, read only.** 357 counties rebuilt, one read timed out. The uncovered share of the image (county plus margin) fell from 36.5% to 1.5% on average. 25 counties keep more than 2% uncovered: all are on the Gulf coast or the Mexican border, where the raster has no data.
+- **Pilots.** Chautauqua KS is rebuilt here. Wilcox AL, Teton ID, Thurston NE and McDowell WV still use 2021 or 2023 files.
+- **Limit.** Only the map changes. Nothing that reads the snapshot's 2021 file was recomputed.
+
+*Invalidated by:* a newer national raster in R2 (change `CDL_YEAR` and run it again).

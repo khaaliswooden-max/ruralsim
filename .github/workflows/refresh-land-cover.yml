@@ -1,0 +1,45 @@
+# Rebuild published land cover that came from an older, partial Cropland Data Layer (D-216).
+# Manual: Actions -> "Refresh published land cover" -> Run workflow; dry run first. Resumable: a
+# county already on the current vintage is skipped. Never run it beside another "published viewers"
+# workflow: both rewrite layer_meta.json.
+name: Refresh published land cover
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and measure without writing"
+        type: boolean
+        default: true
+      fips:
+        description: "Only these county FIPS codes, space-separated (blank = every county on an older vintage)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-land-cover
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install boto3==1.44.3 rasterio==1.5.2 pyproj==3.8.0 shapely==2.2.0 numpy==2.5.3 scipy==1.18.1
+      - name: Rebuild land_cover.png in current/viewer_data
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ruralsim-data
+          PYTHONUNBUFFERED: "1"
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+          FIPS: ${{ inputs.fips }}
+        run: |
+          python tools/refresh_land_cover.py $DRY ${FIPS:+--fips $FIPS}
