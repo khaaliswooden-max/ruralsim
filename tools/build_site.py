@@ -503,7 +503,7 @@ def build_experiments(pilots):
         for s in seeds:
             for k, v in s["constraints"].items():
                 cons.setdefault(k, []).append(v["passed"])
-        entry["constraints"] = [{"name": CONSTRAINT_NAMES.get(k, k), "passed": all(v),
+        entry["constraints"] = [{"name": CONSTRAINT_NAMES.get(k, k), "passed": None if None in v else all(v),
                                  "seeds_failed": v.count(False)} for k, v in cons.items()]
         rq = {}
         for side in ("rqli_baseline", "rqli_intervention"):
@@ -521,7 +521,7 @@ def build_experiments(pilots):
             entry["interval90"] = [round(lo, 2), round(hi, 2)]
             entry["mean"] = round(mean(vals), 2)
             ok = hi <= spec["threshold"] if spec["op"] == "<=" else lo >= spec["threshold"]
-            # met = the whole 90% interval clears the threshold AND every hard constraint holds
+            # met = the whole 90% interval clears the threshold AND no hard constraint is broken (untested ones are shown, D-140)
             entry["criterion_cleared"] = bool(ok)
             entry["verdict"] = "met" if ok and run["constraints_passed_all_seeds"] else "not_met"
             if "baseline" in spec:

@@ -1,0 +1,22 @@
+{
+ "source": "DOE Low-Income Energy Affordability Data (LEAD), 2022 update",
+ "license": "CC BY 4.0",
+ "files": [
+  {
+   "url": "https://data.openei.org/files/6219/AL-2022-LEAD-data.zip",
+   "sha256": "14ef57a374fe407dcea2383d5760e39e1ac6ed4f9c18204b7244326923f9cee8"
+  },
+  {
+   "url": "https://data.openei.org/files/6219/ID-2022-LEAD-data.zip",
+   "sha256": "5f87cb6c366d1879d9a81499e267559ff01865bedbcd81cdc15d97d810bf815a"
+  },
+  {
+   "url": "https://data.openei.org/files/6219/KS-2022-LEAD-data.zip",
+   "sha256": "33349a9cb213c71b8bd42bdaa57bbbb6b6162c8e63fabac4586cb7607bc8b270"
+  },
+  {
+   "url": "https://data.openei.org/files/6219/WV-2022-LEAD-data.zip",
+   "sha256": "a6ce6fefc74834d50beb27274c97acf2135caa13fc81f866098ce239394e1f39"
+  }
+ ]
+}

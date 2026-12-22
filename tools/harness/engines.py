@@ -26,7 +26,7 @@ def load_facilities(fips: str) -> dict:
 
 # ---------------------------------------------------------------- baselines
 
-BASELINE = "b6"          # part of the baseline-cache key; bump when any baseline indicator or household placement changes
+BASELINE = "b7"          # part of the baseline-cache key; bump when any baseline indicator or household placement changes
 STATES = {"01": "AL", "16": "ID", "20": "KS", "54": "WV"}   # the scored pilots
 MIN_COVERAGE = 0.90      # an indicator known for fewer households is reported, not scored (D-133)
 
@@ -125,6 +125,15 @@ def broadband_offer(fips: str, hh: pd.DataFrame, rng) -> np.ndarray:
     return out
 
 
+def energy_cost(fips: str, income: np.ndarray) -> np.ndarray:
+    """Yearly energy bill by income: a line through DOE LEAD's county income bands, flat beyond both ends."""
+    import csv
+    f = ROOT / "data" / "observed" / "energy_costs_lead.csv"
+    r = [(float(x["income_mean"]), float(x["energy_cost_usd_per_year"])) for x in csv.DictReader(open(f))
+         if x["fips5"] == fips] if f.exists() else []
+    return np.interp(income, *zip(*sorted(r))) if r else np.full(len(income), np.nan)
+
+
 def violation_days(fips: str, hh: pd.DataFrame) -> np.ndarray:
     """Days per year under a health-based violation at each household's water system, mean of the
     five years in data/observed/water_<fips5>.json. NaN outside every mapped service area (a
@@ -193,12 +202,10 @@ def baseline_indicators(fips: str, net, hh: pd.DataFrame) -> tuple[pd.DataFrame,
     tags["outage_hours_per_year"] = "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)"
     # longest outage: EIA-861 reports yearly totals, no event durations -> omit (D-134)
 
-    # economic security
-    essentials = 0.62 * hh["income"]  # assumed essentials share
-    out["income_after_essentials"] = hh["income"] - essentials
-    tags["income_after_essentials"] = "calibrated income minus assumed essentials share 0.62"
-    out["energy_cost_share_of_income"] = (220.0 * 12) / hh["income"].clip(lower=1)  # assumed $220/mo
-    tags["energy_cost_share_of_income"] = "assumed ($220/mo energy over calibrated income)"
+    # income after essentials: no public source gives a county's essentials bill by income -> omit (D-139)
+    inc = hh["income"].clip(lower=1).to_numpy()
+    out["energy_cost_share_of_income"] = energy_cost(fips, inc) / inc
+    tags["energy_cost_share_of_income"] = "derived (DOE LEAD 2022 county bill by income band over calibrated income)"
 
     # mobility extras: grocery destinations not fetched -> omit minutes_to_grocery
     det = bridge_detour_minutes(fips, net, hh, hosp)
@@ -207,8 +214,7 @@ def baseline_indicators(fips: str, net, hh: pd.DataFrame) -> tuple[pd.DataFrame,
 
     out["days_under_health_based_violation"] = violation_days(fips, hh)
     tags["days_under_health_based_violation"] = "observed (EPA SDWIS 2021-2025, by EPA service area)"
-    out["supply_interruption_hours"] = 6.0
-    tags["supply_interruption_hours"] = "assumed placeholder"
+    # supply interruptions: no public record by system -> omit (D-139)
 
     # education extra
     out["household_can_do_remote_learning"] = (out["usable_download_mbps"] >= 25).astype(float).where(

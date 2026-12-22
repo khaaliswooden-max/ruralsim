@@ -130,3 +130,17 @@ def test_small_hexagons_merge_until_no_count_is_ten_or_less():
     m = B.merge_small(d)
     assert a in m and len(m[a]) == 13 and all(len(v) > 10 for v in m.values())
     assert sum(map(len, m.values())) == len(d)
+
+
+def test_energy_bill_is_the_lead_band_average_and_flat_beyond_the_bands():
+    d = pd.read_csv(ROOT / "data/observed/energy_costs_lead.csv", dtype={"fips5": str})
+    d = d[d.fips5 == "54047"]
+    got = engines.energy_cost("54047", d.income_mean.to_numpy())
+    assert np.allclose(got, d.energy_cost_usd_per_year)
+    assert engines.energy_cost("54047", np.array([1.0, 1e7])).tolist() == [got[0], got[-1]]
+    assert np.isnan(engines.energy_cost("99999", np.array([1.0]))).all()
+
+
+def test_no_typed_in_number_sets_a_baseline_any_more():
+    from tools.harness import provenance as p
+    assert not [i for i, v in p.table("20019", n=60).items() if v["status"] == "assumed"]

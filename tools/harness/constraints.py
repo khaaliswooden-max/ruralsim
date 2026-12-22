@@ -13,7 +13,8 @@ from . import denylist, rqli
 def check_all(card: dict, base_vals: pd.DataFrame, int_vals: pd.DataFrame,
               base_scores: np.ndarray, int_scores: np.ndarray,
               extra: dict | None = None) -> dict:
-    """Return {constraint_id: {passed, note}}. `extra` carries intervention-specific
+    """Return {constraint_id: {passed, note}}. A constraint nothing in the run could break is not a
+    pass: passed is None and status "not_tested" (D-140). `extra` carries intervention-specific
     numbers (e.g. lowest-quintile rate change)."""
     extra = extra or {}
     res = {}
@@ -21,44 +22,42 @@ def check_all(card: dict, base_vals: pd.DataFrame, int_vals: pd.DataFrame,
     # no_loss_of_essential_service
     domains = {d["id"]: d for d in rqli.SPEC["domains"]}
     essential = ["care_access", "power_reliability", "water"]
-    worst_drop = 0.0
+    worst_drop, tested = 0.0, []
     for did in essential:
         d = domains[did]
         b = base_vals.apply(lambda r: rqli.domain_score(d, r.to_dict()), axis=1)
         i = int_vals.apply(lambda r: rqli.domain_score(d, r.to_dict()), axis=1)
         mask = b.notna() & i.notna()
-        if mask.any():
+        if mask.any() and not base_vals.equals(int_vals):
+            tested.append(did)
             drop = float((b[mask] - i[mask]).max())
             worst_drop = max(worst_drop, drop)
+    def untested(note):
+        return {"passed": None, "status": "not_tested", "note": note}
+
     res["no_loss_of_essential_service"] = {
         "passed": bool(worst_drop <= 1e-9),
-        "note": f"max per-household essential-domain score drop = {worst_drop:.4f}",
-    }
+        "note": f"max per-household essential-domain score drop = {worst_drop:.4f} (domains with data: {', '.join(tested)})",
+    } if tested else untested("this card changes no household indicator")
 
     # protect_lowest_income_quintile
     rate = extra.get("lowest_quintile_rate_change_pct")
-    res["protect_lowest_income_quintile"] = {
-        "passed": True if rate is None else bool(rate <= 2.0),
-        "note": "not modelled by this card" if rate is None else f"lowest-quintile rate change {rate:.2f}%",
-    }
+    res["protect_lowest_income_quintile"] = untested("no rate model in this card") if rate is None else {
+        "passed": bool(rate <= 2.0), "note": f"lowest-quintile rate change {rate:.2f}%"}
 
     # water_within_recharge
-    res["water_within_recharge"] = {
-        "passed": True,
-        "note": "not modelled: no withdrawal model in this run (cards adding water load must supply one)",
-    }
+    res["water_within_recharge"] = untested("no withdrawal model in this run (cards adding water load must supply one)")
 
     # no_displacement
     housing = extra.get("max_housing_cost_share_after")
-    res["no_displacement"] = {
-        "passed": True if housing is None else bool(housing <= 0.30),
-        "note": "no housing-cost channel in this card" if housing is None else f"max housing cost share {housing:.3f}",
-    }
+    res["no_displacement"] = untested("no housing-cost channel in this card") if housing is None else {
+        "passed": bool(housing <= 0.30), "note": f"max housing cost share {housing:.3f}"}
 
     # worst_off_decile_not_worse_off (90% confidence across seeds handled by caller)
     b10 = np.sort(base_scores)[: max(1, len(base_scores) // 10)].mean()
     i10 = np.sort(int_scores)[: max(1, len(int_scores) // 10)].mean()
-    res["worst_off_decile_not_worse_off"] = {
+    res["worst_off_decile_not_worse_off"] = untested("this card changes no household indicator") \
+        if base_vals.equals(int_vals) and np.array_equal(base_scores, int_scores) else {
         "passed": bool(i10 >= b10 - 1e-9),
         "note": f"baseline worst-decile {b10:.4f} -> {i10:.4f} (per-seed; 90% CI checked across seeds)",
     }
