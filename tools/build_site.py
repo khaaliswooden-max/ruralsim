@@ -190,6 +190,10 @@ SHARED_VENDOR = f"/vendor/three-r{THREE_REV}/"
 # D-070: the click-a-name code is one shared module beside three.js, versioned with the viewer
 # (vendor files are cached as immutable, so a change to it ships in a new folder).
 VIEWER_VENDOR = "/vendor/viewer-v8/"     # v9 (D-074): places.js + detail.js
+# Until Texas accepts the filings, public text names no parent company (Q6, Dec 15 2026; kept Dec 19). v4 to v9 viewers
+# went out with the old credit; it is swapped in place, without a version bump, so no back-fill treats them as out of date.
+OLD_CREDIT = "RuralSim · A GRAD company"
+CREDIT = "RuralSim is built by the team behind Get Rural America Done."
 _BLOCK_START = '<script type="importmap">'
 
 
@@ -227,6 +231,8 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
         if gz:
             new = new.replace(GZ_OFF, GZ_ON, 1)
         block, status = new, "upgraded"
+    if OLD_CREDIT in block:
+        block, status = block.replace(OLD_CREDIT, CREDIT), "upgraded"
     if three_base:
         base = three_base if three_base.endswith("/") else three_base + "/"
         block = (block.replace('"./vendor/three.module.js"', f'"{base}three.module.js"')
