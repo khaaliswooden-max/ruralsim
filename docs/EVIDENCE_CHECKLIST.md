@@ -15,7 +15,7 @@ engine could not have failed is a failure.
 - [x] Stage 2 · EIA-861 reliability replaces assumed outage hours: scored in two pilots, reported in Wilcox (58%), missing in Chautauqua; longest outage withdrawn to missing (D-134)
 - [x] Stage 2 · synthetic households kept inside their county: 8% to 61% of them were not (D-135)
 - [x] Stage 2 · households placed by Census population instead of mapped buildings (D-136)
-- [ ] Stage 2 · primary care and obstetric destinations separated from the nearest hospital
+- [x] Stage 2 · primary care and obstetric destinations separated from the nearest hospital (D-137)
 - [ ] Stage 2 · affected cards rerun as new ledger records; verdict changes reported
 - [ ] Stage 3 · CMS 2552-10 mirror: source, vintage, sha256, defects recorded
 - [ ] Stage 3 · hospital engine specified
@@ -42,3 +42,5 @@ Indicators per scored pilot (of 21), from `docs/RQLI_PROVENANCE.md`:
 | After SDWIS (D-133) | 1 (not scored) | 5 | 9 | 1 | 5 |
 | After EIA-861 (D-134): Wilcox, Teton, McDowell | 2 (outages scored in Teton and McDowell only) | 5 | 7 | 1 | 6 |
 | After EIA-861 (D-134): Chautauqua | 1 (not scored) | 5 | 7 | 1 | 7 |
+| After care destinations (D-137): Wilcox, Teton, McDowell | 2 | 6 | 7 | 1 | 5 |
+| After care destinations (D-137): Chautauqua | 1 | 6 | 7 | 1 | 6 |
