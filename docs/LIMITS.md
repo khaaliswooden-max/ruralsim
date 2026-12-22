@@ -122,13 +122,10 @@ agency publications), and paid utility interconnection data (feeders).
 - Tier A is statistical only: no geometry, no households, no simulation. County-level
   broadband availability, grid reliability (SAIDI), and water-violation series are not
   in the national bundle; Tier A cannot speak to them.
-- **Synthetic households stand on mapped buildings, each building equally likely.** Barns and
-  sheds count like houses and an apartment block counts once, so households are not spread the
-  way residents are. Every travel time, and every "share of households" (water-system coverage
-  included, D-133), inherits this. The size of it: 77% of synthetic households fall inside an
-  incorporated place in Chautauqua KS against 54% of residents (Census 2024 estimates); 44%
-  against 35% in McDowell WV; 35% against 28% in Wilcox AL; 44% against 39% in Teton ID. Only 241
-  buildings are mapped inside Wilcox County and 508 inside Chautauqua.
+- **Synthetic households are placed by Census neighbourhood, then evenly along its streets**
+  (D-136). Towns still get too few: 41% of households against 54% of residents in Chautauqua KS,
+  28% against 35% in McDowell WV, 24% against 28% in Wilcox AL, 35% against 39% in Teton ID.
+  Travel times therefore run slightly long, and every "share of households" inherits this.
 - **Every seed-card record dated before 2026-12-22 placed 8% to 61% of its households outside the
   county** (D-135). Do not quote those records without this line.
 

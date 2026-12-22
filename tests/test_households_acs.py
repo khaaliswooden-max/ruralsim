@@ -52,5 +52,17 @@ def test_every_household_stands_inside_its_county(fips):
     """D-135: the building layer covers the bounding box; residents of neighbours are not residents."""
     from shapely import contains_xy
     hh = H.make_households(fips, n=2000, seed=0)
-    county = H.county_polygon(fips).buffer(26)      # the 25 m jitter may cross the line
+    county = H.county_polygon(fips).buffer(H.EDGE_M + 26)   # a road on the line, then 25 m of jitter
     assert contains_xy(county, hh["x"].to_numpy(), hh["y"].to_numpy()).all()
+
+
+@pytest.mark.parametrize("fips", ["01131", "16081", "20019", "54047"])
+def test_households_follow_census_population(fips):
+    """D-136: each neighbourhood draws its share of the county's people."""
+    p, w = H._settlement(fips)
+    import json
+    d = json.loads((H.DATA / "observed" / f"settlement_{fips}.json").read_text())
+    pop = np.array(d["people"], float)
+    assert pop.min() >= 50      # no count from 1 to 10 is published
+    got = np.bincount(np.array(d["points"])[:, 2].astype(int), weights=w, minlength=len(pop))
+    assert np.allclose(got, pop) and len(H.make_households(fips, seed=1)) == 2000

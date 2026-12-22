@@ -3,8 +3,9 @@
 Households stay inside the county (D-135). Until 2026-12-22 they stood on every building in the
 world's bounding box, so 8% to 61% of a pilot's "residents" lived in a neighbouring county.
 
-GUARDRAIL: synthetic people, never real ones. Households are random points placed on
-OSM building centroids (derived locations). No address-level records are read or
+GUARDRAIL: synthetic people, never real ones. Households are random points on roads of
+inhabited census blocks, spread by Census population (D-136), or on OSM building
+centroids where that file is missing. No address-level records are read or
 written; outputs are aggregates and deciles only.
 
 Incomes (D-104): calibrated to the county's ACS 2020-2024 household income quintiles
@@ -34,6 +35,7 @@ RESIDENTIAL_KINDS = None  # accept all building kinds as candidate dwelling site
 
 MODEL = "acs-quintiles-v2"  # part of the baseline-cache key; bump when the income model changes
 ACS_FILE = DATA / "acs_income_quintiles_2024.csv"
+EDGE_M = 30.0              # settlement points on the county-line road belong to the county
 _BETA_CONCENTRATION = 4.0   # shape of the within-quintile draw (assumed); the mean is fixed by ACS
 
 
@@ -124,25 +126,36 @@ def make_households(fips: str, n: int = 2000, seed: int = 0) -> pd.DataFrame:
     cdir = next(world.glob(f"{fips}_*/viewer_data"), None)
     if cdir is None:
         raise FileNotFoundError(f"no viewer_data for fips {fips}")
-    b = json.load(open(cdir / "buildings.json"))
-    if not b:
-        raise RuntimeError(f"no buildings for fips {fips}")
-    cent = np.array([[bb["c"][0], bb["c"][1]] for bb in b])
+    settled = _settlement(fips)
+    if settled is not None:
+        cent, w = settled                    # Census population by neighbourhood, road points inside it (D-136)
+        placed = ("derived (2020 Census population by neighbourhood of 50 or more; road points in inhabited blocks, "
+                  "equally likely within it (assumed); + jitter)")
+    else:
+        b = json.load(open(cdir / "buildings.json"))
+        if not b:
+            raise RuntimeError(f"no buildings for fips {fips}")
+        cent, w = np.array([[bb["c"][0], bb["c"][1]] for bb in b], dtype=float), None
+        placed = "derived (OSM building centroids inside the county + jitter)"
     # The building layer covers the box around the county, neighbours included (D-135)
     from shapely import contains_xy
     county = county_polygon(fips)
     if county is None:
         raise RuntimeError(f"no county boundary for fips {fips}: households cannot be kept inside it")
-    cent = cent[contains_xy(county, cent[:, 0], cent[:, 1])]
+    keep = contains_xy(county.buffer(EDGE_M), cent[:, 0], cent[:, 1])   # a road can be the county line
+    cent, w = cent[keep], None if w is None else w[keep]
     if not len(cent):
         raise RuntimeError(f"no building inside the county for fips {fips}")
     tland, nations = tribal_mask(fips)
     if tland is not None:   # D-420: no modelled population on tribal land without the nation's request
         keep = ~contains_xy(tland, cent[:, 0], cent[:, 1])
-        cent = cent[keep]
+        cent, w = cent[keep], None if w is None else w[keep]
         if not len(cent):
             raise RuntimeError(f"{fips}: every building lies on tribal land; no synthetic population (D-420)")
-    idx = rng.choice(len(cent), size=min(n, len(cent)), replace=len(cent) < n)
+    if w is None:
+        idx = rng.choice(len(cent), size=min(n, len(cent)), replace=len(cent) < n)
+    else:
+        idx = rng.choice(len(cent), size=n, replace=True, p=w / w.sum())
     # jitter within a 25 m radius so households are not exactly on shared centroids
     ang = rng.uniform(0, 2 * math.pi, len(idx))
     rad = rng.uniform(0, 25, len(idx))
@@ -168,7 +181,7 @@ def make_households(fips: str, n: int = 2000, seed: int = 0) -> pd.DataFrame:
     qs = pd.qcut(hh["income"], 5, labels=False)
     hh["income_quintile"] = qs + 1
     hh.attrs["provenance"] = {
-        "location": "derived (OSM building centroids inside the county + jitter)",
+        "location": placed,
         "income": income_tag,
         "income_model": MODEL if ar is not None else "saipe-lognormal-v1 (fallback)",
         "identity": "synthetic — no real persons, no address-level records",
@@ -195,6 +208,19 @@ def _polys(rings):
         except Exception:
             continue
     return out
+
+
+def _settlement(fips: str):
+    """(points, weights) from data/observed/settlement_<fips5>.json, or None. A neighbourhood's
+    population is shared equally among its points."""
+    f = DATA / "observed" / f"settlement_{fips}.json"
+    if not f.exists():
+        return None
+    d = json.loads(f.read_text())
+    p = np.array(d["points"], dtype=float)
+    g = p[:, 2].astype(int)
+    pop = np.array(d["people"], dtype=float)
+    return p[:, :2], pop[g] / np.bincount(g, minlength=len(pop))[g]
 
 
 def county_polygon(fips: str):

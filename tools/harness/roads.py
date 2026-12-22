@@ -58,6 +58,19 @@ class RoadNet:
         pen = (d[0] * 1.4) / (5 / 3.6)
         return node, float(pen)
 
+    def matrix(self):
+        """The graph as a sparse matrix of seconds, in the order of self.nodes. Built on every
+        call: a caller may have removed edges (bridge closures)."""
+        import scipy.sparse as sp
+        n = self.g.number_of_nodes()
+        if not hasattr(self, "_index"):
+            self._index = {v: i for i, v in enumerate(self.g.nodes)}
+        e = self.g.number_of_edges()
+        i = np.fromiter((self._index[a] for a, _ in self.g.edges()), int, e)
+        j = np.fromiter((self._index[b] for _, b in self.g.edges()), int, e)
+        w = np.fromiter((d for _, _, d in self.g.edges(data="w")), float, e)
+        return sp.coo_matrix((w, (i, j)), shape=(n, n)).tocsr()
+
     def times_from(self, xy) -> dict:
         """Dijkstra seconds from nearest node to xy, over all nodes."""
         node, pen = self.snap(xy)

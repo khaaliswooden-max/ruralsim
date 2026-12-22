@@ -26,7 +26,7 @@ def load_facilities(fips: str) -> dict:
 
 # ---------------------------------------------------------------- baselines
 
-BASELINE = "b3"          # part of the baseline-cache key; bump when any baseline indicator or household placement changes
+BASELINE = "b4"          # part of the baseline-cache key; bump when any baseline indicator or household placement changes
 STATES = {"01": "AL", "16": "ID", "20": "KS", "54": "WV"}   # the scored pilots
 MIN_COVERAGE = 0.90      # an indicator known for fewer households is reported, not scored (D-133)
 
@@ -103,27 +103,14 @@ def travel_minutes_to(net, hh: pd.DataFrame, targets: list[list[float]]) -> np.n
     """Minutes from each household to the nearest target over the road graph."""
     if not targets:
         return np.full(len(hh), np.nan)
-    dists = []
-    pens = []
+    from scipy.sparse.csgraph import dijkstra
+    best = np.full(net.g.number_of_nodes(), np.inf)
+    m = net.matrix()
     for t in targets:
-        d, pen = net.times_from(t)
-        dists.append(d)
-        pens.append(pen)
-    node_index = {n: i for i, n in enumerate(net.g.nodes)}
-    mat = np.full((len(targets), len(node_index)), np.inf)
-    for ti, d in enumerate(dists):
-        for n, s in d.items():
-            mat[ti, node_index[n]] = s + pens[ti]
-    # household snap
-    hh_nodes = []
-    hh_pens = []
-    for x, y in zip(hh["x"].to_numpy(), hh["y"].to_numpy()):
-        node, pen = net.snap((x, y))
-        hh_nodes.append(node_index[node])
-        hh_pens.append(pen)
-    cols = mat[:, hh_nodes]  # targets x households
-    best = np.min(cols, axis=0) + np.array(hh_pens)
-    out = best / 60.0
+        d, i = net.tree.query(t)
+        best = np.minimum(best, dijkstra(m, directed=False, indices=i) + d * 1.4 / (5 / 3.6))
+    d, i = net.tree.query(hh[["x", "y"]].to_numpy())
+    out = (best[i] + d * 1.4 / (5 / 3.6)) / 60.0      # the walk at both ends is RoadNet.snap's
     out[~np.isfinite(out)] = np.nan  # disconnected OSM subgraph -> honest NaN, not inf
     return out
 

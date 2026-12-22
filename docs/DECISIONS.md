@@ -882,3 +882,21 @@ Found while checking why water coverage was so low (D-133). `make_households` dr
 - Thurston NE is not scored (D-420); its two cards stay withdrawn and are not rerun.
 
 *Invalidated by:* household placement from another source (this rule must hold there too).
+
+## D-136 (2026-12-22, evidence) — Households are placed by Census population, not by mapped buildings
+Every "who loses access, and by how many minutes" answer depends on where households stand. They stood on OpenStreetMap buildings: 241 in Wilcox County, barns counted as homes.
+- **Method.** `tools/build_settlement.py` joins 2020 Census blocks into neighbourhoods of at least 50 residents and spreads each neighbourhood's people along the streets of its inhabited blocks. No block count, and no count from 1 to 10, is written. The neighbourhood totals add up to the county's 2020 population in all four pilots.
+- **The check, and the version that failed it.** Share of households inside an incorporated place, against the Census Bureau's 2024 estimate of residents who live in one:
+
+| Pilot | Residents (Census) | Mapped buildings (old) | Block groups along roads (tried, rejected) | Neighbourhoods (adopted) |
+|---|---|---|---|---|
+| Wilcox AL | 28% | 35% | 19% | 24% |
+| Teton ID | 39% | 44% | 21% | 35% |
+| Chautauqua KS | 54% | 77% | 13% | 41% |
+| McDowell WV | 35% | 44% | 19% | 28% |
+
+- The mean gap falls from 11 points to 7, and it now errs the same way everywhere: **too few households in towns**, by 4 to 13 points, so travel times run slightly long. Cutting neighbourhoods at town limits would close the gap by construction and end its use as a check, so it was not done.
+- **Consequence for coverage (D-133 rule).** Water-violation days: 28% Wilcox, 28% Teton, 89% Chautauqua, 33% McDowell, so reported and not scored in all four. Chautauqua misses the 90% bar by one point; the bar was set before this and does not move. Outage hours: 58% Wilcox; the others as in D-135.
+- Every pilot has 2,000 households again. Travel times are computed with a faster search that returns the same minutes as the old one, to the last digit, in all four pilots.
+
+*Invalidated by:* the 2030 Census; a placement method with a smaller gap in the table above.

@@ -11,10 +11,10 @@ engine could not have failed is a failure.
 - [x] Stage 1 · LIMITS §7 corrected (D-131)
 - [x] Stage 2 · provenance table for the 21 RQLI indicators, with code lines (D-132)
 - [ ] Stage 2 · FCC broadband replaces assumed bandwidth
-- [x] Stage 2 · SDWIS replaces the missing water-violation indicator: scored in Chautauqua (97% of households), reported at 34% to 40% elsewhere (D-133, corrected by D-135)
-- [x] Stage 2 · EIA-861 reliability replaces assumed outage hours: scored in two pilots, reported in Wilcox (87%), missing in Chautauqua; longest outage withdrawn to missing (D-134)
+- [x] Stage 2 · SDWIS replaces the missing water-violation indicator: known for 28% to 89% of households, so reported and not scored (D-133, D-136)
+- [x] Stage 2 · EIA-861 reliability replaces assumed outage hours: scored in two pilots, reported in Wilcox (58%), missing in Chautauqua; longest outage withdrawn to missing (D-134)
 - [x] Stage 2 · synthetic households kept inside their county: 8% to 61% of them were not (D-135)
-- [ ] Stage 2 · households placed by Census housing counts instead of mapped buildings
+- [x] Stage 2 · households placed by Census population instead of mapped buildings (D-136)
 - [ ] Stage 2 · primary care and obstetric destinations separated from the nearest hospital
 - [ ] Stage 2 · affected cards rerun as new ledger records; verdict changes reported
 - [ ] Stage 3 · CMS 2552-10 mirror: source, vintage, sha256, defects recorded
