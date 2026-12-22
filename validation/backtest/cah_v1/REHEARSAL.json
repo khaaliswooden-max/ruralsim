@@ -1,0 +1,649 @@
+{
+ "synthetic": [
+  {
+   "engine": "good",
+   "trials": 200,
+   "pass_rate": 1.0,
+   "fails_by": {}
+  },
+  {
+   "engine": "modest",
+   "trials": 200,
+   "pass_rate": 1.0,
+   "fails_by": {}
+  },
+  {
+   "engine": "good_but_common_shock",
+   "trials": 200,
+   "pass_rate": 0.0,
+   "fails_by": {
+    "coverage_in_band": 1.0,
+    "no_failing_group": 1.0
+   }
+  },
+  {
+   "engine": "copies_last_value",
+   "trials": 200,
+   "pass_rate": 0.0,
+   "fails_by": {
+    "beats_naive_by_3pct": 1.0,
+    "beats_naive_beyond_chance": 1.0,
+    "beats_naive_in_every_year": 1.0,
+    "beats_naive_on_held_out_hospitals": 1.0,
+    "coverage_in_band": 0.77,
+    "interval_score_beats_naive": 1.0
+   }
+  },
+  {
+   "engine": "random_walk",
+   "trials": 200,
+   "pass_rate": 0.0,
+   "fails_by": {
+    "beats_naive_by_3pct": 1.0,
+    "beats_naive_beyond_chance": 1.0,
+    "beats_naive_in_every_year": 1.0,
+    "beats_naive_on_held_out_hospitals": 1.0,
+    "interval_score_beats_naive": 0.995,
+    "no_failing_group": 1.0
+   }
+  },
+  {
+   "engine": "always_optimistic",
+   "trials": 200,
+   "pass_rate": 0.0,
+   "fails_by": {
+    "beats_naive_by_3pct": 1.0,
+    "beats_naive_beyond_chance": 1.0,
+    "beats_naive_in_every_year": 1.0,
+    "beats_naive_on_held_out_hospitals": 1.0,
+    "coverage_in_band": 1.0,
+    "interval_score_beats_naive": 1.0,
+    "no_failing_group": 1.0
+   }
+  },
+  {
+   "engine": "overconfident",
+   "trials": 200,
+   "pass_rate": 0.0,
+   "fails_by": {
+    "coverage_in_band": 1.0,
+    "interval_score_beats_naive": 1.0,
+    "no_failing_group": 1.0
+   }
+  },
+  {
+   "engine": "uselessly_wide",
+   "trials": 200,
+   "pass_rate": 0.0,
+   "fails_by": {
+    "coverage_in_band": 1.0,
+    "interval_score_beats_naive": 1.0
+   }
+  },
+  {
+   "engine": "fails_one_state",
+   "trials": 200,
+   "pass_rate": 0.0,
+   "fails_by": {
+    "beats_naive_by_3pct": 0.115,
+    "beats_naive_beyond_chance": 0.07,
+    "beats_naive_in_every_year": 0.06,
+    "beats_naive_on_held_out_hospitals": 0.065,
+    "coverage_in_band": 0.115,
+    "interval_score_beats_naive": 0.42,
+    "no_failing_group": 1.0
+   }
+  },
+  {
+   "engine": "fails_small_government",
+   "trials": 200,
+   "pass_rate": 0.0,
+   "fails_by": {
+    "beats_naive_by_3pct": 0.985,
+    "beats_naive_beyond_chance": 0.975,
+    "beats_naive_in_every_year": 0.785,
+    "beats_naive_on_held_out_hospitals": 0.54,
+    "coverage_in_band": 0.21,
+    "interval_score_beats_naive": 1.0,
+    "no_failing_group": 1.0
+   }
+  },
+  {
+   "engine": "memorised_development",
+   "trials": 200,
+   "pass_rate": 0.0,
+   "fails_by": {
+    "beats_naive_by_3pct": 0.875,
+    "beats_naive_beyond_chance": 0.625,
+    "beats_naive_in_every_year": 0.35,
+    "beats_naive_on_held_out_hospitals": 1.0,
+    "coverage_in_band": 0.36,
+    "interval_score_beats_naive": 0.935,
+    "no_failing_group": 1.0
+   }
+  }
+ ],
+ "development": {
+  "operating_margin": {
+   "by_year": {
+    "2015": {
+     "hospitals": 910,
+     "mae_naive": 6.352,
+     "ratio": 0.887,
+     "coverage": 0.848,
+     "interval_score_ratio": 0.944
+    },
+    "2016": {
+     "hospitals": 919,
+     "mae_naive": 6.4,
+     "ratio": 0.926,
+     "coverage": 0.839,
+     "interval_score_ratio": 0.911
+    },
+    "2017": {
+     "hospitals": 915,
+     "mae_naive": 6.697,
+     "ratio": 0.932,
+     "coverage": 0.834,
+     "interval_score_ratio": 0.948
+    },
+    "2018": {
+     "hospitals": 900,
+     "mae_naive": 6.222,
+     "ratio": 0.905,
+     "coverage": 0.887,
+     "interval_score_ratio": 0.89
+    },
+    "2019": {
+     "hospitals": 908,
+     "mae_naive": 7.069,
+     "ratio": 0.946,
+     "coverage": 0.806,
+     "interval_score_ratio": 0.933
+    },
+    "2020": {
+     "hospitals": 922,
+     "mae_naive": 9.047,
+     "ratio": 0.936,
+     "coverage": 0.674,
+     "interval_score_ratio": 0.956
+    },
+    "2021": {
+     "hospitals": 930,
+     "mae_naive": 10.097,
+     "ratio": 0.859,
+     "coverage": 0.683,
+     "interval_score_ratio": 0.869
+    },
+    "2022": {
+     "hospitals": 937,
+     "mae_naive": 8.382,
+     "ratio": 0.851,
+     "coverage": 0.811,
+     "interval_score_ratio": 0.868
+    }
+   },
+   "by_pair_of_years": {
+    "2015-2016": {
+     "ratio": 0.907,
+     "coverage": 0.844,
+     "would_miss_on": [],
+     "failing_groups": []
+    },
+    "2016-2017": {
+     "ratio": 0.929,
+     "coverage": 0.836,
+     "would_miss_on": [],
+     "failing_groups": []
+    },
+    "2017-2018": {
+     "ratio": 0.92,
+     "coverage": 0.86,
+     "would_miss_on": [
+      "coverage_in_band"
+     ],
+     "failing_groups": []
+    },
+    "2018-2019": {
+     "ratio": 0.927,
+     "coverage": 0.846,
+     "would_miss_on": [],
+     "failing_groups": []
+    },
+    "2019-2020": {
+     "ratio": 0.94,
+     "coverage": 0.739,
+     "would_miss_on": [
+      "coverage_in_band"
+     ],
+     "failing_groups": []
+    },
+    "2020-2021": {
+     "ratio": 0.895,
+     "coverage": 0.678,
+     "would_miss_on": [
+      "coverage_in_band"
+     ],
+     "failing_groups": []
+    },
+    "2021-2022": {
+     "ratio": 0.855,
+     "coverage": 0.747,
+     "would_miss_on": [
+      "coverage_in_band"
+     ],
+     "failing_groups": []
+    }
+   }
+  },
+  "days_cash_on_hand": {
+   "by_year": {
+    "2015": {
+     "hospitals": 902,
+     "mae_naive": 33.412,
+     "ratio": 0.987,
+     "coverage": 0.866,
+     "interval_score_ratio": 0.987
+    },
+    "2016": {
+     "hospitals": 910,
+     "mae_naive": 30.648,
+     "ratio": 1.01,
+     "coverage": 0.857,
+     "interval_score_ratio": 0.987
+    },
+    "2017": {
+     "hospitals": 907,
+     "mae_naive": 27.217,
+     "ratio": 1.02,
+     "coverage": 0.875,
+     "interval_score_ratio": 0.986
+    },
+    "2018": {
+     "hospitals": 889,
+     "mae_naive": 30.093,
+     "ratio": 1.01,
+     "coverage": 0.881,
+     "interval_score_ratio": 0.982
+    },
+    "2019": {
+     "hospitals": 897,
+     "mae_naive": 61.92,
+     "ratio": 1.005,
+     "coverage": 0.68,
+     "interval_score_ratio": 0.982
+    },
+    "2020": {
+     "hospitals": 913,
+     "mae_naive": 74.871,
+     "ratio": 0.986,
+     "coverage": 0.585,
+     "interval_score_ratio": 0.962
+    },
+    "2021": {
+     "hospitals": 915,
+     "mae_naive": 47.065,
+     "ratio": 0.922,
+     "coverage": 0.859,
+     "interval_score_ratio": 0.911
+    },
+    "2022": {
+     "hospitals": 923,
+     "mae_naive": 46.445,
+     "ratio": 0.987,
+     "coverage": 0.792,
+     "interval_score_ratio": 0.979
+    }
+   },
+   "by_pair_of_years": {
+    "2015-2016": {
+     "ratio": 0.998,
+     "coverage": 0.861,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance",
+      "beats_naive_in_every_year",
+      "coverage_in_band",
+      "no_failing_group"
+     ],
+     "failing_groups": [
+      "ownership=for_profit"
+     ]
+    },
+    "2016-2017": {
+     "ratio": 1.015,
+     "coverage": 0.866,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance",
+      "beats_naive_in_every_year",
+      "coverage_in_band"
+     ],
+     "failing_groups": []
+    },
+    "2017-2018": {
+     "ratio": 1.015,
+     "coverage": 0.878,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance",
+      "beats_naive_in_every_year",
+      "coverage_in_band"
+     ],
+     "failing_groups": []
+    },
+    "2018-2019": {
+     "ratio": 1.007,
+     "coverage": 0.78,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance",
+      "beats_naive_in_every_year"
+     ],
+     "failing_groups": []
+    },
+    "2019-2020": {
+     "ratio": 0.995,
+     "coverage": 0.632,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance",
+      "beats_naive_in_every_year",
+      "coverage_in_band",
+      "no_failing_group"
+     ],
+     "failing_groups": [
+      "hospital_seen=development",
+      "size=small",
+      "state=KS",
+      "ownership=government",
+      "state=NE"
+     ]
+    },
+    "2020-2021": {
+     "ratio": 0.961,
+     "coverage": 0.722,
+     "would_miss_on": [
+      "coverage_in_band",
+      "no_failing_group"
+     ],
+     "failing_groups": [
+      "state=KS"
+     ]
+    },
+    "2021-2022": {
+     "ratio": 0.954,
+     "coverage": 0.825,
+     "would_miss_on": [],
+     "failing_groups": []
+    }
+   }
+  },
+  "acute_days": {
+   "by_year": {
+    "2015": {
+     "hospitals": 914,
+     "mae_naive": 153.65,
+     "ratio": 0.966,
+     "coverage": 0.896,
+     "interval_score_ratio": 0.997
+    },
+    "2016": {
+     "hospitals": 915,
+     "mae_naive": 170.641,
+     "ratio": 0.94,
+     "coverage": 0.868,
+     "interval_score_ratio": 0.992
+    },
+    "2017": {
+     "hospitals": 912,
+     "mae_naive": 152.097,
+     "ratio": 0.978,
+     "coverage": 0.886,
+     "interval_score_ratio": 0.994
+    },
+    "2018": {
+     "hospitals": 897,
+     "mae_naive": 159.815,
+     "ratio": 0.946,
+     "coverage": 0.868,
+     "interval_score_ratio": 0.983
+    },
+    "2019": {
+     "hospitals": 907,
+     "mae_naive": 159.952,
+     "ratio": 0.936,
+     "coverage": 0.831,
+     "interval_score_ratio": 0.985
+    },
+    "2020": {
+     "hospitals": 923,
+     "mae_naive": 178.193,
+     "ratio": 0.966,
+     "coverage": 0.766,
+     "interval_score_ratio": 0.993
+    },
+    "2021": {
+     "hospitals": 928,
+     "mae_naive": 237.689,
+     "ratio": 1.156,
+     "coverage": 0.547,
+     "interval_score_ratio": 1.028
+    },
+    "2022": {
+     "hospitals": 934,
+     "mae_naive": 234.006,
+     "ratio": 0.916,
+     "coverage": 0.678,
+     "interval_score_ratio": 0.96
+    }
+   },
+   "by_pair_of_years": {
+    "2015-2016": {
+     "ratio": 0.952,
+     "coverage": 0.882,
+     "would_miss_on": [
+      "coverage_in_band"
+     ],
+     "failing_groups": []
+    },
+    "2016-2017": {
+     "ratio": 0.958,
+     "coverage": 0.877,
+     "would_miss_on": [
+      "coverage_in_band"
+     ],
+     "failing_groups": []
+    },
+    "2017-2018": {
+     "ratio": 0.962,
+     "coverage": 0.877,
+     "would_miss_on": [
+      "coverage_in_band"
+     ],
+     "failing_groups": []
+    },
+    "2018-2019": {
+     "ratio": 0.941,
+     "coverage": 0.85,
+     "would_miss_on": [],
+     "failing_groups": []
+    },
+    "2019-2020": {
+     "ratio": 0.952,
+     "coverage": 0.798,
+     "would_miss_on": [],
+     "failing_groups": []
+    },
+    "2020-2021": {
+     "ratio": 1.075,
+     "coverage": 0.656,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance",
+      "beats_naive_in_every_year",
+      "coverage_in_band",
+      "interval_score_beats_naive",
+      "no_failing_group"
+     ],
+     "failing_groups": [
+      "state=IA",
+      "ownership=for_profit",
+      "state=WI",
+      "size=large",
+      "ownership=government",
+      "state=NE",
+      "hospital_seen=development",
+      "size=middle",
+      "ownership=nonprofit",
+      "size=small"
+     ]
+    },
+    "2021-2022": {
+     "ratio": 1.036,
+     "coverage": 0.613,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance",
+      "beats_naive_in_every_year",
+      "coverage_in_band",
+      "no_failing_group"
+     ],
+     "failing_groups": [
+      "state=WI",
+      "size=large",
+      "ownership=nonprofit",
+      "hospital_seen=development",
+      "ownership=government",
+      "size=middle",
+      "size=small",
+      "state=TX"
+     ]
+    }
+   }
+  },
+  "swing_days": {
+   "by_year": {
+    "2015": {
+     "hospitals": 814,
+     "mae_naive": 229.716,
+     "ratio": 0.988,
+     "coverage": 0.811,
+     "interval_score_ratio": 0.994
+    },
+    "2016": {
+     "hospitals": 818,
+     "mae_naive": 236.711,
+     "ratio": 0.992,
+     "coverage": 0.814,
+     "interval_score_ratio": 0.998
+    },
+    "2017": {
+     "hospitals": 817,
+     "mae_naive": 228.217,
+     "ratio": 1.008,
+     "coverage": 0.838,
+     "interval_score_ratio": 0.996
+    },
+    "2018": {
+     "hospitals": 791,
+     "mae_naive": 250.191,
+     "ratio": 0.998,
+     "coverage": 0.826,
+     "interval_score_ratio": 0.996
+    },
+    "2019": {
+     "hospitals": 787,
+     "mae_naive": 245.974,
+     "ratio": 0.986,
+     "coverage": 0.82,
+     "interval_score_ratio": 0.994
+    },
+    "2020": {
+     "hospitals": 810,
+     "mae_naive": 284.807,
+     "ratio": 0.989,
+     "coverage": 0.747,
+     "interval_score_ratio": 0.996
+    },
+    "2021": {
+     "hospitals": 836,
+     "mae_naive": 262.589,
+     "ratio": 0.987,
+     "coverage": 0.756,
+     "interval_score_ratio": 0.991
+    },
+    "2022": {
+     "hospitals": 846,
+     "mae_naive": 252.025,
+     "ratio": 0.993,
+     "coverage": 0.79,
+     "interval_score_ratio": 0.995
+    }
+   },
+   "by_pair_of_years": {
+    "2015-2016": {
+     "ratio": 0.99,
+     "coverage": 0.812,
+     "would_miss_on": [
+      "beats_naive_by_3pct"
+     ],
+     "failing_groups": []
+    },
+    "2016-2017": {
+     "ratio": 1.0,
+     "coverage": 0.826,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance",
+      "beats_naive_in_every_year"
+     ],
+     "failing_groups": []
+    },
+    "2017-2018": {
+     "ratio": 1.003,
+     "coverage": 0.832,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance",
+      "beats_naive_in_every_year"
+     ],
+     "failing_groups": []
+    },
+    "2018-2019": {
+     "ratio": 0.992,
+     "coverage": 0.823,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance"
+     ],
+     "failing_groups": []
+    },
+    "2019-2020": {
+     "ratio": 0.988,
+     "coverage": 0.783,
+     "would_miss_on": [
+      "beats_naive_by_3pct"
+     ],
+     "failing_groups": []
+    },
+    "2020-2021": {
+     "ratio": 0.988,
+     "coverage": 0.752,
+     "would_miss_on": [
+      "beats_naive_by_3pct"
+     ],
+     "failing_groups": []
+    },
+    "2021-2022": {
+     "ratio": 0.99,
+     "coverage": 0.773,
+     "would_miss_on": [
+      "beats_naive_by_3pct"
+     ],
+     "failing_groups": []
+    }
+   }
+  }
+ }
+}
