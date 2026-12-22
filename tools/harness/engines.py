@@ -26,7 +26,7 @@ def load_facilities(fips: str) -> dict:
 
 # ---------------------------------------------------------------- baselines
 
-BASELINE = "b5"          # part of the baseline-cache key; bump when any baseline indicator or household placement changes
+BASELINE = "b6"          # part of the baseline-cache key; bump when any baseline indicator or household placement changes
 STATES = {"01": "AL", "16": "ID", "20": "KS", "54": "WV"}   # the scored pilots
 MIN_COVERAGE = 0.90      # an indicator known for fewer households is reported, not scored (D-133)
 
@@ -98,6 +98,33 @@ def care_minutes(fips: str, hh: pd.DataFrame) -> dict[str, np.ndarray]:
     return {"primary": p[i, 2] + lane, "obstetric": p[i, 3] + lane}
 
 
+def broadband_offer(fips: str, hh: pd.DataFrame, rng) -> np.ndarray:
+    """[down, up] Mbps offered to each household: a draw from the offers in its own hexagon (FCC, by
+    location), or in the nearest covered one within 5 km. Advertised speed, so an upper bound."""
+    import h3
+    import pyproj
+    out = np.full((len(hh), 2), np.nan)
+    f = ROOT / "data" / "observed" / f"broadband_{fips}.json"
+    if not f.exists():
+        return out
+    cells = json.loads(f.read_text())["cells"]
+    tm = json.loads((viewer_dir(fips) / "terrain_meta.json").read_text())
+    ox, oy = pyproj.Transformer.from_crs(4326, tm["utm"], always_xy=True).transform(*tm["enu_origin_deg"])
+    lon, lat = pyproj.Transformer.from_crs(tm["utm"], 4326, always_xy=True).transform(
+        hh["x"].to_numpy() + ox, hh["y"].to_numpy() + oy)
+    pick = rng.integers(0, 5, len(hh))
+    fine = np.array([h3.cell_to_latlng(c) for c in cells])
+    names = list(cells)
+    for i, (la, lo) in enumerate(zip(lat, lon)):
+        c = next((c for r in range(8, 0, -1) if (c := h3.latlng_to_cell(la, lo, r)) in cells), None)
+        if c is None:
+            km = np.hypot((fine[:, 0] - la) * 111.2, (fine[:, 1] - lo) * 111.2 * math.cos(math.radians(la)))
+            c = names[int(km.argmin())] if km.min() <= 5 else None
+        if c is not None:
+            out[i] = cells[c][pick[i]]
+    return out
+
+
 def violation_days(fips: str, hh: pd.DataFrame) -> np.ndarray:
     """Days per year under a health-based violation at each household's water system, mean of the
     five years in data/observed/water_<fips5>.json. NaN outside every mapped service area (a
@@ -156,14 +183,11 @@ def baseline_indicators(fips: str, net, hh: pd.DataFrame) -> tuple[pd.DataFrame,
     out["ems_response_minutes_p90"] = t_hosp + 6.0
     tags["ems_response_minutes_p90"] = "derived + assumed (turnout 6 min assumed; station=hospital)"
 
-    # connectivity: no FCC BDC layer fetched for pilots -> assumed distribution
-    rng = np.random.default_rng(int(fips) + 7)
-    out["usable_upload_mbps"] = rng.uniform(0.5, 25, len(hh))  # ASSUMED placeholder
-    out["usable_download_mbps"] = out["usable_upload_mbps"] * rng.uniform(4, 10, len(hh))
-    tags["usable_upload_mbps"] = "assumed (uniform 0.5-25; FCC BDC layer not in pilot bundle)"
-    tags["usable_download_mbps"] = "assumed (scaled from upload; FCC BDC layer not in pilot bundle)"
-    out["broadband_cost_share_of_income"] = 80.0 * 12 / hh["income"].clip(lower=1)  # $80/mo assumed
-    tags["broadband_cost_share_of_income"] = "assumed ($80/mo plan over calibrated income)"
+    offer = broadband_offer(fips, hh, np.random.default_rng(int(fips) + 7))
+    out["usable_download_mbps"], out["usable_upload_mbps"] = offer[:, 0], offer[:, 1]
+    tags["usable_download_mbps"] = "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)"
+    tags["usable_upload_mbps"] = "derived (FCC availability 2026-06-30, best land-based offer in the hexagon; advertised, an upper bound)"
+    # broadband cost: the FCC publishes no price by place -> omit (D-138)
 
     out["outage_hours_per_year"] = outage_hours(fips, hh)
     tags["outage_hours_per_year"] = "observed (EIA-861 SAIDI with major events, 2021-2025 mean; utility-wide in the state, not county)"
@@ -187,8 +211,9 @@ def baseline_indicators(fips: str, net, hh: pd.DataFrame) -> tuple[pd.DataFrame,
     tags["supply_interruption_hours"] = "assumed placeholder"
 
     # education extra
-    out["household_can_do_remote_learning"] = (out["usable_download_mbps"] >= 25).astype(float)
-    tags["household_can_do_remote_learning"] = "derived from assumed bandwidth (25 Mbps threshold)"
+    out["household_can_do_remote_learning"] = (out["usable_download_mbps"] >= 25).astype(float).where(
+        out["usable_download_mbps"].notna())
+    tags["household_can_do_remote_learning"] = "derived (FCC availability: a land-based offer of 25 Mbps or more)"
 
     # environment: no noise/PM source -> omit both
     # cost burden: 0 by definition at baseline

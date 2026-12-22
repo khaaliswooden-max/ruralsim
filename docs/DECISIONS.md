@@ -920,3 +920,22 @@ Every "who loses access, and by how many minutes" answer depends on where househ
 - The files hold name, city, state and provider number. No street address, phone or person.
 
 *Invalidated by:* a newer CMS quarter (rebuild); a public list of obstetric unit closures with dates; a public physician-office location file.
+
+## D-138 (2026-12-22, evidence) — Bandwidth comes from the FCC, all fixed technologies; broadband cost is withdrawn
+Upload speed was a random number between 0.5 and 25 Mbps for every household. The repository's FCC mirror (D-058) holds fiber only, so a home with cable or no service at all looked the same in it.
+- **Method.** `tools/build_broadband.py` reads the FCC availability files as of 2026-06-30 for copper, cable, fiber, fixed wireless and satellite. For each location it keeps the best land-based offer sold to homes at low latency. Satellite is not counted as an offer, because it is claimed almost everywhere and would hide the gap; its rows only supply the denominator. A household draws from the offers in its own hexagon. Hexagons with 10 locations or fewer are merged into larger ones. No location id is written.
+- **Result, share of locations with a land-based offer:**
+
+| Pilot | 25/3 Mbps | 100/20 Mbps | Synthetic households at 25/3 |
+|---|---|---|---|
+| Wilcox AL | 54% | 40% | 58% |
+| Teton ID | 97% | 89% | 97% |
+| Chautauqua KS | 70% | 55% | 70% |
+| McDowell WV | 92% | 92% | 87% |
+
+- The last column is also a check on household placement (D-136), against a source that placement never used: within 5 points in every pilot.
+- **An offer is not a speed.** These are advertised maximums that providers file about themselves, and the FCC still revises them after challenges. The true usable speed is lower, so the engine is generous to connectivity. Tagged *derived*, not *observed*, for that reason. Remote learning follows from the same offers.
+- **Broadband cost** ($80 a month for everyone) is withdrawn to missing. The FCC publishes no price by place.
+- The old placeholder made about 10% of Wilcox households fall under EXP-0002's 3 Mbps upload bar. The FCC data says about 42%. That card is rerun with the others.
+
+*Invalidated by:* a newer FCC as-of date (rebuild); measured speeds by place under a licence that allows reuse.
