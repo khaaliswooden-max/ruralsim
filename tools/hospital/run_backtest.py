@@ -15,6 +15,7 @@ import datetime as dt
 import hashlib
 import json
 import pathlib
+import subprocess
 import sys
 import urllib.request
 
@@ -26,7 +27,7 @@ from tools.hospital import engine, panel, score, seal  # noqa: E402
 
 TARGET_YEARS = (2023, 2024)
 MIN_FILED = 0.90  # a target year needs at least this share of the year before's full-year reports
-RESULT = seal.REG / "RESULTS.json"
+RESULT, STARTS = seal.REG / "RESULTS.json", seal.REG / "RUN_STARTS.jsonl"
 
 
 def attrition(p: pd.DataFrame, f: pd.DataFrame, t: int) -> dict:
@@ -48,7 +49,7 @@ def evaluate(p: pd.DataFrame, params: dict, targets=TARGET_YEARS) -> dict:
            "attrition": {t: attrition(p, f, t) for t in years}, "channels": {}}
     for ch in panel.CHANNELS:
         d = [score.frame(W, f, ch, t, params) for t in years]
-        out["channels"][ch] = score.score(pd.concat(d)) if d else {"verdict": "NOT SCORED"}
+        out["channels"][ch] = score.score(pd.concat(d)) if len(d) == 2 else {"verdict": "NOT SCORED"}
     return out
 
 
@@ -70,6 +71,11 @@ def main():
     unseal = seal.open_seal()
     if RESULT.exists():
         raise SystemExit("a result exists: v1 runs once. A change needs v2 on new held-out data.")
+    git = lambda *x: subprocess.run(["git", "-C", str(seal.ROOT), *x], capture_output=True, text=True)
+    if git("merge-base", "--is-ancestor", unseal["merge_commit"], "HEAD").returncode or git("ls-files", "--error-unmatch", str(seal.UNSEAL)).returncode:
+        raise SystemExit("the unseal record must be committed, on top of the merge it names")
+    with STARTS.open("a") as fh:  # every start is on record, finished or not
+        fh.write(json.dumps({"started": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "head": git("rev-parse", "HEAD").stdout.strip()}) + "\n")
     a.cache.mkdir(parents=True, exist_ok=True)
     with cf.ProcessPoolExecutor(a.jobs) as ex:
         got = list(ex.map(_file, [(y, a.cache) for y in range(seal.FIRST_DEV_YEAR, max(TARGET_YEARS) + 1)]))

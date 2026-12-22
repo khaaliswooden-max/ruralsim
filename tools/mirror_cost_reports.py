@@ -19,7 +19,6 @@ import concurrent.futures as cf
 import csv
 import datetime as dt
 import hashlib
-import io
 import json
 import pathlib
 import subprocess
@@ -43,12 +42,13 @@ FIELDS = {
     "investments": ("G000000", "03100", "00100"), "total_assets": ("G000000", "03600", "00100"),
     "depreciation": ("A700003", "00300", "00900"),
     "beds": ("S300001", "01400", "00200"), "acute_days": ("S300001", "00100", "00800"),
-    "acute_days_medicare": ("S300001", "00100", "00600"), "swing_snf_days": ("S300001", "00500", "00800"),
+    "swing_snf_days": ("S300001", "00500", "00800"),
     "swing_nf_days": ("S300001", "00600", "00800"), "nursery_days": ("S300001", "01300", "00800"),
-    "discharges": ("S300001", "01400", "01500"), "labor_delivery_cost": ("A000000", "05200", "00700"),
+    "labor_delivery_cost": ("A000000", "05200", "00700"),
     "salaries": ("A000000", "20000", "00100"),
 }
-COUNTS = ("acute_days", "acute_days_medicare", "swing_snf_days", "swing_nf_days", "nursery_days", "discharges")
+COUNTS = ("acute_days", "swing_days_total", "nursery_days")
+SWING = ("swing_snf_days", "swing_nf_days")  # summed on reading: publishing a part beside the total would reveal a small count
 OWNER = {**{str(i): "nonprofit" for i in (1, 2)}, **{str(i): "for_profit" for i in (3, 4, 5, 6)},
          **{str(i): "government" for i in range(7, 14)}}
 STATE = dict(zip(("01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 "
@@ -57,7 +57,7 @@ STATE = dict(zip(("01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 2
                   "NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY").split()))
 STATE.update({"67": "TX", "74": "TX", "45": "TX", "05": "CA", "55": "CA", "75": "CA"})
 HEAD = ["ccn", "state", "file_year", "period_begin", "period_end", "days_in_period", "report_status", "ownership",
-        *FIELDS, "suppressed_1_to_10"]
+        *(k for k in FIELDS if k not in SWING), "swing_days_total", "suppressed_1_to_10"]
 
 
 def fetch(y: int, cache: pathlib.Path) -> dict:
@@ -90,9 +90,16 @@ def date(s: str) -> dt.date:
 def parse(y: int, path: pathlib.Path, unsealed: bool = False) -> tuple[list[dict], dict]:
     if y > seal.LAST_DEV_YEAR or unsealed:
         seal.open_seal()
-    member = lambda n: subprocess.Popen(["unzip", "-p", str(path), f"HOSP10_{y}_{n}.csv"], stdout=subprocess.PIPE).stdout
+
+    def member(n):
+        """Lines of one file in the archive. A truncated or wrong download stops the run; it never looks like an empty year."""
+        p = subprocess.Popen(["unzip", "-p", str(path), f"HOSP10_{y}_{n}.csv"], stdout=subprocess.PIPE)
+        yield from p.stdout
+        if p.wait():
+            raise RuntimeError(f"cannot read HOSP10_{y}_{n}.csv in {path.name} (unzip exit {p.returncode})")
+
     rows, refused = {}, 0
-    for r in csv.reader(io.TextIOWrapper(member("rpt"))):
+    for r in csv.reader(b.decode("latin-1") for b in member("rpt")):
         ccn = r[2]
         if not seal.is_cah(ccn):
             continue
@@ -109,12 +116,20 @@ def parse(y: int, path: pathlib.Path, unsealed: bool = False) -> tuple[list[dict
         k = want.get((ws, ln, col))
         if k and rec in rows:
             rows[rec][k] = float(val)
+    if not rows or not any("operating_expense" in r for r in rows.values()):
+        raise RuntimeError(f"no usable report in {path.name}")
     for r in rows.values():
-        small = [k for k in COUNTS if 0 < (r.get(k) or 0) <= 10]
-        for k in small:
-            r[k] = None
-        r["suppressed_1_to_10"] = " ".join(small)
+        r["swing_days_total"] = sum(r.pop(k, None) or 0.0 for k in SWING)
     return list(rows.values()), {"reports_kept": len(rows), "reports_refused_held_out": refused}
+
+
+def suppress(rows: list[dict]) -> list[dict]:
+    """For publication only. The scoring run works on the full counts, so no outcome decides who is scored."""
+    out = []
+    for r in rows:
+        small = [k for k in COUNTS if 0 < (r.get(k) or 0) <= 10]
+        out.append({**r, **{k: None for k in small}, "suppressed_1_to_10": " ".join(small)})
+    return out
 
 
 def _parse(a):
@@ -138,7 +153,7 @@ def main():
     rows.sort(key=lambda r: (r["ccn"], r["period_begin"]))
     with (OUT / "cah_panel_dev.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, HEAD, lineterminator="\n"); w.writeheader()
-        w.writerows({k: (int(v) if isinstance(v, float) and v == int(v) else v) for k, v in r.items()} for r in rows)
+        w.writerows({k: (int(v) if isinstance(v, float) and v == int(v) else v) for k, v in r.items()} for r in suppress(rows))
     (OUT / "cost_reports_meta.json").write_text(json.dumps({
         "source": "CMS Healthcare Cost Report Information System, hospital Form CMS-2552-10",
         "retrieved": dt.date.today().isoformat(), "license": "public domain (U.S. CMS)",

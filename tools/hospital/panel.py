@@ -35,8 +35,7 @@ def channels(p: pd.DataFrame) -> pd.DataFrame:
     has_balance = f.cash.notna() | f.temporary_investments.notna()
     f["days_cash_on_hand"] = ((z("cash") + z("temporary_investments") + z("investments")) / daily).where((daily > 0) & has_balance)
     f["acute_days"] = f.acute_days * year
-    hidden = f.suppressed_1_to_10.fillna("").str.contains("swing")
-    f["swing_days"] = ((z("swing_snf_days") + z("swing_nf_days")) * year).where(~hidden)
+    f["swing_days"] = f.swing_days_total * year
     for c, (lo, hi) in CLIP.items():
         f[c] = f[c].clip(lo, hi)
     f["log_opex"] = np.log(f.operating_expense.where(f.operating_expense > 0) * year)

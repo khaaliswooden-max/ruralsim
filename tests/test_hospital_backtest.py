@@ -55,11 +55,34 @@ def test_seal_refuses(tmp_path):
 
 def test_unseal_needs_the_frozen_engine(tmp_path, monkeypatch):
     u = tmp_path / "UNSEAL.json"; monkeypatch.setattr(seal, "UNSEAL", u)
-    u.write_text(json.dumps({"engine_sha256": seal.engine_hashes()}))
+    good = {"merge_commit": "a" * 40, "sha256": seal.frozen_hashes()}
+    u.write_text(json.dumps(good))
     assert seal.open_seal()
-    u.write_text(json.dumps({"engine_sha256": {**seal.engine_hashes(), "tools/hospital/engine.py": "0"}}))
-    with pytest.raises(seal.SealedError, match="engine.py"):
+    for f in ("tools/hospital/engine.py", "validation/backtest/cah_v1/PREREGISTRATION.md"):
+        u.write_text(json.dumps({**good, "sha256": {**good["sha256"], f: "0"}}))
+        with pytest.raises(seal.SealedError, match=f):
+            seal.open_seal()
+    u.write_text(json.dumps({"sha256": good["sha256"]}))
+    with pytest.raises(seal.SealedError, match="merge commit"):
         seal.open_seal()
+
+
+def test_a_bad_download_stops_the_run(tmp_path):
+    bad = tmp_path / "hosp10fy2015.zip"; bad.write_text("<html>not a zip</html>")
+    with pytest.raises(RuntimeError, match="cannot read"):
+        mirror.parse(2015, bad)
+
+
+def test_suppression_is_for_publication_only():
+    row = {"acute_days": 7.0, "swing_days_total": 0.0, "nursery_days": 11.0}
+    assert mirror.suppress([row]) == [{"acute_days": None, "swing_days_total": 0.0, "nursery_days": 11.0, "suppressed_1_to_10": "acute_days"}]
+    assert row["acute_days"] == 7.0
+    assert not {"swing_snf_days", "swing_nf_days"} & set(mirror.HEAD)
+
+
+def test_one_year_alone_is_never_scored():
+    d = score.synthetic("good", 1)
+    assert score.score(d[d.target_year == 2023])["verdict"] == "NOT SCORED"
 
 
 def test_sealed_files_are_hashed_and_hold_no_parsed_figure():
@@ -87,7 +110,8 @@ def test_committed_parameters_are_the_fitted_ones(dev):
 
 @pytest.mark.parametrize("kind,test", [
     ("copies_last_value", "beats_naive_by_3pct"), ("random_walk", "beats_naive_beyond_chance"), ("always_optimistic", "beats_naive_by_3pct"),
-    ("overconfident", "coverage_in_band"), ("uselessly_wide", "coverage_in_band"), ("good_but_common_shock", "coverage_in_band"),
+    ("overconfident", "coverage_in_band"), ("two_wrong_years_cancel", "coverage_holds_each_year"),
+    ("wrong_for_volatile_hospitals", "coverage_holds_for_steady_and_volatile"), ("copies_one_line_rule", "beats_one_line_rule"), ("modest", "beats_one_line_rule"), ("uselessly_wide", "coverage_in_band"), ("good_but_common_shock", "coverage_in_band"),
     ("fails_one_state", "no_failing_group"), ("fails_small_government", "no_failing_group"),
     ("memorised_development", "beats_naive_on_held_out_hospitals")])
 def test_a_bad_engine_fails(kind, test):
@@ -96,14 +120,13 @@ def test_a_bad_engine_fails(kind, test):
         assert r["verdict"] == "MISS" and not r["tests"][test], (kind, seed)
 
 
-@pytest.mark.parametrize("kind", ["good", "modest"])
-def test_a_good_engine_can_pass(kind):
-    assert [score.score(score.synthetic(kind, s))["verdict"] for s in range(5)] == ["PASS"] * 5
+def test_a_good_engine_can_pass():
+    assert [score.score(score.synthetic("good", s))["verdict"] for s in range(5)] == ["PASS"] * 5
 
 
 def test_a_failing_state_shows_under_a_passing_average():
     r = [score.score(score.synthetic("fails_one_state", s)) for s in range(10)]
-    assert sum(all(v for k, v in x["tests"].items() if k != "no_failing_group") for x in r) >= 3
+    assert sum(all(v for k, v in x["tests"].items() if k not in ("no_failing_group", "beats_one_line_rule")) for x in r) >= 3
     assert all({"state=S03"} <= {f'{g["by"]}={g["group"]}' for g in x["groups"] if g["verdict"] == "FAILS"} for x in r)
 
 

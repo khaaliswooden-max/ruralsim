@@ -171,4 +171,6 @@ agency publications), and paid utility interconnection data (feeders).
 - **It forecasts; it does not explain.** A good forecast of next year's margin is not evidence about what closing a service
   line would do. That scenario is specified and has no test.
 - **Survivors only.** A hospital that closes or converts files no full-year report, so the worst outcomes never enter an error score.
+- **Mostly a return to average.** The margin forecast is about 1% better than taking half of last year and half of the hospital's own
+  five-year mean. The ranges have been too narrow in unusual years.
 - **The data are what hospitals filed.** Most reports are settled without audit, and definitions of cash and investments vary by hospital.

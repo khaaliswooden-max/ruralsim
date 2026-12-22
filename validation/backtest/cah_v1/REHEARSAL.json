@@ -9,8 +9,10 @@
   {
    "engine": "modest",
    "trials": 200,
-   "pass_rate": 1.0,
-   "fails_by": {}
+   "pass_rate": 0.0,
+   "fails_by": {
+    "beats_one_line_rule": 1.0
+   }
   },
   {
    "engine": "good_but_common_shock",
@@ -18,6 +20,8 @@
    "pass_rate": 0.0,
    "fails_by": {
     "coverage_in_band": 1.0,
+    "coverage_holds_each_year": 1.0,
+    "coverage_holds_for_steady_and_volatile": 1.0,
     "no_failing_group": 1.0
    }
   },
@@ -30,8 +34,18 @@
     "beats_naive_beyond_chance": 1.0,
     "beats_naive_in_every_year": 1.0,
     "beats_naive_on_held_out_hospitals": 1.0,
-    "coverage_in_band": 0.77,
+    "beats_one_line_rule": 1.0,
+    "coverage_in_band": 0.78,
+    "coverage_holds_each_year": 0.005,
     "interval_score_beats_naive": 1.0
+   }
+  },
+  {
+   "engine": "copies_one_line_rule",
+   "trials": 200,
+   "pass_rate": 0.0,
+   "fails_by": {
+    "beats_one_line_rule": 1.0
    }
   },
   {
@@ -43,7 +57,8 @@
     "beats_naive_beyond_chance": 1.0,
     "beats_naive_in_every_year": 1.0,
     "beats_naive_on_held_out_hospitals": 1.0,
-    "interval_score_beats_naive": 0.995,
+    "coverage_in_band": 0.005,
+    "interval_score_beats_naive": 1.0,
     "no_failing_group": 1.0
    }
   },
@@ -56,7 +71,10 @@
     "beats_naive_beyond_chance": 1.0,
     "beats_naive_in_every_year": 1.0,
     "beats_naive_on_held_out_hospitals": 1.0,
+    "beats_one_line_rule": 1.0,
     "coverage_in_band": 1.0,
+    "coverage_holds_each_year": 1.0,
+    "coverage_holds_for_steady_and_volatile": 1.0,
     "interval_score_beats_naive": 1.0,
     "no_failing_group": 1.0
    }
@@ -67,6 +85,8 @@
    "pass_rate": 0.0,
    "fails_by": {
     "coverage_in_band": 1.0,
+    "coverage_holds_each_year": 1.0,
+    "coverage_holds_for_steady_and_volatile": 1.0,
     "interval_score_beats_naive": 1.0,
     "no_failing_group": 1.0
    }
@@ -77,7 +97,27 @@
    "pass_rate": 0.0,
    "fails_by": {
     "coverage_in_band": 1.0,
+    "coverage_holds_each_year": 1.0,
+    "coverage_holds_for_steady_and_volatile": 1.0,
     "interval_score_beats_naive": 1.0
+   }
+  },
+  {
+   "engine": "two_wrong_years_cancel",
+   "trials": 200,
+   "pass_rate": 0.06,
+   "fails_by": {
+    "coverage_holds_each_year": 0.94
+   }
+  },
+  {
+   "engine": "wrong_for_volatile_hospitals",
+   "trials": 200,
+   "pass_rate": 0.0,
+   "fails_by": {
+    "coverage_holds_for_steady_and_volatile": 1.0,
+    "interval_score_beats_naive": 0.005,
+    "no_failing_group": 0.19
    }
   },
   {
@@ -85,12 +125,13 @@
    "trials": 200,
    "pass_rate": 0.0,
    "fails_by": {
-    "beats_naive_by_3pct": 0.115,
-    "beats_naive_beyond_chance": 0.07,
-    "beats_naive_in_every_year": 0.06,
-    "beats_naive_on_held_out_hospitals": 0.065,
-    "coverage_in_band": 0.115,
-    "interval_score_beats_naive": 0.42,
+    "beats_naive_by_3pct": 0.085,
+    "beats_naive_beyond_chance": 0.045,
+    "beats_naive_in_every_year": 0.055,
+    "beats_naive_on_held_out_hospitals": 0.055,
+    "beats_one_line_rule": 1.0,
+    "coverage_in_band": 0.095,
+    "interval_score_beats_naive": 0.435,
     "no_failing_group": 1.0
    }
   },
@@ -99,11 +140,12 @@
    "trials": 200,
    "pass_rate": 0.0,
    "fails_by": {
-    "beats_naive_by_3pct": 0.985,
-    "beats_naive_beyond_chance": 0.975,
-    "beats_naive_in_every_year": 0.785,
-    "beats_naive_on_held_out_hospitals": 0.54,
-    "coverage_in_band": 0.21,
+    "beats_naive_by_3pct": 0.99,
+    "beats_naive_beyond_chance": 0.985,
+    "beats_naive_in_every_year": 0.815,
+    "beats_naive_on_held_out_hospitals": 0.545,
+    "beats_one_line_rule": 1.0,
+    "coverage_in_band": 0.23,
     "interval_score_beats_naive": 1.0,
     "no_failing_group": 1.0
    }
@@ -113,11 +155,12 @@
    "trials": 200,
    "pass_rate": 0.0,
    "fails_by": {
-    "beats_naive_by_3pct": 0.875,
-    "beats_naive_beyond_chance": 0.625,
-    "beats_naive_in_every_year": 0.35,
+    "beats_naive_by_3pct": 0.885,
+    "beats_naive_beyond_chance": 0.635,
+    "beats_naive_in_every_year": 0.325,
     "beats_naive_on_held_out_hospitals": 1.0,
-    "coverage_in_band": 0.36,
+    "beats_one_line_rule": 1.0,
+    "coverage_in_band": 0.375,
     "interval_score_beats_naive": 0.935,
     "no_failing_group": 1.0
    }
@@ -130,6 +173,7 @@
      "hospitals": 910,
      "mae_naive": 6.352,
      "ratio": 0.887,
+     "ratio_to_one_line_rule": 0.976,
      "coverage": 0.848,
      "interval_score_ratio": 0.944
     },
@@ -137,6 +181,7 @@
      "hospitals": 919,
      "mae_naive": 6.4,
      "ratio": 0.926,
+     "ratio_to_one_line_rule": 1.007,
      "coverage": 0.839,
      "interval_score_ratio": 0.911
     },
@@ -144,6 +189,7 @@
      "hospitals": 915,
      "mae_naive": 6.697,
      "ratio": 0.932,
+     "ratio_to_one_line_rule": 0.99,
      "coverage": 0.834,
      "interval_score_ratio": 0.948
     },
@@ -151,6 +197,7 @@
      "hospitals": 900,
      "mae_naive": 6.222,
      "ratio": 0.905,
+     "ratio_to_one_line_rule": 0.991,
      "coverage": 0.887,
      "interval_score_ratio": 0.89
     },
@@ -158,6 +205,7 @@
      "hospitals": 908,
      "mae_naive": 7.069,
      "ratio": 0.946,
+     "ratio_to_one_line_rule": 0.986,
      "coverage": 0.806,
      "interval_score_ratio": 0.933
     },
@@ -165,6 +213,7 @@
      "hospitals": 922,
      "mae_naive": 9.047,
      "ratio": 0.936,
+     "ratio_to_one_line_rule": 0.995,
      "coverage": 0.674,
      "interval_score_ratio": 0.956
     },
@@ -172,6 +221,7 @@
      "hospitals": 930,
      "mae_naive": 10.097,
      "ratio": 0.859,
+     "ratio_to_one_line_rule": 0.988,
      "coverage": 0.683,
      "interval_score_ratio": 0.869
     },
@@ -179,6 +229,7 @@
      "hospitals": 937,
      "mae_naive": 8.382,
      "ratio": 0.851,
+     "ratio_to_one_line_rule": 0.982,
      "coverage": 0.811,
      "interval_score_ratio": 0.868
     }
@@ -186,51 +237,95 @@
    "by_pair_of_years": {
     "2015-2016": {
      "ratio": 0.907,
+     "ratio_to_one_line_rule": 0.992,
+     "ratio_to_one_line_rule_ci90": [
+      0.981,
+      1.002
+     ],
      "coverage": 0.844,
-     "would_miss_on": [],
+     "would_miss_on": [
+      "beats_one_line_rule"
+     ],
      "failing_groups": []
     },
     "2016-2017": {
      "ratio": 0.929,
+     "ratio_to_one_line_rule": 0.998,
+     "ratio_to_one_line_rule_ci90": [
+      0.987,
+      1.009
+     ],
      "coverage": 0.836,
-     "would_miss_on": [],
+     "would_miss_on": [
+      "beats_one_line_rule"
+     ],
      "failing_groups": []
     },
     "2017-2018": {
      "ratio": 0.92,
+     "ratio_to_one_line_rule": 0.99,
+     "ratio_to_one_line_rule_ci90": [
+      0.979,
+      1.002
+     ],
      "coverage": 0.86,
      "would_miss_on": [
+      "beats_one_line_rule",
       "coverage_in_band"
      ],
      "failing_groups": []
     },
     "2018-2019": {
      "ratio": 0.927,
+     "ratio_to_one_line_rule": 0.988,
+     "ratio_to_one_line_rule_ci90": [
+      0.978,
+      0.999
+     ],
      "coverage": 0.846,
      "would_miss_on": [],
      "failing_groups": []
     },
     "2019-2020": {
      "ratio": 0.94,
+     "ratio_to_one_line_rule": 0.991,
+     "ratio_to_one_line_rule_ci90": [
+      0.982,
+      1.0
+     ],
      "coverage": 0.739,
      "would_miss_on": [
-      "coverage_in_band"
+      "coverage_in_band",
+      "coverage_holds_each_year"
      ],
      "failing_groups": []
     },
     "2020-2021": {
      "ratio": 0.895,
+     "ratio_to_one_line_rule": 0.992,
+     "ratio_to_one_line_rule_ci90": [
+      0.984,
+      0.999
+     ],
      "coverage": 0.678,
      "would_miss_on": [
-      "coverage_in_band"
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile"
      ],
      "failing_groups": []
     },
     "2021-2022": {
      "ratio": 0.855,
+     "ratio_to_one_line_rule": 0.986,
+     "ratio_to_one_line_rule_ci90": [
+      0.978,
+      0.993
+     ],
      "coverage": 0.747,
      "would_miss_on": [
-      "coverage_in_band"
+      "coverage_in_band",
+      "coverage_holds_each_year"
      ],
      "failing_groups": []
     }
@@ -242,6 +337,7 @@
      "hospitals": 902,
      "mae_naive": 33.412,
      "ratio": 0.987,
+     "ratio_to_one_line_rule": 0.954,
      "coverage": 0.866,
      "interval_score_ratio": 0.987
     },
@@ -249,6 +345,7 @@
      "hospitals": 910,
      "mae_naive": 30.648,
      "ratio": 1.01,
+     "ratio_to_one_line_rule": 0.908,
      "coverage": 0.857,
      "interval_score_ratio": 0.987
     },
@@ -256,6 +353,7 @@
      "hospitals": 907,
      "mae_naive": 27.217,
      "ratio": 1.02,
+     "ratio_to_one_line_rule": 0.869,
      "coverage": 0.875,
      "interval_score_ratio": 0.986
     },
@@ -263,6 +361,7 @@
      "hospitals": 889,
      "mae_naive": 30.093,
      "ratio": 1.01,
+     "ratio_to_one_line_rule": 0.904,
      "coverage": 0.881,
      "interval_score_ratio": 0.982
     },
@@ -270,6 +369,7 @@
      "hospitals": 897,
      "mae_naive": 61.92,
      "ratio": 1.005,
+     "ratio_to_one_line_rule": 0.963,
      "coverage": 0.68,
      "interval_score_ratio": 0.982
     },
@@ -277,6 +377,7 @@
      "hospitals": 913,
      "mae_naive": 74.871,
      "ratio": 0.986,
+     "ratio_to_one_line_rule": 0.958,
      "coverage": 0.585,
      "interval_score_ratio": 0.962
     },
@@ -284,6 +385,7 @@
      "hospitals": 915,
      "mae_naive": 47.065,
      "ratio": 0.922,
+     "ratio_to_one_line_rule": 0.955,
      "coverage": 0.859,
      "interval_score_ratio": 0.911
     },
@@ -291,6 +393,7 @@
      "hospitals": 923,
      "mae_naive": 46.445,
      "ratio": 0.987,
+     "ratio_to_one_line_rule": 1.0,
      "coverage": 0.792,
      "interval_score_ratio": 0.979
     }
@@ -298,6 +401,11 @@
    "by_pair_of_years": {
     "2015-2016": {
      "ratio": 0.998,
+     "ratio_to_one_line_rule": 0.931,
+     "ratio_to_one_line_rule_ci90": [
+      0.909,
+      0.954
+     ],
      "coverage": 0.861,
      "would_miss_on": [
       "beats_naive_by_3pct",
@@ -312,6 +420,11 @@
     },
     "2016-2017": {
      "ratio": 1.015,
+     "ratio_to_one_line_rule": 0.889,
+     "ratio_to_one_line_rule_ci90": [
+      0.864,
+      0.915
+     ],
      "coverage": 0.866,
      "would_miss_on": [
       "beats_naive_by_3pct",
@@ -323,6 +436,11 @@
     },
     "2017-2018": {
      "ratio": 1.015,
+     "ratio_to_one_line_rule": 0.887,
+     "ratio_to_one_line_rule_ci90": [
+      0.862,
+      0.912
+     ],
      "coverage": 0.878,
      "would_miss_on": [
       "beats_naive_by_3pct",
@@ -334,25 +452,39 @@
     },
     "2018-2019": {
      "ratio": 1.007,
+     "ratio_to_one_line_rule": 0.943,
+     "ratio_to_one_line_rule_ci90": [
+      0.927,
+      0.96
+     ],
      "coverage": 0.78,
      "would_miss_on": [
       "beats_naive_by_3pct",
       "beats_naive_beyond_chance",
-      "beats_naive_in_every_year"
+      "beats_naive_in_every_year",
+      "coverage_holds_each_year"
      ],
      "failing_groups": []
     },
     "2019-2020": {
      "ratio": 0.995,
+     "ratio_to_one_line_rule": 0.961,
+     "ratio_to_one_line_rule_ci90": [
+      0.947,
+      0.974
+     ],
      "coverage": 0.632,
      "would_miss_on": [
       "beats_naive_by_3pct",
       "beats_naive_beyond_chance",
       "beats_naive_in_every_year",
       "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
       "no_failing_group"
      ],
      "failing_groups": [
+      "past_swings=smaller half",
       "hospital_seen=development",
       "size=small",
       "state=KS",
@@ -362,9 +494,16 @@
     },
     "2020-2021": {
      "ratio": 0.961,
+     "ratio_to_one_line_rule": 0.957,
+     "ratio_to_one_line_rule_ci90": [
+      0.938,
+      0.976
+     ],
      "coverage": 0.722,
      "would_miss_on": [
       "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
       "no_failing_group"
      ],
      "failing_groups": [
@@ -373,8 +512,15 @@
     },
     "2021-2022": {
      "ratio": 0.954,
+     "ratio_to_one_line_rule": 0.978,
+     "ratio_to_one_line_rule_ci90": [
+      0.95,
+      1.006
+     ],
      "coverage": 0.825,
-     "would_miss_on": [],
+     "would_miss_on": [
+      "beats_one_line_rule"
+     ],
      "failing_groups": []
     }
    }
@@ -385,6 +531,7 @@
      "hospitals": 914,
      "mae_naive": 153.65,
      "ratio": 0.966,
+     "ratio_to_one_line_rule": 0.798,
      "coverage": 0.896,
      "interval_score_ratio": 0.997
     },
@@ -392,6 +539,7 @@
      "hospitals": 915,
      "mae_naive": 170.641,
      "ratio": 0.94,
+     "ratio_to_one_line_rule": 0.742,
      "coverage": 0.868,
      "interval_score_ratio": 0.992
     },
@@ -399,6 +547,7 @@
      "hospitals": 912,
      "mae_naive": 152.097,
      "ratio": 0.978,
+     "ratio_to_one_line_rule": 0.811,
      "coverage": 0.886,
      "interval_score_ratio": 0.994
     },
@@ -406,6 +555,7 @@
      "hospitals": 897,
      "mae_naive": 159.815,
      "ratio": 0.946,
+     "ratio_to_one_line_rule": 0.801,
      "coverage": 0.868,
      "interval_score_ratio": 0.983
     },
@@ -413,6 +563,7 @@
      "hospitals": 907,
      "mae_naive": 159.952,
      "ratio": 0.936,
+     "ratio_to_one_line_rule": 0.745,
      "coverage": 0.831,
      "interval_score_ratio": 0.985
     },
@@ -420,6 +571,7 @@
      "hospitals": 923,
      "mae_naive": 178.193,
      "ratio": 0.966,
+     "ratio_to_one_line_rule": 0.832,
      "coverage": 0.766,
      "interval_score_ratio": 0.993
     },
@@ -427,6 +579,7 @@
      "hospitals": 928,
      "mae_naive": 237.689,
      "ratio": 1.156,
+     "ratio_to_one_line_rule": 1.211,
      "coverage": 0.547,
      "interval_score_ratio": 1.028
     },
@@ -434,6 +587,7 @@
      "hospitals": 934,
      "mae_naive": 234.006,
      "ratio": 0.916,
+     "ratio_to_one_line_rule": 0.979,
      "coverage": 0.678,
      "interval_score_ratio": 0.96
     }
@@ -441,6 +595,11 @@
    "by_pair_of_years": {
     "2015-2016": {
      "ratio": 0.952,
+     "ratio_to_one_line_rule": 0.768,
+     "ratio_to_one_line_rule_ci90": [
+      0.743,
+      0.793
+     ],
      "coverage": 0.882,
      "would_miss_on": [
       "coverage_in_band"
@@ -449,6 +608,11 @@
     },
     "2016-2017": {
      "ratio": 0.958,
+     "ratio_to_one_line_rule": 0.774,
+     "ratio_to_one_line_rule_ci90": [
+      0.748,
+      0.8
+     ],
      "coverage": 0.877,
      "would_miss_on": [
       "coverage_in_band"
@@ -457,6 +621,11 @@
     },
     "2017-2018": {
      "ratio": 0.962,
+     "ratio_to_one_line_rule": 0.806,
+     "ratio_to_one_line_rule_ci90": [
+      0.778,
+      0.834
+     ],
      "coverage": 0.877,
      "would_miss_on": [
       "coverage_in_band"
@@ -465,24 +634,42 @@
     },
     "2018-2019": {
      "ratio": 0.941,
+     "ratio_to_one_line_rule": 0.772,
+     "ratio_to_one_line_rule_ci90": [
+      0.749,
+      0.795
+     ],
      "coverage": 0.85,
      "would_miss_on": [],
      "failing_groups": []
     },
     "2019-2020": {
      "ratio": 0.952,
+     "ratio_to_one_line_rule": 0.79,
+     "ratio_to_one_line_rule_ci90": [
+      0.768,
+      0.812
+     ],
      "coverage": 0.798,
      "would_miss_on": [],
      "failing_groups": []
     },
     "2020-2021": {
      "ratio": 1.075,
+     "ratio_to_one_line_rule": 1.031,
+     "ratio_to_one_line_rule_ci90": [
+      1.008,
+      1.054
+     ],
      "coverage": 0.656,
      "would_miss_on": [
       "beats_naive_by_3pct",
       "beats_naive_beyond_chance",
       "beats_naive_in_every_year",
+      "beats_one_line_rule",
       "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
       "interval_score_beats_naive",
       "no_failing_group"
      ],
@@ -492,31 +679,41 @@
       "state=WI",
       "size=large",
       "ownership=government",
-      "state=NE",
+      "past_swings=larger half",
       "hospital_seen=development",
       "size=middle",
+      "past_swings=smaller half",
       "ownership=nonprofit",
       "size=small"
      ]
     },
     "2021-2022": {
      "ratio": 1.036,
+     "ratio_to_one_line_rule": 1.097,
+     "ratio_to_one_line_rule_ci90": [
+      1.074,
+      1.12
+     ],
      "coverage": 0.613,
      "would_miss_on": [
       "beats_naive_by_3pct",
       "beats_naive_beyond_chance",
       "beats_naive_in_every_year",
+      "beats_one_line_rule",
       "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
       "no_failing_group"
      ],
      "failing_groups": [
       "state=WI",
       "size=large",
       "ownership=nonprofit",
+      "past_swings=larger half",
       "hospital_seen=development",
+      "past_swings=smaller half",
       "ownership=government",
       "size=middle",
-      "size=small",
       "state=TX"
      ]
     }
@@ -525,74 +722,92 @@
   "swing_days": {
    "by_year": {
     "2015": {
-     "hospitals": 814,
-     "mae_naive": 229.716,
-     "ratio": 0.988,
-     "coverage": 0.811,
+     "hospitals": 910,
+     "mae_naive": 219.703,
+     "ratio": 0.986,
+     "ratio_to_one_line_rule": 0.936,
+     "coverage": 0.808,
      "interval_score_ratio": 0.994
     },
     "2016": {
-     "hospitals": 818,
-     "mae_naive": 236.711,
+     "hospitals": 920,
+     "mae_naive": 224.388,
      "ratio": 0.992,
-     "coverage": 0.814,
+     "ratio_to_one_line_rule": 0.905,
+     "coverage": 0.801,
      "interval_score_ratio": 0.998
     },
     "2017": {
-     "hospitals": 817,
-     "mae_naive": 228.217,
-     "ratio": 1.008,
-     "coverage": 0.838,
-     "interval_score_ratio": 0.996
+     "hospitals": 915,
+     "mae_naive": 216.72,
+     "ratio": 1.006,
+     "ratio_to_one_line_rule": 0.896,
+     "coverage": 0.84,
+     "interval_score_ratio": 0.993
     },
     "2018": {
-     "hospitals": 791,
-     "mae_naive": 250.191,
-     "ratio": 0.998,
-     "coverage": 0.826,
-     "interval_score_ratio": 0.996
+     "hospitals": 897,
+     "mae_naive": 235.314,
+     "ratio": 0.997,
+     "ratio_to_one_line_rule": 0.912,
+     "coverage": 0.834,
+     "interval_score_ratio": 0.995
     },
     "2019": {
-     "hospitals": 787,
-     "mae_naive": 245.974,
+     "hospitals": 904,
+     "mae_naive": 230.443,
      "ratio": 0.986,
-     "coverage": 0.82,
-     "interval_score_ratio": 0.994
+     "ratio_to_one_line_rule": 0.87,
+     "coverage": 0.812,
+     "interval_score_ratio": 0.997
     },
     "2020": {
-     "hospitals": 810,
-     "mae_naive": 284.807,
-     "ratio": 0.989,
-     "coverage": 0.747,
+     "hospitals": 923,
+     "mae_naive": 267.698,
+     "ratio": 0.987,
+     "ratio_to_one_line_rule": 0.875,
+     "coverage": 0.738,
      "interval_score_ratio": 0.996
     },
     "2021": {
-     "hospitals": 836,
-     "mae_naive": 262.589,
-     "ratio": 0.987,
-     "coverage": 0.756,
+     "hospitals": 936,
+     "mae_naive": 248.819,
+     "ratio": 0.985,
+     "ratio_to_one_line_rule": 0.854,
+     "coverage": 0.757,
      "interval_score_ratio": 0.991
     },
     "2022": {
-     "hospitals": 846,
-     "mae_naive": 252.025,
+     "hospitals": 942,
+     "mae_naive": 236.762,
      "ratio": 0.993,
-     "coverage": 0.79,
-     "interval_score_ratio": 0.995
+     "ratio_to_one_line_rule": 0.908,
+     "coverage": 0.801,
+     "interval_score_ratio": 0.998
     }
    },
    "by_pair_of_years": {
     "2015-2016": {
-     "ratio": 0.99,
-     "coverage": 0.812,
+     "ratio": 0.989,
+     "ratio_to_one_line_rule": 0.92,
+     "ratio_to_one_line_rule_ci90": [
+      0.895,
+      0.945
+     ],
+     "coverage": 0.804,
      "would_miss_on": [
       "beats_naive_by_3pct"
      ],
      "failing_groups": []
     },
     "2016-2017": {
-     "ratio": 1.0,
-     "coverage": 0.826,
+     "ratio": 0.999,
+     "ratio_to_one_line_rule": 0.9,
+     "ratio_to_one_line_rule_ci90": [
+      0.871,
+      0.93
+     ],
+     "coverage": 0.821,
      "would_miss_on": [
       "beats_naive_by_3pct",
       "beats_naive_beyond_chance",
@@ -601,8 +816,13 @@
      "failing_groups": []
     },
     "2017-2018": {
-     "ratio": 1.003,
-     "coverage": 0.832,
+     "ratio": 1.001,
+     "ratio_to_one_line_rule": 0.904,
+     "ratio_to_one_line_rule_ci90": [
+      0.877,
+      0.931
+     ],
+     "coverage": 0.837,
      "would_miss_on": [
       "beats_naive_by_3pct",
       "beats_naive_beyond_chance",
@@ -612,6 +832,11 @@
     },
     "2018-2019": {
      "ratio": 0.992,
+     "ratio_to_one_line_rule": 0.891,
+     "ratio_to_one_line_rule_ci90": [
+      0.862,
+      0.919
+     ],
      "coverage": 0.823,
      "would_miss_on": [
       "beats_naive_by_3pct",
@@ -620,28 +845,218 @@
      "failing_groups": []
     },
     "2019-2020": {
-     "ratio": 0.988,
-     "coverage": 0.783,
+     "ratio": 0.987,
+     "ratio_to_one_line_rule": 0.873,
+     "ratio_to_one_line_rule_ci90": [
+      0.845,
+      0.9
+     ],
+     "coverage": 0.774,
      "would_miss_on": [
       "beats_naive_by_3pct"
      ],
      "failing_groups": []
     },
     "2020-2021": {
-     "ratio": 0.988,
-     "coverage": 0.752,
+     "ratio": 0.986,
+     "ratio_to_one_line_rule": 0.865,
+     "ratio_to_one_line_rule_ci90": [
+      0.84,
+      0.889
+     ],
+     "coverage": 0.748,
      "would_miss_on": [
-      "beats_naive_by_3pct"
+      "beats_naive_by_3pct",
+      "coverage_in_band"
      ],
      "failing_groups": []
     },
     "2021-2022": {
-     "ratio": 0.99,
-     "coverage": 0.773,
+     "ratio": 0.989,
+     "ratio_to_one_line_rule": 0.88,
+     "ratio_to_one_line_rule_ci90": [
+      0.852,
+      0.908
+     ],
+     "coverage": 0.78,
      "would_miss_on": [
       "beats_naive_by_3pct"
      ],
      "failing_groups": []
+    }
+   }
+  }
+ },
+ "sensitivity": {
+  "pass_rate_when_off_by": {
+   "one_year": {
+    "1": 1.0,
+    "2": 0.995,
+    "3": 0.03,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 0.0
+   },
+   "one_state": {
+    "1": 1.0,
+    "2": 0.99,
+    "3": 0.9,
+    "4": 0.39,
+    "5": 0.02,
+    "6": 0.0
+   }
+  },
+  "fitted_on_earlier_years_only": {
+   "operating_margin": {
+    "2018-2019": {
+     "ratio": 0.925,
+     "coverage": 0.797,
+     "would_miss_on": []
+    },
+    "2019-2020": {
+     "ratio": 0.938,
+     "coverage": 0.696,
+     "would_miss_on": [
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile"
+     ]
+    },
+    "2020-2021": {
+     "ratio": 0.893,
+     "coverage": 0.663,
+     "would_miss_on": [
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
+      "no_failing_group"
+     ]
+    },
+    "2021-2022": {
+     "ratio": 0.853,
+     "coverage": 0.747,
+     "would_miss_on": [
+      "coverage_in_band",
+      "coverage_holds_each_year"
+     ]
+    }
+   },
+   "days_cash_on_hand": {
+    "2018-2019": {
+     "ratio": 1.0,
+     "coverage": 0.718,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance",
+      "beats_naive_in_every_year",
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "no_failing_group"
+     ]
+    },
+    "2019-2020": {
+     "ratio": 0.992,
+     "coverage": 0.603,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_in_every_year",
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
+      "no_failing_group"
+     ]
+    },
+    "2020-2021": {
+     "ratio": 0.969,
+     "coverage": 0.696,
+     "would_miss_on": [
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
+      "no_failing_group"
+     ]
+    },
+    "2021-2022": {
+     "ratio": 0.966,
+     "coverage": 0.797,
+     "would_miss_on": [
+      "beats_one_line_rule"
+     ]
+    }
+   },
+   "acute_days": {
+    "2018-2019": {
+     "ratio": 0.926,
+     "coverage": 0.782,
+     "would_miss_on": []
+    },
+    "2019-2020": {
+     "ratio": 0.94,
+     "coverage": 0.735,
+     "would_miss_on": [
+      "coverage_in_band",
+      "coverage_holds_each_year"
+     ]
+    },
+    "2020-2021": {
+     "ratio": 1.065,
+     "coverage": 0.618,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance",
+      "beats_naive_in_every_year",
+      "beats_one_line_rule",
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
+      "interval_score_beats_naive",
+      "no_failing_group"
+     ]
+    },
+    "2021-2022": {
+     "ratio": 1.027,
+     "coverage": 0.608,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "beats_naive_beyond_chance",
+      "beats_naive_in_every_year",
+      "beats_one_line_rule",
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
+      "no_failing_group"
+     ]
+    }
+   },
+   "swing_days": {
+    "2018-2019": {
+     "ratio": 0.991,
+     "coverage": 0.802,
+     "would_miss_on": [
+      "beats_naive_by_3pct"
+     ]
+    },
+    "2019-2020": {
+     "ratio": 0.988,
+     "coverage": 0.76,
+     "would_miss_on": [
+      "beats_naive_by_3pct"
+     ]
+    },
+    "2020-2021": {
+     "ratio": 0.986,
+     "coverage": 0.74,
+     "would_miss_on": [
+      "beats_naive_by_3pct",
+      "coverage_in_band"
+     ]
+    },
+    "2021-2022": {
+     "ratio": 0.988,
+     "coverage": 0.78,
+     "would_miss_on": [
+      "beats_naive_by_3pct"
+     ]
     }
    }
   }

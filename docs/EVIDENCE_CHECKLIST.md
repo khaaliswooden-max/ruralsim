@@ -22,7 +22,7 @@ engine could not have failed is a failure.
 - [x] Stage 3 · CMS 2552-10 mirror: source, vintage, sha256, defects recorded
 - [x] Stage 3 · hospital engine specified (`specs/hospital_engine_spec.yaml`)
 - [x] Stage 3 · back-test pre-registered, held-out years sealed, bad engine shown to fail
-- [ ] Stage 3 · an independent reviewer has tried to break the pre-registration
+- [x] Stage 3 · an independent reviewer has tried to break the pre-registration: 12 findings, 5 fixed, 7 disclosed or corrected (`validation/backtest/cah_v1/REVIEW.md`)
 - [ ] **STOP** · Khaalis merges the pre-registration before anything is scored
 - [ ] Stage 4 · freeze, run once, publish misses first
 - [ ] Stage 5 · evidence view and hospital scenario view

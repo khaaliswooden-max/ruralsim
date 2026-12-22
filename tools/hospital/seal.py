@@ -10,13 +10,15 @@ from __future__ import annotations
 import hashlib
 import json
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 REG = ROOT / "validation" / "backtest" / "cah_v1"
 UNSEAL = REG / "UNSEAL.json"
 FIRST_DEV_YEAR, LAST_DEV_YEAR = 2011, 2022
 SALT, HELD_OUT_TENTHS = "ruralsim-cah-v1:", 3
-ENGINE_FILES = ("tools/hospital/engine.py", "tools/hospital/params.json", "tools/hospital/score.py",
+FROZEN_FILES = ("validation/backtest/cah_v1/PREREGISTRATION.md", "specs/hospital_engine_spec.yaml",
+                "tools/hospital/engine.py", "tools/hospital/params.json", "tools/hospital/score.py",
                 "tools/hospital/panel.py", "tools/hospital/run_backtest.py", "tools/hospital/seal.py", "tools/mirror_cost_reports.py")
 
 
@@ -36,19 +38,21 @@ def sealed(ccn: str, file_year: int) -> bool:
     return file_year > LAST_DEV_YEAR or held_out(ccn)
 
 
-def engine_hashes() -> dict[str, str]:
+def frozen_hashes() -> dict[str, str]:
     """Line endings are normalised so a Windows checkout hashes the same."""
-    return {f: hashlib.sha256((ROOT / f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() for f in ENGINE_FILES}
+    return {f: hashlib.sha256((ROOT / f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() for f in FROZEN_FILES}
 
 
 def open_seal() -> dict:
-    """The unseal record, if it exists and names exactly the engine now on disk."""
+    """The unseal record, if it exists, names the merge that approved it, and matches every frozen file on disk."""
     if not UNSEAL.exists():
         raise SealedError(f"{UNSEAL.relative_to(ROOT)} does not exist: the back-test is registered, not run")
     u = json.loads(UNSEAL.read_text())
-    changed = [f for f, h in engine_hashes().items() if u.get("engine_sha256", {}).get(f) != h]
+    if not re.fullmatch("[0-9a-f]{40}", str(u.get("merge_commit", ""))):
+        raise SealedError("the unseal record names no merge commit for the pre-registration")
+    changed = [f for f, h in frozen_hashes().items() if u.get("sha256", {}).get(f) != h]
     if changed:
-        raise SealedError(f"engine files differ from the frozen ones: {', '.join(changed)}")
+        raise SealedError(f"files differ from the frozen ones: {', '.join(changed)}")
     return u
 
 

@@ -177,11 +177,9 @@
   "depreciation": "A700003 00300 00900",
   "beds": "S300001 01400 00200",
   "acute_days": "S300001 00100 00800",
-  "acute_days_medicare": "S300001 00100 00600",
   "swing_snf_days": "S300001 00500 00800",
   "swing_nf_days": "S300001 00600 00800",
   "nursery_days": "S300001 01300 00800",
-  "discharges": "S300001 01400 01500",
   "labor_delivery_cost": "A000000 05200 00700",
   "salaries": "A000000 20000 00100"
  }

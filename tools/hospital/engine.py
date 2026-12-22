@@ -106,11 +106,13 @@ def fit(f: pd.DataFrame) -> dict:
 
 
 def forecast(W: dict, ch: str, origin: int, params: dict) -> pd.DataFrame:
-    """Engine and naive forecasts for origin + 1, with 80% intervals."""
+    """Engine, naive and one-line-rule forecasts for origin + 1. The rule is half last year, half the 5-year mean, unfitted."""
     P = params["channels"][ch]
     x, y, moves = features(W, ch, origin)
     lo, hi = panel.CLIP.get(ch, (0.0, np.inf))
-    out = pd.DataFrame({"naive": y, "engine": (y + x @ pd.Series(P["b"])[list(x.columns)]).clip(lo, hi)})
+    own = W[ch].loc[y.index, [c for c in W[ch].columns if origin - 5 < c <= origin]].mean(axis=1)
+    out = pd.DataFrame({"naive": y, "simple": .5 * y + .5 * own, "engine": (y + x @ pd.Series(P["b"])[list(x.columns)]).clip(lo, hi)})
+    out["moves"] = moves
     for m in ("engine", "naive"):
         s = scale(y, moves, P[m]["scale"])
         out[f"{m}_lo"], out[f"{m}_hi"] = (out[m] + P[m]["q10"] * s).clip(lo, hi), (out[m] + P[m]["q90"] * s).clip(lo, hi)
