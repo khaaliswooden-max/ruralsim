@@ -15,7 +15,7 @@
   --dim: #56636b;        /* secondary lettering, 5.6:1 on the sheet */
   --contour: #8f5427;    /* index contour brown: county outlines */
   --water: #255d8c;      /* hydrography blue: links and actions */
-  --met: #3f6a3a;        /* vegetation green: criterion met */
+  --met: #386033;        /* vegetation green: criterion met */
   --miss: #a3361f;       /* criterion not met, protection broken */
   --flag: #7a5200;       /* open question, needs a look */
   --card: #ffffff;       /* tables, inputs and figures sit on this */
@@ -153,7 +153,7 @@ a.kpi:hover { background: var(--sheet-2); }
 /* printing a view for a meeting: drop the chrome, keep the data and the disclosure */
 @media print {
   :root { --sheet: #fff; --sheet-2: #eef0ec; --rule: #c2c9bc; --ink: #1b252e; --dim: #56636b; --contour: #8f5427; --water: #255d8c;
-          --met: #3f6a3a; --miss: #a3361f; --flag: #7a5200; --card: #fff; --hover: transparent;
+          --met: #386033; --miss: #a3361f; --flag: #7a5200; --card: #fff; --hover: transparent;
           --s0: #edf0e9; --s1: #84b9f3; --s2: #519ced; --s3: #257de0; --s4: #1b64be; --s5: #0e3d7e; }
   .bar .mark img { filter: none; }
   html, .grid, .kpis { background: #fff; }

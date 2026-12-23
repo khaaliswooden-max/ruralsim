@@ -18,6 +18,8 @@
       border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; min-height: 40px; }
   .controls input[type=search] { min-width: 240px; }
   .controls input[type=number] { width: 9.5em; }
+  .controls input[aria-invalid] { border-color: var(--miss); outline: 1px solid var(--miss); }
+  .tbtn:disabled { opacity: .5; cursor: not-allowed; }
   .controls .count { margin-left: auto; color: var(--dim); padding-bottom: 9px; }
   .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 4px; background: var(--card); }
   .tablewrap.scroll { max-height: min(70vh, 860px); overflow: auto; }
@@ -83,7 +85,7 @@
 </div>
 
 <script type="module">
-import { esc, urlState, copyLinkButton, downloadCSV } from '/app.js';
+import { esc, urlState, copyLinkButton, downloadCSV, countyKey, countyRank } from '/app.js';
 import { screen, box, unitBounds, siteYear, wires } from '/screen-calc.js';
 
 const $ = id => document.getElementById(id);
@@ -130,16 +132,28 @@ function inputForm(withCap = true) {
     ${withCap ? `<label>Grid capital for the wires block ($M)<input type="number" id="cap" min="0" step="any" value="${S.cap}"></label>` : ''}
   </form>`;
 }
+// What an input accepts, in words, from its own min, max and step.
+const rule = el => {
+  const n = v => Number(v).toLocaleString('en-US'), name = el.closest('label').firstChild.textContent.trim();
+  return `${name}: enter ${el.step === '1' ? 'a whole number' : 'a number'} ${el.max ? `from ${n(el.min)} to ${n(el.max)}` : `of ${n(el.min)} or more`}.`;
+};
+// The figures always belong to the inputs on the page: while any input is out of range, typed or arriving in a link,
+// the old figures come down, the page says which input and what it accepts, and copy, print and CSV wait (D-218).
 function bindInputs(render) {
-  for (const k of ['mw', 'inv', 'yrs', 'ab', 'aby', 'cap']) {
-    const el = $(k); if (!el) continue;
-    el.addEventListener('input', () => {
-      const v = Number(el.value);
-      if (el.value !== '' && !el.checkValidity()) return;
-      S[k] = el.value === '' ? (k === 'inv' ? 0 : DEF[k]) : v;
-      save(S); render();
-    });
-  }
+  const els = ['mw', 'inv', 'yrs', 'ab', 'aby', 'cap'].map($).filter(Boolean);
+  const check = () => {
+    const bad = els.filter(el => !el.checkValidity());
+    els.forEach(el => bad.includes(el) ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid'));
+    view.querySelectorAll('.acts button').forEach(b => { b.disabled = bad.length > 0; });
+    if (bad.length) {
+      $('out').innerHTML = `<div class="err" role="alert">No figures shown. ${bad.map(el => esc(rule(el))).join(' ')}</div>`;
+      return;
+    }
+    for (const el of els) S[el.id] = el.value === '' ? (el.id === 'inv' ? 0 : DEF[el.id]) : Number(el.value);
+    save(S); render();
+  };
+  els.forEach(el => el.addEventListener('input', check));
+  check();
 }
 
 // ---------------- list ----------------
@@ -172,11 +186,11 @@ async function list() {
       <tbody id="rows"></tbody></table></div>`;
   copyLinkButton($('copylink'));
   const picked = new Set(S.pick ? S.pick.split(',').filter(f => /^48\d{3}$/.test(f)).slice(0, 3) : []);
-  const rowCache = new Map();
+  const rowCache = new Map(), keys = new Map(), keyOf = c => keys.get(c) ?? keys.set(c, countyKey(c.name, 'TX', c.fips5)).get(c);
   const shown = () => {
-    const q = $('q').value.trim().toLowerCase(), r = $('rucc').value;
+    const q = $('q').value.trim(), r = $('rucc').value;
     const desc = ['pop', 'units', 'site_lo', 'ch312', 'ch313', 'ch380_381', 'jeti', 'utilities'].includes(S.sort);
-    return d.counties.filter(c => (!r || String(c.rucc) === r) && (!q || `${c.name} ${c.fips5}`.toLowerCase().includes(q)))
+    return d.counties.filter(c => (!r || String(c.rucc) === r) && (!q || countyRank(q, keyOf(c)) >= 0))
       .sort((a, b) => S.sort === 'name' ? a.name.localeCompare(b.name) : (desc ? (b[S.sort] ?? -1) - (a[S.sort] ?? -1) : (a[S.sort] ?? 0) - (b[S.sort] ?? 0)));
   };
   const render = () => {
@@ -279,7 +293,6 @@ async function county(f) {
     last.units.map(u => [d.fips5, d.name, u.name, u.type, u.rate, S.mw, S.inv > 0 ? S.inv * 1e6 : '', S.yrs, S.ab / 100, Math.min(S.aby, S.yrs),
       u.revenue.low.toFixed(2), u.revenue.high.toFixed(2), u.precedent?.low.toFixed(2) ?? '', u.precedent?.high.toFixed(2) ?? '',
       u.jeti?.low.toFixed(2) ?? '', u.jeti?.high.toFixed(2) ?? '', 'SPECULATIVE'])));
-  render();
 }
 
 // ---------------- side by side ----------------
@@ -308,7 +321,6 @@ async function compare(fs) {
       </tbody></table></div>`;
   };
   bindInputs(render);
-  render();
 }
 
 const cmp = (S.cmp || '').split(',').filter(f => /^48\d{3}$/.test(f)).slice(0, 3);

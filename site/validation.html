@@ -87,13 +87,13 @@
   </footer>
 </div>
 <script type="module">
-import { getJSON, esc, urlState, copyLinkButton } from '/app.js';
+import { getJSON, esc, urlState, copyLinkButton, countyKey, countyRank } from '/app.js';
 const $ = id => document.getElementById(id);
 const data = (await getJSON('validation')) ?? { universe: 3144, counties: [] };
 const [S, save] = urlState({ q: '', status: '' });
 $('q').value = S.q; $('status').value = S.status;
 copyLinkButton($('copylink'));
-const rows = data.counties.map(c => ({ ...c, state_: c.fail ? 'fail' : c.flag ? 'flag' : 'clean' }));
+const rows = data.counties.map(c => ({ ...c, key: countyKey(c.name, c.state, c.fips5), state_: c.fail ? 'fail' : c.flag ? 'flag' : 'clean' }));
 
 const n = k => rows.filter(r => r.state_ === k).length;
 const pct = (a, b) => b ? `${(100 * a / b).toFixed(a && a / b < 0.01 ? 2 : 1)}%` : '0%';
@@ -109,9 +109,9 @@ const issue = i => `<li>${esc(i.check)}: ${esc(i.world)} vs ${esc(i.dataset ?? '
   (i.note ? `<br><span class="why">${esc(i.note)}</span>` : '') + '</li>';
 
 function render() {
-  const q = $('q').value.trim().toLowerCase(), st = $('status').value;
+  const q = $('q').value.trim(), st = $('status').value;
   const list = rows.filter(r => (!st || r.state_ === st) &&
-    (!q || `${r.name} ${r.state} ${r.fips5}`.toLowerCase().includes(q)));
+    (!q || countyRank(q, r.key) >= 0));
   save({ q: $('q').value.trim(), status: st });
   $('count').textContent = `${list.length.toLocaleString()} shown`;
   $('rows').innerHTML = list.map(r => `<tr>

@@ -78,7 +78,7 @@
 
   <div class="pagehead">
     <h1>Experiments</h1>
-    <p>Each idea ran 20 times on a different set of 2,000 simulated households in one pilot county. The success line for each was written down before it ran. An idea clears the bar only if the middle 90% of its runs lands past that line and none of the six protections for residents is broken.</p>
+    <p>Each idea ran 20 times on a different set of 2,000 simulated households in one pilot county. The success line for each was written down before it ran. An idea clears the bar only if the middle 90% of its runs lands past that line and none of the six protections for residents is broken. A protection the model cannot test is not counted as broken, so the table says how many were not tested.</p>
     <p>Every result here is graded SPECULATIVE: simplified engines, assumed equipment numbers. Nothing here is a finding. Ideas that fell short are listed first.</p>
     <p class="small" id="withdrawn" hidden></p>
     <div class="key">
@@ -98,7 +98,7 @@
     </div>
     <div class="gridwrap">
       <table class="grid">
-        <thead><tr><th scope="col">Result</th><th scope="col">Idea</th><th scope="col">County</th><th scope="col">Measure</th><th scope="col" class="n">Average</th><th scope="col" class="n">Middle 90%</th><th scope="col" class="n">Success line</th><th scope="col" class="n">Protections broken</th></tr></thead>
+        <thead><tr><th scope="col">Result</th><th scope="col">Idea</th><th scope="col">County</th><th scope="col">Measure</th><th scope="col" class="n">Average</th><th scope="col" class="n">Middle 90%</th><th scope="col" class="n">Success line</th><th scope="col" class="n">Protections for residents</th></tr></thead>
         <tbody id="idx"></tbody>
       </table>
     </div>
@@ -161,7 +161,7 @@ function why(e) {
   const [a, b] = e.interval90;
   const range = a === b ? `Every run landed at ${r(a)}${e.unit}`
                         : `The middle 90% of runs fell between ${r(a)}${e.unit} and ${r(b)}${e.unit}`;
-  if (e.verdict === 'met') return `${range}, ${a === b ? 'past' : 'entirely past'} the success line. ${held(e)}`;
+  if (e.verdict === 'met') return `${range}, ${a === b ? 'past' : 'entirely past'} the success line. ${held(e)}${e.premise && !e.premise.held ? ` ${e.premise.note}` : ''}`;
   const parts = [];
   if (!e.criterion_cleared) parts.push(`${range}, which does not clear the success line`);
   if (failed.length) parts.push(`${e.criterion_cleared ? range + ', but ' : ''}it broke ${failed.length > 1 ? 'these protections' : 'this protection'} for residents: ${failed.join('; ')}`);
@@ -208,16 +208,17 @@ try {
 // index table and verdict filter (kept in the URL as ?show=)
 const vLabel = { met: 'Cleared the bar', not_met: 'Fell short', conditional: 'Conditional' };
 document.getElementById('idx').innerHTML = exps.map(e => {
-  const cond = e.verdict === 'conditional', broken = e.constraints.filter(c => c.passed === false).length;
+  const cond = e.verdict === 'conditional', broken = e.constraints.filter(c => c.passed === false).length,
+    skipped = e.constraints.filter(c => c.passed === null).length;
   return `<tr data-v="${e.verdict}">
     <td><span class="tag ${e.verdict}">${vLabel[e.verdict]}</span></td>
-    <td><a href="#${e.id}">${esc(e.title)}</a></td>
+    <td><a href="#${e.id}">${esc(e.title)}</a>${e.premise && !e.premise.held ? `<div class="small">${esc(e.premise.short)}</div>` : ''}</td>
     <td>${esc(e.county.split(',')[0].replace(' County', ''))}</td>
     <td>${cond ? '<span class="dim">No pass or fail</span>' : esc(e.label)}</td>
     <td class="n">${cond ? '' : r(e.mean, 2) + e.unit}</td>
     <td class="n">${cond ? '' : `${r(e.interval90[0])} to ${r(e.interval90[1])}${e.unit}`}</td>
     <td class="n">${cond ? '' : `${e.op === '<=' ? '≤' : '≥'} ${e.threshold}${e.unit}`}</td>
-    <td class="n">${cond ? '' : broken ? `<span style="color:var(--miss)">${broken}</span>` : '0'}</td></tr>`;
+    <td class="n">${cond ? '' : `${broken ? `<span style="color:var(--miss)">${broken} broken</span>` : '0 broken'}, ${skipped} not tested`}</td></tr>`;
 }).join('');
 const [S, save] = urlState({ show: '' });
 const filt = document.querySelectorAll('.filters button');

@@ -1,0 +1,88 @@
+"""The site's county search and result wording (D-218)."""
+import csv
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tools import build_site
+
+ROOT = Path(__file__).resolve().parents[1]
+NODE = shutil.which("node")
+
+
+def counties():
+    with open(ROOT / "national" / "tier_a_county_stats.csv") as fh:
+        return [[r["fips5"], r["county_name"], r["state_abbr"], float(r["pop_2024_estimate"] or 0)] for r in csv.DictReader(fh)]
+
+
+def search(queries, state_alone):
+    """{query: [fips, best first]} from the function every search box on the site uses."""
+    code = ("import { countyKey, countyRank } from './site/app.js';\n"
+            "import { readFileSync } from 'node:fs';\n"
+            "const P = JSON.parse(readFileSync(0)); const K = P.rows.map(r => [countyKey(r[1], r[2], r[0]), r]);\n"
+            "console.log(JSON.stringify(Object.fromEntries(P.queries.map(q => [q, K.map(([k, r]) => [countyRank(q, k, P.alone), r])\n"
+            "  .filter(([n]) => n >= 0).sort(([a, x], [b, y]) => a - b || y[3] - x[3]).map(([, r]) => r[0])]))));\n")
+    r = subprocess.run([NODE, "--input-type=module", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True,
+                       input=json.dumps({"rows": counties(), "queries": queries, "alone": state_alone}))
+    return json.loads(r.stdout)
+
+
+TYPED = {  # the first five are the site check's failures
+    "hill county, tx": "48217", "hill tx": "48217", "hill texas": "48217", "st louis": "29189", "dona ana": "35013",
+    "Hill County, Texas": "48217", "Doña Ana, NM": "35013", "saint louis city": "29510", "St. Louis, MN": "27137",
+    "prince georges": "24033", "obrien": "19141", "miami dade fl": "12086", "48217": "48217", "los ang": "06037",
+    "dona ana new mexico": "35013", "ste genevieve": "29186"}
+
+
+@pytest.mark.skipif(NODE is None, reason="node not installed")
+@pytest.mark.parametrize("state_alone", [True, False])
+def test_search_finds_what_people_type(state_alone):
+    got = search(list(TYPED), state_alone)
+    assert {q: f[:1] for q, f in got.items()} == {q: [f] for q, f in TYPED.items()}
+
+
+@pytest.mark.skipif(NODE is None, reason="node not installed")
+def test_a_state_alone_matches_only_where_asked():
+    states = {f: s for f, _, s, _ in counties()}
+    table = search(["texas", "texas county", "zzz", ""], False)
+    assert {states[f] for f in table["texas"]} == {"MO", "OK"} == {states[f] for f in table["texas county"]}
+    assert table["zzz"] == [] and len(table[""]) == 3144
+    jump = search(["tx"], True)["tx"]
+    assert sum(states[f] == "TX" for f in jump) == 254
+
+
+def test_no_name_that_worked_before_is_lost():
+    """Every county is still found by its full name, as the old search did."""
+    if NODE is None:
+        pytest.skip("node not installed")
+    rows = counties()[::25]
+    got = search([r[1] for r in rows], False)
+    assert all(r[0] in got[r[1]] for r in rows)
+
+
+def experiments():
+    dirs = build_site.county_dirs()
+    return {e["id"]: e for e in build_site.build_experiments(build_site.build_pilots(dirs))}
+
+
+def test_the_drone_premise_is_reported_and_the_verdict_is_untouched():
+    e = experiments()["EXP-0006"]
+    assert "road baseline of under 40 percent" in e["hypothesis"]
+    assert e["verdict"] == "met" and e["premise"]["held"] is False
+    assert f"{e['baseline_mean']:.1f}%" in e["premise"]["note"]
+    assert [k for k, v in experiments().items() if "premise" in v] == ["EXP-0006"]
+
+
+def test_pages_say_how_many_protections_were_not_tested():
+    met = [e for e in experiments().values() if e["verdict"] == "met"]
+    assert met and all(any(c["passed"] is None for c in e["constraints"]) for e in met)
+    assert "resident protections were not tested" in (ROOT / "site/index.html").read_text()
+    assert "not tested`" in (ROOT / "site/experiments.html").read_text()
+
+
+def test_unknown_address_page_is_not_listed_or_indexed():
+    html = (ROOT / "site/404.html").read_text()
+    assert 'content="noindex"' in html and 'href="/"' in html and "canonical" not in html

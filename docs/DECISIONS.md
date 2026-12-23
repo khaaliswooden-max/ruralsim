@@ -1013,6 +1013,17 @@ Upload speed was a random number between 0.5 and 25 Mbps for every household. Th
 
 *Invalidated by:* a county build that caps its own terrain grid, which would make these lines unnecessary.
 
+## D-218 (2026-12-23, site) — A result says what it did not test, the screen never shows figures for another input, and search takes what people type
+From the December 22 site check, items 4 to 7 and five smaller ones.
+- **Untested protections.** The Overview headline now says how many of the six resident protections were not tested on the ideas that cleared the bar, and the Experiments table shows "0 broken, 5 not tested" instead of "0". D-140 recorded this in the ledger; only the detail text said it.
+- **A half-wrong hypothesis is said to be half wrong.** EXP-0006 assumed roads reach under 40% of homes in 30 minutes; they reach 71.6%. The registered success line does not test that half, so the verdict stays "Cleared the bar", and both tables and the card now say the baseline was wrong. No criterion, verdict or ledger record changed.
+- **Texas screen.** While any input is out of range, typed or arriving in a link, the old figures come down, the page says which input and what it accepts, and copy, print and CSV wait. Before, 6,000 MW left the last valid figures up, and a link with mw=6000 was computed past the 5,000 limit.
+- **County search.** Commas, periods and apostrophes are ignored, accents match plain letters, "Saint" matches "St.", and a state can be a code or a name. One matcher (`countyRank` in `site/app.js`) serves the jump box, the County table, Validation and the Texas screen. In the County table a state name alone does not match, because the state menu does that.
+- **Smaller.** Both Thurston hospitals are listed; pilot checks read "8 of 9 passed", leaving out the four that are information only; population change is labelled as counted from the 2020 census; the green label is darkened to at least 4.6 to 1; an unknown address gets a page with a way back.
+- **Not here.** Map titles, the Hawaiian Home Lands label and the phone card overlap live in the county viewers, so they need a repack of the published maps. Security headers need a decision on who may embed the site.
+
+*Invalidated by:* a model that tests one of the untested protections; a change to an input limit on `/screen`.
+
 ## D-219 (2026-12-23, evidence) — Hospital back-test v2 registered: must beat every simple rule, on fiscal 2025 and 2026, in two looks; not run
 - **Two claims.** Operating margin: an engine that reads money flows, balance sheet, payers and volume beats last year's value, the one-line rule and a state rule. Acute days: they fall about 4% a year, the one sentence v1's pass came down to. `validation/backtest/cah_v2/PREREGISTRATION.md`.
 - **No v2 for days cash or swing-bed days.** On fiscal 2011 to 2024 nothing beat last year's value reliably. RuralSim keeps showing last year's value.
