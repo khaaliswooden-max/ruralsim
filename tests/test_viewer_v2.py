@@ -1,6 +1,8 @@
 """Progressive viewer and shared three.js (D-500 fixes 2 and 3): template, upgrade and gzip paths."""
 import pathlib, sys
 
+import pytest
+
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
 import build_site as bs  # noqa: E402
@@ -174,6 +176,29 @@ def test_camera_reaches_the_opening_distance_and_published_viewers_get_the_line_
     e, s3 = {"fips5": "02185", "dir": "x"}, S3(out)
     assert repack_viewers.one(s3, "b", e, False)[1] == "repacked" and s3.put == fixed
     assert repack_viewers.one(S3(fixed), "b", e, False)[1] == "current"
+
+
+def test_oversized_terrain_is_thinned_and_published_viewers_get_the_lines_in_place():
+    # D-217: Bethel AK has 28.7 million terrain points; the next largest, Nome, has 17.6 million and is left alone
+    import json, shutil, subprocess
+    assert TPL.count(bs.GRID_LINE + bs.THIN_LINES) == 1
+    three = bs.SITE_URL + bs.SHARED_VENDOR
+    now, _ = bs.upgrade_viewer(PILOT, three_base=three)
+    out = now.replace(bs.THIN_LINES, "")                 # a v9 viewer published before D-217
+    assert bs.needs_thin_lines(out)
+    assert bs.upgrade_viewer(out, three_base=three) == (now, "upgraded")
+    assert bs.upgrade_viewer(now, three_base=three) == (now, "current")
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    js = """const run = (R, C) => { let buf = new Float32Array(R * C).map((_, i) => Math.floor(i / C) * 10000 + i % C).buffer;
+      let tm = {shape: [R, C], enu_x: Array.from({length: C}, (_, i) => i * 90), enu_y: Array.from({length: R}, (_, i) => -i * 180)};
+      THIN
+      const g = new Float32Array(buf), [h, w] = tm.shape;
+      return [h, w, g.length, tm.enu_x[1], tm.enu_y[1], g[0], g[1], g[w], g[h * w - 1]]; };
+    console.log(JSON.stringify([run(3000, 9001), run(4, 5)]))""".replace("THIN", bs.THIN_LINES)
+    big, small = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert big == [1500, 4501, 1500 * 4501, 180, -360, 0, 2, 20000, 2998 * 10000 + 9000]     # the last kept point
+    assert small == [4, 5, 20, 90, -180, 0, 1, 10000, 30004]
 
 
 def test_v7_five_views_change_presets_not_facts():

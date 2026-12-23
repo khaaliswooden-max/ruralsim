@@ -1003,3 +1003,12 @@ Upload speed was a random number between 0.5 and 25 Mbps for every household. Th
 - **Limit.** Only the map changes. Nothing that reads the snapshot's 2021 file was recomputed.
 
 *Invalidated by:* a newer national raster in R2 (change `CDL_YEAR` and run it again).
+
+## D-217 (2026-12-23, viewer) — A terrain grid over 20 million points is thinned as it loads
+- **Fault.** Bethel Census Area AK has 28.7 million terrain points (2,353 by 12,216). The mesh code lists six numbers per point in one array, more than a browser allows, so terrain failed and took every layer draped on it along. The D-215 blank map had hidden this.
+- **Scope.** The grid size of all 3,144 published counties was read. Bethel is the only one over the limit; the next largest is Nome AK at 17.6 million, which draws.
+- **Fix.** Over 20 million points, the viewer keeps every k-th row and column, for both the mesh and the heights the layers are draped on. Bethel keeps 7.2 million, spaced about 180 by 370 m instead of 90 by 185 m. No other county changes.
+- **In place, no version bump,** as in D-215: `upgrade_viewer` adds the lines. Only Bethel needs a repack; elsewhere the lines do nothing.
+- **Limit.** The download stays at 42.6 MB and the map still needs about 1.1 GB of memory before rivers, roads and buildings load, so a phone may not open it. A real phone was not tested. Rebuilding the county on a coarser grid would fix that.
+
+*Invalidated by:* a county build that caps its own terrain grid, which would make these lines unnecessary.
