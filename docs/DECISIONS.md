@@ -1004,7 +1004,16 @@ Upload speed was a random number between 0.5 and 25 Mbps for every household. Th
 
 *Invalidated by:* a newer national raster in R2 (change `CDL_YEAR` and run it again).
 
-## D-217 (2026-12-23, site) — A result says what it did not test, the screen never shows figures for another input, and search takes what people type
+## D-217 (2026-12-23, viewer) — A terrain grid over 20 million points is thinned as it loads
+- **Fault.** Bethel Census Area AK has 28.7 million terrain points (2,353 by 12,216). The mesh code lists six numbers per point in one array, more than a browser allows, so terrain failed and took every layer draped on it along. The D-215 blank map had hidden this.
+- **Scope.** The grid size of all 3,144 published counties was read. Bethel is the only one over the limit; the next largest is Nome AK at 17.6 million, which draws.
+- **Fix.** Over 20 million points, the viewer keeps every k-th row and column, for both the mesh and the heights the layers are draped on. Bethel keeps 7.2 million, spaced about 180 by 370 m instead of 90 by 185 m. No other county changes.
+- **In place, no version bump,** as in D-215: `upgrade_viewer` adds the lines. Only Bethel needs a repack; elsewhere the lines do nothing.
+- **Limit.** The download stays at 42.6 MB and the map still needs about 1.1 GB of memory before rivers, roads and buildings load, so a phone may not open it. A real phone was not tested. Rebuilding the county on a coarser grid would fix that.
+
+*Invalidated by:* a county build that caps its own terrain grid, which would make these lines unnecessary.
+
+## D-218 (2026-12-23, site) — A result says what it did not test, the screen never shows figures for another input, and search takes what people type
 From the December 22 site check, items 4 to 7 and five smaller ones.
 - **Untested protections.** The Overview headline now says how many of the six resident protections were not tested on the ideas that cleared the bar, and the Experiments table shows "0 broken, 5 not tested" instead of "0". D-140 recorded this in the ledger; only the detail text said it.
 - **A half-wrong hypothesis is said to be half wrong.** EXP-0006 assumed roads reach under 40% of homes in 30 minutes; they reach 71.6%. The registered success line does not test that half, so the verdict stays "Cleared the bar", and both tables and the card now say the baseline was wrong. No criterion, verdict or ledger record changed.
@@ -1014,3 +1023,16 @@ From the December 22 site check, items 4 to 7 and five smaller ones.
 - **Not here.** Map titles, the Hawaiian Home Lands label and the phone card overlap live in the county viewers, so they need a repack of the published maps. Security headers need a decision on who may embed the site.
 
 *Invalidated by:* a model that tests one of the untested protections; a change to an input limit on `/screen`.
+
+## D-219 (2026-12-23, evidence) — Hospital back-test v2 registered: must beat every simple rule, on fiscal 2025 and 2026, in two looks; not run
+- **Two claims.** Operating margin: an engine that reads money flows, balance sheet, payers and volume beats last year's value, the one-line rule and a state rule. Acute days: they fall about 4% a year, the one sentence v1's pass came down to. `validation/backtest/cah_v2/PREREGISTRATION.md`.
+- **No v2 for days cash or swing-bed days.** On fiscal 2011 to 2024 nothing beat last year's value reliably. RuralSim keeps showing last year's value.
+- **Held out: fiscal 2025 and 2026, every hospital.** No unseen hospitals are left. v1's own reader no longer refuses 2025, so v2 has its own seal, and CI checks that nothing new calls v1's.
+- **The 2025 forecasts are committed now** (`FORECASTS_FY2025.csv`, 2,662 rows) and will be scored as they stand.
+- **Two looks.** The first, on 2025, can say MISS or OPEN, never PASS. The second, on both years, applies nine tests to margin and eight to acute days.
+- **Ranges are for ordinary years.** Pandemic years are left out of their calibration. A new shock to every hospital will show as a MISS.
+- **Data.** `data/hospital/cah_panel_v2.csv`: every Critical Access Hospital, fiscal 2011 to 2024, from the files v1 scored. Counts of 1 to 10 are blank; payer shares are rounded.
+- **Expectation:** margin most likely misses (one of six past pairs would pass); acute days is close to even (two of six). A margin pass would be worth about a tenth of a point.
+- **Reviewed before registration** by an agent that had not written it: twelve findings, all answered (`REVIEW.md`).
+
+*Invalidated by:* a finding that a fiscal 2025 or later report was read before its look; a CMS form change that moves the lines used.

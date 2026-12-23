@@ -26,6 +26,10 @@ engine could not have failed is a failure.
 - [x] **STOP** · Khaalis merges the pre-registration before anything is scored
 - [x] Stage 4 · frozen, run once, misses published first: three miss, one passes thinly (D-213, `validation/backtest/cah_v1/RESULTS_2026-12-22.md`)
 - [x] Stage 5 · evidence view and hospital scenario view, worst-off tenth first (D-214, `/evidence`)
+- [x] Hospital back-test v2 · pre-registered on fiscal 2025 and 2026, new seal, 2025 forecasts committed (D-219, `validation/backtest/cah_v2`)
+- [ ] **STOP** · Khaalis merges the v2 pre-registration before anything is scored
+- [ ] Hospital back-test v2 · first look, when fiscal 2025 is complete (about spring 2027)
+- [ ] Hospital back-test v2 · second look, when fiscal 2026 is complete (about spring 2028)
 
 ## Before and after
 

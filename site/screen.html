@@ -138,7 +138,7 @@ const rule = el => {
   return `${name}: enter ${el.step === '1' ? 'a whole number' : 'a number'} ${el.max ? `from ${n(el.min)} to ${n(el.max)}` : `of ${n(el.min)} or more`}.`;
 };
 // The figures always belong to the inputs on the page: while any input is out of range, typed or arriving in a link,
-// the old figures come down, the page says which input and what it accepts, and copy, print and CSV wait (D-217).
+// the old figures come down, the page says which input and what it accepts, and copy, print and CSV wait (D-218).
 function bindInputs(render) {
   const els = ['mw', 'inv', 'yrs', 'ab', 'aby', 'cap'].map($).filter(Boolean);
   const check = () => {
