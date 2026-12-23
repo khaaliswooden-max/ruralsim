@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cost-report rows for hospital back-test v2: every Critical Access Hospital, FY2011 to FY2024 (D-217).
+"""Cost-report rows for hospital back-test v2: every Critical Access Hospital, FY2011 to FY2024 (D-219).
 
     python3 tools/hospital/v2/data.py --cache DIR   # writes data/hospital/cah_panel_v2.csv from the files v1 downloaded
 

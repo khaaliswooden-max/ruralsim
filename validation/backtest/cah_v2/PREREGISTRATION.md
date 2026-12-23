@@ -1,6 +1,6 @@
 # Hospital back-test v2 pre-registration: does anything beat one line of arithmetic?
 
-Version 1.0 · registered 2026-12-23 · decision **D-217**
+Version 1.0 · registered 2026-12-23 · decision **D-219**
 Status: **registered, not run.** Nothing below may run until Khaalis merges this pull request. The first look cannot happen before the
 fiscal 2025 reports are in, about spring 2027. The final verdict needs fiscal 2026, about spring 2028.
 

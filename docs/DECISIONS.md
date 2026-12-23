@@ -1004,7 +1004,7 @@ Upload speed was a random number between 0.5 and 25 Mbps for every household. Th
 
 *Invalidated by:* a newer national raster in R2 (change `CDL_YEAR` and run it again).
 
-## D-217 (2026-12-23, evidence) — Hospital back-test v2 registered: must beat every simple rule, on fiscal 2025 and 2026, in two looks; not run
+## D-219 (2026-12-23, evidence) — Hospital back-test v2 registered: must beat every simple rule, on fiscal 2025 and 2026, in two looks; not run
 - **Two claims.** Operating margin: an engine that reads money flows, balance sheet, payers and volume beats last year's value, the one-line rule and a state rule. Acute days: they fall about 4% a year, the one sentence v1's pass came down to. `validation/backtest/cah_v2/PREREGISTRATION.md`.
 - **No v2 for days cash or swing-bed days.** On fiscal 2011 to 2024 nothing beat last year's value reliably. RuralSim keeps showing last year's value.
 - **Held out: fiscal 2025 and 2026, every hospital.** No unseen hospitals are left. v1's own reader no longer refuses 2025, so v2 has its own seal, and CI checks that nothing new calls v1's.

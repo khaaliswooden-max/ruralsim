@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hospital forecasts v2: next year's operating margin, and the 4% yearly fall in acute days (D-217).
+"""Hospital forecasts v2: next year's operating margin, and the 4% yearly fall in acute days (D-219).
 
     python3 tools/hospital/v2/engine.py --fit    # refit params.json, then rewrite FORECASTS_FY2025.csv
 

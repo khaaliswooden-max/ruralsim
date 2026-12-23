@@ -1,4 +1,4 @@
-"""What hospital back-test v2 may not see before its looks (D-217): any cost report beginning in FY2025 or later.
+"""What hospital back-test v2 may not see before its looks (D-219): any cost report beginning in FY2025 or later.
 
 v1's seal was opened by its own run, so it no longer stops anyone reading FY2025. This one does. The mirror may
 hash a sealed file as bytes and, for `--check` only, read the filing list (dates and status, no figures).
