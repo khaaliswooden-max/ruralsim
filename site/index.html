@@ -124,11 +124,14 @@ const valBy = Object.fromEntries((val?.counties || []).map(c => [c.fips5, c]));
 // headline figures, each a link to the page that explains it
 const g = { met: 0, not_met: 0, conditional: 0 };
 exps.forEach(e => g[e.verdict]++);
+const untested = exps.filter(e => e.verdict === 'met').map(e => e.constraints.filter(c => c.passed === null).length);
+const [uLo, uHi] = [Math.min(...untested), Math.max(...untested)], nProt = exps[0]?.constraints.length;
+const caveat = uHi > 0 ? `, but ${uLo === uHi ? uHi : `${uLo} to ${uHi}`} of ${nProt} resident protections were not tested on ${g.met > 1 ? 'each' : 'it'}` : '';
 const built = val?.counties?.length ?? 0, flagged = (val?.counties || []).filter(c => c.flag || c.fail).length;
 const noHosp = (nat || []).filter(r => r.hosp === 0);
 document.getElementById('kpis').innerHTML = [
   ['#counties', pilots.length, 'pilot counties in 3D'],
-  ['/experiments', `${g.met} of ${exps.length}`, `ideas cleared the bar (${g.not_met} fell short)`],
+  ['/experiments', `${g.met} of ${exps.length}`, `ideas cleared the bar${caveat} (${g.not_met} fell short)`],
   ['/validation', `${fmt(built)} of ${fmt(val?.universe ?? 3144)}`, 'county worlds built and checked'],
   ['/validation?status=flag', flagged, 'of them have open validation flags'],
   ['/national', fmt(nat?.length ?? 3144), 'counties in the national table'],
@@ -178,9 +181,9 @@ const fixText = () => {
 fixText(); addEventListener('resize', fixText);
 
 // pilot table
-const hosp = h => h.split(' [')[0].replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase());
+const hosp = h => h.split(';').map(x => x.split(' [')[0].trim()).join(', ').replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase());
 const valCell = v => !v ? '<span class="dim">—</span>'
-  : `<span class="tag ${v.fail ? 'fail' : v.flag ? 'flag' : 'clean'}">${v.fail ? `${v.fail} failed` : v.flag ? `${v.flag} flagged` : 'No flags'}</span> <span class="dim">${v.pass} of ${v.checks} passed</span>`;
+  : `<span class="tag ${v.fail ? 'fail' : v.flag ? 'flag' : 'clean'}">${v.fail ? `${v.fail} failed` : v.flag ? `${v.flag} flagged` : 'No flags'}</span> <span class="dim">${v.pass} of ${v.pass + v.flag + v.fail} passed</span>`;
 document.getElementById('pilotrows').innerHTML = pilots.map(p => `
   <tr>
     <td class="thumb"><a href="${viewer(p)}" tabindex="-1" aria-hidden="true"><img src="/img/${p.fips}.jpg" alt="" loading="lazy"></a></td>
@@ -199,7 +202,7 @@ const label = { met: 'Cleared the bar', not_met: 'Fell short', conditional: 'Con
 const order = { not_met: 0, met: 1, conditional: 2 };
 document.getElementById('exprows').innerHTML = [...exps].sort((a, b) => order[a.verdict] - order[b.verdict]).map(e => `
   <tr><td><span class="tag ${e.verdict}">${label[e.verdict]}</span></td>
-      <td><a href="/experiments#${e.id}">${esc(e.title)}</a></td>
+      <td><a href="/experiments#${e.id}">${esc(e.title)}</a>${e.premise && !e.premise.held ? `<div class="small">${esc(e.premise.short)}</div>` : ''}</td>
       <td>${esc(e.county.split(',')[0].replace(' County', ''))}</td></tr>`).join('');
 const w = await getJSON('withdrawn');
 if (w?.notice) {

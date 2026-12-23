@@ -74,7 +74,7 @@
     </table>
   </div>
   <button class="btn quiet more" id="more" hidden>Show 200 more</button>
-  <p class="small note">Rural means nonmetro under USDA's 2023 Rural-Urban Continuum Codes (4 to 9). Highlighted rows are the five 3D pilot counties.</p>
+  <p class="small note">Rural means nonmetro under USDA's 2023 Rural-Urban Continuum Codes (4 to 9). Highlighted rows are the five 3D pilot counties. Population change runs from the April 2020 census to the July 2024 estimate; the 3D maps count from the July 2020 estimate, so their figure can differ slightly.</p>
 
   <footer class="foot">
     <p class="disclose">RuralSim is built by the team behind Get Rural America Done. Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</p>
@@ -84,7 +84,7 @@
 </div>
 
 <script type="module">
-import { getJSON, urlState, copyLinkButton, downloadCSV } from '/app.js';
+import { getJSON, urlState, copyLinkButton, downloadCSV, countyKey, countyRank } from '/app.js';
 const [rows = [], pilots = [], worlds = {}] = (await Promise.all(['national', 'pilots', 'worlds'].map(getJSON))).map(v => v ?? undefined);
 const pilotDir = Object.fromEntries(pilots.map(p => [p.fips, p.dir]));
 // county viewers hosted in object storage (D-031); pilots keep their on-site viewers
@@ -94,7 +94,7 @@ const COLS = [
   { k: 'name', t: 'County', f: (v, r) => viewerUrl(r.fips) ? `<a href="${viewerUrl(r.fips)}">${v}</a>` : v },
   { k: 'st', t: 'State' },
   { k: 'pop', t: 'People (2024)', f: v => n(v) },
-  { k: 'chg', t: 'Change since 2020', f: v => v == null ? '' : `${v > 0 ? '+' : ''}${n(v, 1)}%` },
+  { k: 'chg', t: 'Change since 2020 census', f: v => v == null ? '' : `${v > 0 ? '+' : ''}${n(v, 1)}%` },
   { k: 'peakpct', t: 'Share of peak', f: v => v == null ? '' : `${n(v)}%` },
   { k: 'income', t: 'Median income', f: v => v == null ? '' : `$${n(v)}` },
   { k: 'poverty', t: 'Poverty', f: v => v == null ? '' : `${n(v, 1)}%` },
@@ -125,10 +125,11 @@ $('csv').addEventListener('click', () => downloadCSV('ruralsim-counties-view.csv
 ['q', 'st', 'rural', 'nohosp'].forEach(id => $(id).addEventListener('input', () => { shown = 200; draw(); }));
 $('more').addEventListener('click', () => { shown += 200; draw(); });
 
+const keys = new Map(), keyOf = r => keys.get(r) ?? keys.set(r, countyKey(r.name, r.st, r.fips)).get(r);
 function draw() {
-  const q = $('q').value.trim().toLowerCase(), st = $('st').value;
+  const q = $('q').value.trim(), st = $('st').value;
   let list = rows.filter(r =>
-    (!q || r.name.toLowerCase().includes(q) || r.fips.startsWith(q)) &&
+    (!q || countyRank(q, keyOf(r), false) >= 0) &&
     (!st || r.st === st) && (!$('rural').checked || r.nonmetro === 1) && (!$('nohosp').checked || r.hosp === 0));
   list.sort((a, b) => {
     const x = a[sortK], y = b[sortK];

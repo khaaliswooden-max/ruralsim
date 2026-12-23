@@ -39,13 +39,40 @@ export function downloadCSV(name, header, rows) {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+// ---- county search (D-217): what people type, not what the file holds
+const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut',
+  DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana',
+  IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan',
+  MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire',
+  NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma',
+  OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas',
+  UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
+const GENERIC = new Set(['county', 'parish', 'borough', 'census', 'area', 'municipality', 'city', 'and', 'planning', 'region']);
+// Accents, periods and apostrophes go; any other punctuation is a space; "Saint" is "St".
+export const fold = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f.'\u2018\u2019]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\bsaint\b/g, 'st').replace(/\bsainte\b/g, 'ste');
+export function countyKey(name, st, fips) {
+  const n = fold(name), s = fold(st), full = fold(STATES[st]);
+  return { n, fips: String(fips), keys: [`${n} ${s}`, `${n} ${full}`], words: n.split(' '), place: [s, ...full.split(' ')] };
+}
+// 0 best to 3 weakest, -1 no match. Each typed word must start a word of the county or its state. `stateAlone` false
+// means a state only narrows a county name, so "texas" finds the two Texas Counties and not all of Texas.
+export function countyRank(q, k, stateAlone = true) {
+  q = fold(q);
+  if (!q || k.fips.startsWith(q) || k.keys.some(s => s.startsWith(q))) return 0;
+  const t = q.split(' '), named = w => k.words.some(x => x.startsWith(w) && !GENERIC.has(x));
+  if (t.every(w => k.fips === w || [...k.words, ...k.place].some(x => x.startsWith(w))) && (stateAlone || t.some(named)))
+    return k.words[0].startsWith(t[0]) ? 1 : 2;
+  return (stateAlone ? k.keys[0] : k.n).includes(q) ? 3 : -1;
+}
+
 // ---- county jump box
 async function countyIndex() {
   const [nat, pilots, worlds, val] = await Promise.all(['national', 'pilots', 'worlds', 'validation'].map(getJSON));
   const pilotDir = Object.fromEntries((pilots || []).map(p => [p.fips, p.dir]));
   const checked = new Set((val?.counties || []).map(c => c.fips5));
   return (nat || []).map(r => ({
-    fips: r.fips, name: r.name, st: r.st, pop: r.pop || 0, key: `${r.name} ${r.st}`.toLowerCase(),
+    fips: r.fips, name: r.name, st: r.st, pop: r.pop || 0, key: countyKey(r.name, r.st, r.fips),
     viewer: pilotDir[r.fips] ? `/worlds/${pilotDir[r.fips]}/viewer/` : (worlds || {})[r.fips] || null,
     checked: checked.has(r.fips),
   }));
@@ -79,16 +106,12 @@ function mountJump() {
     if (hits.length) input.setAttribute('aria-activedescendant', `jh${sel}`);
   };
   const search = async () => {
-    const q = input.value.trim().toLowerCase();
-    if (!q) return close();
+    const q = input.value;
+    if (!fold(q)) return close();
     index ??= await countyIndex();
-    const pre = [], sub = [];
-    for (const r of index) {
-      if (r.fips.startsWith(q) || r.key.startsWith(q)) pre.push(r);
-      else if (r.key.includes(q)) sub.push(r);
-    }
-    const byPop = (a, b) => b.pop - a.pop;
-    hits = [...pre.sort(byPop), ...sub.sort(byPop)].slice(0, 8); sel = 0; paint();
+    hits = index.map(r => [countyRank(q, r.key), r]).filter(([k]) => k >= 0)
+      .sort(([a, x], [b, y]) => a - b || y.pop - x.pop).slice(0, 8).map(([, r]) => r);
+    sel = 0; paint();
   };
   input.addEventListener('focus', () => { countyIndex().then(i => index ??= i); });
   input.addEventListener('input', search);
@@ -107,4 +130,4 @@ function mountJump() {
   });
 }
 
-mountJump();
+if (typeof document !== 'undefined') mountJump();   // Node imports this file in tests

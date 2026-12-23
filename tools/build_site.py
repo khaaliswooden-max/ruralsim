@@ -40,7 +40,8 @@ CARDS = {
                      value=lambda p: p.get("mission_completion_rate"), op=">=", threshold=90),
     "EXP-0006": dict(label="Households reachable within 30 minutes by drone", unit="%",
                      value=lambda p: 100 * p["drone_intervention"], op=">=", threshold=80,
-                     baseline=lambda p: 100 * p["road_baseline"], baseline_label="by road today"),
+                     baseline=lambda p: 100 * p["road_baseline"], baseline_label="by road today",
+                     premise_under=40),   # the hypothesis: "against a road baseline of under 40 percent" (D-217)
     "EXP-0007": dict(label="Electricity rate change for the lowest-income fifth", unit="%",
                      value=lambda p: p.get("lowest_quintile_rate_change_pct_with_onsite"), op="<=", threshold=2),
     "EXP-0008": dict(label="Winters with all 72 outage hours served", unit="%",
@@ -554,6 +555,14 @@ def build_experiments(pilots):
             if "baseline" in spec:
                 entry["baseline_mean"] = round(mean([spec["baseline"](s["primary"]) for s in seeds]), 2)
                 entry["baseline_label"] = spec["baseline_label"]
+            if "premise_under" in spec:   # a claim in the hypothesis that the success line does not test (D-217)
+                under, seen = spec["premise_under"], entry["baseline_mean"]
+                entry["premise"] = {
+                    "held": seen < under, "short": f"Its road baseline was wrong: {seen:.0f}%, not under {under}%",
+                    "note": (f"The other half of the hypothesis was wrong: it assumed roads reach under {under}% of homes in "
+                             f"that time, and they reach {seen:.1f}% today. The success line does not test that half, so the "
+                             f"drone adds {entry['mean'] - seen:.0f} points, not the {spec['threshold'] - under} or more the "
+                             "hypothesis implied.")}
         cards.append(entry)
     return cards
 
@@ -600,6 +609,8 @@ def main():
     pages = []
     for page in sorted(OUT.glob("*.html")):
         path = "/" if page.stem == "index" else f"/{page.stem}"  # cleanUrls: /national.html -> /national
+        if page.stem == "404":   # Vercel serves it for any unknown address: no canonical link, not in the sitemap
+            continue
         page.write_text(head_tags(page.read_text(), path))
         pages.append(path)
 
