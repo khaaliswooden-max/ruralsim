@@ -1036,3 +1036,16 @@ From the December 22 site check, items 4 to 7 and five smaller ones.
 - **Reviewed before registration** by an agent that had not written it: twelve findings, all answered (`REVIEW.md`).
 
 *Invalidated by:* a finding that a fiscal 2025 or later report was read before its look; a CMS form change that moves the lines used.
+
+## D-220 (2026-12-23, viewer) — A phone gets lighter terrain, and waits for a tap on rivers and lakes too large for it
+- **Fault.** Khaalis opened two maps on an iPhone. Los Angeles drew; Bethel Census Area AK crashed the tab ("A problem repeatedly occurred"). D-217 had warned of this: the full 115 MB grid was still loaded before thinning.
+- **Measured** in Chromium at phone size, peak JavaScript memory while opening: Bethel 2,221 MB, Nome 2,249, Yukon-Koyukuk 2,218, Nye NV 1,401, against 351 for Los Angeles, which a real iPhone opens.
+- **Who else.** A fit to eight measured counties, applied to the stored file sizes of all 3,144, puts 27 counties at twice Los Angeles or more: 19 in Alaska, three in California, two each in Arizona and Nevada, one in Wyoming. An estimate, not 27 crashes seen.
+- **Fix, one rule for all.** On a phone the terrain grid is capped at 2 million points (43 counties are over), and the kept points are picked out of the download as it arrives. Rivers and lakes join roads and buildings in the D-071 rule: over 6 MB stored, the layer waits for a tap (78 counties for rivers, three for lakes). Over 20 MB the button says "Load anyway". Every device builds a smaller mesh index. `?full` still loads everything.
+- **After.** Bethel 185 MB, Nome 248, Yukon-Koyukuk 151, Nye 198.
+- **Cost.** Bethel's phone terrain is one point in 16. The 78 counties open on a phone without river lines. Bethel still downloads 42.6 MB.
+- **Phone layout.** The county opens below the title, search bar and view buttons; the hint clears the scale box. On a touch screen one finger now moves the flat map and turns the 3D one, and the hint says which. Reset also recentres the map.
+- **Viewer v10.** The edits touch many lines, so this is a version bump, and the in-place line patches of D-215 and D-217 are gone. All 3,144 published maps need one "Repack published viewers" run.
+- **Limits.** Not run on a real phone. Counting only what loads by itself, 78 counties still load more than 8 MB of these four layers (Ventura CA, 13 MB, peaks at 395 MB); none is known to crash. On a phone the map buttons still cover the eastern edge of a wide county.
+
+*Invalidated by:* a phone crash on a county under these limits.
