@@ -1,0 +1,848 @@
+{
+ "synthetic": [
+  {
+   "engine": "good",
+   "pass_rate": 1.0,
+   "missed_at_first_look": 0.0,
+   "fails_by": {}
+  },
+  {
+   "engine": "small_edge",
+   "pass_rate": 0.995,
+   "missed_at_first_look": 0.0,
+   "fails_by": {
+    "coverage_holds_for_steady_and_volatile": 0.005
+   }
+  },
+  {
+   "engine": "rule_plus_lucky_drift",
+   "pass_rate": 0.02,
+   "missed_at_first_look": 0.0,
+   "fails_by": {
+    "coverage_in_band": 0.005,
+    "coverage_holds_for_steady_and_volatile": 0.05,
+    "beats_every_rule_without_shared_drift": 0.98
+   }
+  },
+  {
+   "engine": "copies_last",
+   "pass_rate": 0.0,
+   "missed_at_first_look": 1.0,
+   "fails_by": {
+    "beats_last_by_3pct": 1.0,
+    "beats_every_rule_beyond_chance": 1.0,
+    "beats_every_rule_each_year": 1.0,
+    "coverage_holds_for_steady_and_volatile": 0.005,
+    "range_beats_every_rule": 1.0,
+    "beats_every_rule_without_shared_drift": 1.0
+   }
+  },
+  {
+   "engine": "copies_half_rule",
+   "pass_rate": 0.0,
+   "missed_at_first_look": 1.0,
+   "fails_by": {
+    "beats_every_rule_beyond_chance": 1.0,
+    "beats_every_rule_each_year": 1.0,
+    "coverage_in_band": 0.005,
+    "coverage_holds_for_steady_and_volatile": 0.05,
+    "range_beats_every_rule": 1.0,
+    "beats_every_rule_without_shared_drift": 1.0
+   }
+  },
+  {
+   "engine": "too_high_5",
+   "pass_rate": 0.0,
+   "missed_at_first_look": 1.0,
+   "fails_by": {
+    "beats_last_by_3pct": 1.0,
+    "beats_every_rule_beyond_chance": 1.0,
+    "beats_every_rule_each_year": 1.0,
+    "coverage_in_band": 1.0,
+    "coverage_holds_each_year": 1.0,
+    "coverage_holds_for_steady_and_volatile": 1.0,
+    "range_beats_every_rule": 1.0,
+    "no_failing_group": 1.0
+   }
+  },
+  {
+   "engine": "ranges_half_width",
+   "pass_rate": 0.0,
+   "missed_at_first_look": 1.0,
+   "fails_by": {
+    "coverage_in_band": 1.0,
+    "coverage_holds_each_year": 1.0,
+    "coverage_holds_for_steady_and_volatile": 1.0,
+    "range_beats_every_rule": 1.0,
+    "no_failing_group": 1.0
+   }
+  },
+  {
+   "engine": "ranges_4x",
+   "pass_rate": 0.0,
+   "missed_at_first_look": 1.0,
+   "fails_by": {
+    "coverage_in_band": 1.0,
+    "coverage_holds_each_year": 1.0,
+    "coverage_holds_for_steady_and_volatile": 1.0,
+    "range_beats_every_rule": 1.0
+   }
+  },
+  {
+   "engine": "ranges_cancel_across_years",
+   "pass_rate": 0.0,
+   "missed_at_first_look": 1.0,
+   "fails_by": {
+    "coverage_holds_each_year": 1.0,
+    "range_beats_every_rule": 0.24
+   }
+  },
+  {
+   "engine": "ranges_wrong_for_volatile",
+   "pass_rate": 0.0,
+   "missed_at_first_look": 0.0,
+   "fails_by": {
+    "coverage_holds_for_steady_and_volatile": 1.0,
+    "range_beats_every_rule": 0.01,
+    "no_failing_group": 0.885
+   }
+  },
+  {
+   "engine": "one_state_9_off",
+   "pass_rate": 0.0,
+   "missed_at_first_look": 0.0,
+   "fails_by": {
+    "coverage_in_band": 0.105,
+    "range_beats_every_rule": 0.035,
+    "no_failing_group": 1.0
+   }
+  },
+  {
+   "engine": "wrong_way_small_government",
+   "pass_rate": 0.0,
+   "missed_at_first_look": 0.17,
+   "fails_by": {
+    "beats_every_rule_beyond_chance": 0.815,
+    "beats_every_rule_each_year": 0.445,
+    "coverage_in_band": 0.515,
+    "coverage_holds_each_year": 0.005,
+    "coverage_holds_for_steady_and_volatile": 0.005,
+    "range_beats_every_rule": 1.0,
+    "beats_every_rule_without_shared_drift": 0.815,
+    "no_failing_group": 0.565
+   }
+  },
+  {
+   "engine": "good_in_one_year_only",
+   "pass_rate": 0.0,
+   "missed_at_first_look": 0.0,
+   "fails_by": {
+    "beats_every_rule_beyond_chance": 0.96,
+    "beats_every_rule_each_year": 1.0,
+    "coverage_in_band": 1.0,
+    "coverage_holds_each_year": 1.0,
+    "coverage_holds_for_steady_and_volatile": 1.0,
+    "range_beats_every_rule": 1.0,
+    "beats_every_rule_without_shared_drift": 0.95,
+    "no_failing_group": 0.3
+   }
+  },
+  {
+   "engine": "good_but_6_point_shock",
+   "pass_rate": 0.0,
+   "missed_at_first_look": 1.0,
+   "fails_by": {
+    "coverage_in_band": 1.0,
+    "coverage_holds_each_year": 1.0,
+    "coverage_holds_for_steady_and_volatile": 1.0,
+    "no_failing_group": 1.0
+   }
+  }
+ ],
+ "rehearsal": {
+  "operating_margin": {
+   "by_year": {
+    "2018": {
+     "hospitals": 1267,
+     "mae": {
+      "engine": 5.62,
+      "last": 6.25,
+      "half": 5.69,
+      "state_rule": 5.62
+     },
+     "ratio": {
+      "last": 0.898,
+      "half": 0.988,
+      "state_rule": 1.0
+     },
+     "to_v1": 0.998,
+     "coverage": 0.808,
+     "first_look": "OPEN"
+    },
+    "2019": {
+     "hospitals": 1274,
+     "mae": {
+      "engine": 6.69,
+      "last": 7.18,
+      "half": 6.78,
+      "state_rule": 6.74
+     },
+     "ratio": {
+      "last": 0.933,
+      "half": 0.987,
+      "state_rule": 0.993
+     },
+     "to_v1": 1.003,
+     "coverage": 0.732,
+     "first_look": "OPEN"
+    },
+    "2020": {
+     "hospitals": 1285,
+     "mae": {
+      "engine": 8.13,
+      "last": 8.7,
+      "half": 8.15,
+      "state_rule": 8.14
+     },
+     "ratio": {
+      "last": 0.934,
+      "half": 0.998,
+      "state_rule": 0.999
+     },
+     "to_v1": 1.001,
+     "coverage": 0.657,
+     "first_look": "MISS"
+    },
+    "2021": {
+     "hospitals": 1297,
+     "mae": {
+      "engine": 8.03,
+      "last": 9.76,
+      "half": 8.48,
+      "state_rule": 8.35
+     },
+     "ratio": {
+      "last": 0.823,
+      "half": 0.947,
+      "state_rule": 0.961
+     },
+     "to_v1": 0.978,
+     "coverage": 0.693,
+     "first_look": "MISS"
+    },
+    "2022": {
+     "hospitals": 1306,
+     "mae": {
+      "engine": 7.22,
+      "last": 8.35,
+      "half": 7.26,
+      "state_rule": 7.21
+     },
+     "ratio": {
+      "last": 0.865,
+      "half": 0.996,
+      "state_rule": 1.002
+     },
+     "to_v1": 1.017,
+     "coverage": 0.761,
+     "first_look": "MISS"
+    },
+    "2023": {
+     "hospitals": 1298,
+     "mae": {
+      "engine": 6.68,
+      "last": 7.38,
+      "half": 6.79,
+      "state_rule": 6.77
+     },
+     "ratio": {
+      "last": 0.905,
+      "half": 0.983,
+      "state_rule": 0.985
+     },
+     "to_v1": 0.98,
+     "coverage": 0.763,
+     "first_look": "OPEN"
+    },
+    "2024": {
+     "hospitals": 1285,
+     "mae": {
+      "engine": 6.4,
+      "last": 6.91,
+      "half": 6.59,
+      "state_rule": 6.48
+     },
+     "ratio": {
+      "last": 0.926,
+      "half": 0.97,
+      "state_rule": 0.986
+     },
+     "to_v1": 0.987,
+     "coverage": 0.798,
+     "first_look": "OPEN"
+    }
+   },
+   "by_pair_of_years": {
+    "2018-2019": {
+     "verdict": "MISS",
+     "ratio": {
+      "last": [
+       0.917,
+       0.933
+      ],
+      "half": [
+       0.988,
+       0.995
+      ],
+      "state_rule": [
+       0.996,
+       1.001
+      ]
+     },
+     "ratio_without_shared_drift": {
+      "last": [
+       0.917,
+       0.933
+      ],
+      "half": [
+       0.988,
+       0.995
+      ],
+      "state_rule": [
+       0.996,
+       1.001
+      ]
+     },
+     "coverage": 0.77,
+     "misses_on": [
+      "beats_every_rule_beyond_chance",
+      "range_beats_every_rule",
+      "beats_every_rule_without_shared_drift"
+     ],
+     "failing_groups": []
+    },
+    "2019-2020": {
+     "verdict": "MISS",
+     "ratio": {
+      "last": [
+       0.934,
+       0.948
+      ],
+      "half": [
+       0.993,
+       0.999
+      ],
+      "state_rule": [
+       0.996,
+       1.0
+      ]
+     },
+     "ratio_without_shared_drift": {
+      "last": [
+       0.934,
+       0.949
+      ],
+      "half": [
+       0.993,
+       0.999
+      ],
+      "state_rule": [
+       0.996,
+       1.0
+      ]
+     },
+     "coverage": 0.694,
+     "misses_on": [
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
+      "range_beats_every_rule",
+      "no_failing_group"
+     ],
+     "failing_groups": [
+      "size=small"
+     ]
+    },
+    "2020-2021": {
+     "verdict": "MISS",
+     "ratio": {
+      "last": [
+       0.875,
+       0.888
+      ],
+      "half": [
+       0.972,
+       0.978
+      ],
+      "state_rule": [
+       0.98,
+       0.984
+      ]
+     },
+     "ratio_without_shared_drift": {
+      "last": [
+       0.877,
+       0.89
+      ],
+      "half": [
+       0.979,
+       0.985
+      ],
+      "state_rule": [
+       0.99,
+       0.994
+      ]
+     },
+     "coverage": 0.675,
+     "misses_on": [
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
+      "no_failing_group"
+     ],
+     "failing_groups": [
+      "size=small"
+     ]
+    },
+    "2021-2022": {
+     "verdict": "MISS",
+     "ratio": {
+      "last": [
+       0.842,
+       0.856
+      ],
+      "half": [
+       0.97,
+       0.977
+      ],
+      "state_rule": [
+       0.98,
+       0.985
+      ]
+     },
+     "ratio_without_shared_drift": {
+      "last": [
+       0.848,
+       0.862
+      ],
+      "half": [
+       0.973,
+       0.98
+      ],
+      "state_rule": [
+       0.987,
+       0.992
+      ]
+     },
+     "coverage": 0.727,
+     "misses_on": [
+      "beats_every_rule_each_year",
+      "coverage_in_band",
+      "coverage_holds_each_year"
+     ],
+     "failing_groups": []
+    },
+    "2022-2023": {
+     "verdict": "MISS",
+     "ratio": {
+      "last": [
+       0.883,
+       0.899
+      ],
+      "half": [
+       0.989,
+       0.997
+      ],
+      "state_rule": [
+       0.994,
+       0.998
+      ]
+     },
+     "ratio_without_shared_drift": {
+      "last": [
+       0.888,
+       0.904
+      ],
+      "half": [
+       0.984,
+       0.991
+      ],
+      "state_rule": [
+       0.99,
+       0.995
+      ]
+     },
+     "coverage": 0.762,
+     "misses_on": [
+      "beats_every_rule_each_year"
+     ],
+     "failing_groups": []
+    },
+    "2023-2024": {
+     "verdict": "PASS",
+     "ratio": {
+      "last": [
+       0.915,
+       0.931
+      ],
+      "half": [
+       0.977,
+       0.984
+      ],
+      "state_rule": [
+       0.986,
+       0.99
+      ]
+     },
+     "ratio_without_shared_drift": {
+      "last": [
+       0.908,
+       0.924
+      ],
+      "half": [
+       0.978,
+       0.985
+      ],
+      "state_rule": [
+       0.99,
+       0.995
+      ]
+     },
+     "coverage": 0.781,
+     "misses_on": [],
+     "failing_groups": []
+    }
+   }
+  },
+  "acute_days": {
+   "by_year": {
+    "2018": {
+     "hospitals": 1269,
+     "mae": {
+      "engine": 147.05,
+      "last": 154.61,
+      "half": 185.17
+     },
+     "ratio": {
+      "last": 0.951,
+      "half": 0.794
+     },
+     "to_v1": null,
+     "coverage": 0.798,
+     "first_look": "OPEN"
+    },
+    "2019": {
+     "hospitals": 1277,
+     "mae": {
+      "engine": 144.49,
+      "last": 159.54,
+      "half": 200.51
+     },
+     "ratio": {
+      "last": 0.906,
+      "half": 0.721
+     },
+     "to_v1": null,
+     "coverage": 0.775,
+     "first_look": "OPEN"
+    },
+    "2020": {
+     "hospitals": 1287,
+     "mae": {
+      "engine": 175.39,
+      "last": 180.62,
+      "half": 207.29
+     },
+     "ratio": {
+      "last": 0.971,
+      "half": 0.846
+     },
+     "to_v1": null,
+     "coverage": 0.692,
+     "first_look": "MISS"
+    },
+    "2021": {
+     "hospitals": 1295,
+     "mae": {
+      "engine": 279.46,
+      "last": 250.43,
+      "half": 242.02
+     },
+     "ratio": {
+      "last": 1.116,
+      "half": 1.155
+     },
+     "to_v1": null,
+     "coverage": 0.495,
+     "first_look": "MISS"
+    },
+    "2022": {
+     "hospitals": 1305,
+     "mae": {
+      "engine": 216.63,
+      "last": 236.26,
+      "half": 219.65
+     },
+     "ratio": {
+      "last": 0.917,
+      "half": 0.986
+     },
+     "to_v1": null,
+     "coverage": 0.637,
+     "first_look": "MISS"
+    },
+    "2023": {
+     "hospitals": 1299,
+     "mae": {
+      "engine": 167.05,
+      "last": 185.18,
+      "half": 198.89
+     },
+     "ratio": {
+      "last": 0.902,
+      "half": 0.84
+     },
+     "to_v1": null,
+     "coverage": 0.738,
+     "first_look": "OPEN"
+    },
+    "2024": {
+     "hospitals": 1290,
+     "mae": {
+      "engine": 151.21,
+      "last": 152.87,
+      "half": 183.03
+     },
+     "ratio": {
+      "last": 0.989,
+      "half": 0.826
+     },
+     "to_v1": null,
+     "coverage": 0.8,
+     "first_look": "OPEN"
+    }
+   },
+   "by_pair_of_years": {
+    "2018-2019": {
+     "verdict": "PASS",
+     "ratio": {
+      "last": [
+       0.928,
+       0.941
+      ],
+      "half": [
+       0.756,
+       0.778
+      ]
+     },
+     "ratio_without_shared_drift": {
+      "last": [
+       0.96,
+       0.97
+      ],
+      "half": [
+       0.82,
+       0.841
+      ]
+     },
+     "coverage": 0.787,
+     "misses_on": [],
+     "failing_groups": []
+    },
+    "2019-2020": {
+     "verdict": "MISS",
+     "ratio": {
+      "last": [
+       0.94,
+       0.951
+      ],
+      "half": [
+       0.785,
+       0.805
+      ]
+     },
+     "ratio_without_shared_drift": {
+      "last": [
+       0.963,
+       0.971
+      ],
+      "half": [
+       0.843,
+       0.863
+      ]
+     },
+     "coverage": 0.734,
+     "misses_on": [
+      "coverage_in_band",
+      "coverage_holds_each_year"
+     ],
+     "failing_groups": []
+    },
+    "2020-2021": {
+     "verdict": "MISS",
+     "ratio": {
+      "last": [
+       1.055,
+       1.064
+      ],
+      "half": [
+       1.013,
+       1.032
+      ]
+     },
+     "ratio_without_shared_drift": {
+      "last": [
+       1.023,
+       1.03
+      ],
+      "half": [
+       0.968,
+       0.986
+      ]
+     },
+     "coverage": 0.593,
+     "misses_on": [
+      "beats_last_by_3pct",
+      "beats_every_rule_beyond_chance",
+      "beats_every_rule_each_year",
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
+      "range_beats_every_rule",
+      "no_failing_group"
+     ],
+     "failing_groups": [
+      "state=IA",
+      "state=WI",
+      "state=NE",
+      "size=large",
+      "ownership=for_profit",
+      "state=TX",
+      "state=IL",
+      "ownership=government",
+      "past_swings=larger half",
+      "ownership=nonprofit",
+      "past_swings=smaller half",
+      "size=middle",
+      "size=small",
+      "state=OH",
+      "state=MI"
+     ]
+    },
+    "2021-2022": {
+     "verdict": "MISS",
+     "ratio": {
+      "last": [
+       1.019,
+       1.026
+      ],
+      "half": [
+       1.074,
+       1.094
+      ]
+     },
+     "ratio_without_shared_drift": {
+      "last": [
+       1.007,
+       1.013
+      ],
+      "half": [
+       1.021,
+       1.04
+      ]
+     },
+     "coverage": 0.566,
+     "misses_on": [
+      "beats_last_by_3pct",
+      "beats_every_rule_beyond_chance",
+      "beats_every_rule_each_year",
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
+      "range_beats_every_rule",
+      "no_failing_group"
+     ],
+     "failing_groups": [
+      "state=WI",
+      "size=large",
+      "state=MI",
+      "ownership=nonprofit",
+      "past_swings=larger half",
+      "state=IL",
+      "past_swings=smaller half",
+      "state=OH",
+      "state=IN",
+      "ownership=government",
+      "size=small",
+      "size=middle",
+      "state=MO",
+      "state=TX",
+      "state=OK"
+     ]
+    },
+    "2022-2023": {
+     "verdict": "MISS",
+     "ratio": {
+      "last": [
+       0.91,
+       0.92
+      ],
+      "half": [
+       0.917,
+       0.935
+      ]
+     },
+     "ratio_without_shared_drift": {
+      "last": [
+       0.946,
+       0.954
+      ],
+      "half": [
+       0.95,
+       0.969
+      ]
+     },
+     "coverage": 0.687,
+     "misses_on": [
+      "coverage_in_band",
+      "coverage_holds_each_year",
+      "coverage_holds_for_steady_and_volatile",
+      "range_beats_every_rule",
+      "no_failing_group"
+     ],
+     "failing_groups": [
+      "size=middle",
+      "state=MS",
+      "state=TX"
+     ]
+    },
+    "2023-2024": {
+     "verdict": "PASS",
+     "ratio": {
+      "last": [
+       0.941,
+       0.952
+      ],
+      "half": [
+       0.833,
+       0.854
+      ]
+     },
+     "ratio_without_shared_drift": {
+      "last": [
+       0.964,
+       0.973
+      ],
+      "half": [
+       0.873,
+       0.894
+      ]
+     },
+     "coverage": 0.769,
+     "misses_on": [],
+     "failing_groups": []
+    }
+   }
+  }
+ }
+}
