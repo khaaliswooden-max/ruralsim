@@ -1003,3 +1003,16 @@ Upload speed was a random number between 0.5 and 25 Mbps for every household. Th
 - **Limit.** Only the map changes. Nothing that reads the snapshot's 2021 file was recomputed.
 
 *Invalidated by:* a newer national raster in R2 (change `CDL_YEAR` and run it again).
+
+## D-217 (2026-12-23, evidence) — Hospital back-test v2 registered: must beat every simple rule, on fiscal 2025 and 2026, in two looks; not run
+- **Two claims.** Operating margin: an engine that reads money flows, balance sheet, payers and volume beats last year's value, the one-line rule and a state rule. Acute days: they fall about 4% a year, the one sentence v1's pass came down to. `validation/backtest/cah_v2/PREREGISTRATION.md`.
+- **No v2 for days cash or swing-bed days.** On fiscal 2011 to 2024 nothing beat last year's value reliably. RuralSim keeps showing last year's value.
+- **Held out: fiscal 2025 and 2026, every hospital.** No unseen hospitals are left. v1's own reader no longer refuses 2025, so v2 has its own seal, and CI checks that nothing new calls v1's.
+- **The 2025 forecasts are committed now** (`FORECASTS_FY2025.csv`, 2,662 rows) and will be scored as they stand.
+- **Two looks.** The first, on 2025, can say MISS or OPEN, never PASS. The second, on both years, applies nine tests to margin and eight to acute days.
+- **Ranges are for ordinary years.** Pandemic years are left out of their calibration. A new shock to every hospital will show as a MISS.
+- **Data.** `data/hospital/cah_panel_v2.csv`: every Critical Access Hospital, fiscal 2011 to 2024, from the files v1 scored. Counts of 1 to 10 are blank; payer shares are rounded.
+- **Expectation:** margin most likely misses (one of six past pairs would pass); acute days is close to even (two of six). A margin pass would be worth about a tenth of a point.
+- **Reviewed before registration** by an agent that had not written it: twelve findings, all answered (`REVIEW.md`).
+
+*Invalidated by:* a finding that a fiscal 2025 or later report was read before its look; a CMS form change that moves the lines used.

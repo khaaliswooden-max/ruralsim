@@ -175,6 +175,8 @@ agency publications), and paid utility interconnection data (feeders).
   hospital's own five-year mean. The ranges have been too narrow in unusual years.
 - **The data are what hospitals filed.** Most reports are settled without audit, and definitions of cash and investments vary by hospital.
 
+- **v2 is registered, not run (D-217).** Its two claims stay as v1 left them until fiscal 2025 and 2026 are complete. No unseen hospitals are left, so v2 can only test new years.
+
 ## 10. Evidence and hospital scenario views (D-214, 2026-12-22)
 - **The scenario has no back-test and cannot have one from public data today.** Its interval covers driving speed and the draw of homes only, so the true uncertainty is wider.
 - It sends everyone to the nearest hospital offering the line. Bypass, insurance, beds, weather and ambulance transport are not modelled.
