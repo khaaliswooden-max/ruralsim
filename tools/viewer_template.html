@@ -52,7 +52,10 @@ Real deployment requires community consent, engineering review, and regulatory a
 {"imports": {"three": "./vendor/three.module.js"}}
 </script>
 <script type="module">
-// RURALSIM_VIEWER v9 (D-074, D-070 step 4): town detail. Zoomed in close, the 3 km squares near the
+// RURALSIM_VIEWER v10 (D-220): a phone gets a terrain grid of at most 2 million points, thinned as it
+// downloads, and waits for a tap on rivers and lakes too when they are too big for it. On a phone the
+// county opens below the search bar and view buttons, and one finger moves the flat map.
+// v9 (D-074, D-070 step 4): town detail. Zoomed in close, the 3 km squares near the
 // centre (detail.json) are fetched and drawn over the county mesh: 10 m terrain, 30 m land cover and
 // real building outlines (site/vendor/viewer-v8/detail.js, imported only then). Nothing changes on open.
 // v8 (D-073, D-070 step 3): Census town populations and limits, electric service
@@ -89,7 +92,7 @@ const fetchJ = f => getData(f).then(ok).then(r => r.json());
 const fetchB = f => getData(f).then(ok).then(r => r.arrayBuffer());
 // optional layers: a 404 means "this county has none", not a failure
 const fetchOptJ = f => getData(f).then(r => r.status === 404 ? null : ok(r).json());
-// Phones (v5, D-071): a big county's roads or buildings (Los Angeles: 30 MB of buildings that unpack
+// Phones (v6, D-071): a big county's roads or buildings (Los Angeles: 30 MB of buildings that unpack
 // to about 200 MB of JSON) run a phone tab out of memory and the browser kills it. On a touch or
 // small screen, a layer whose stored file is over HEAVY_BYTES is not downloaded until the person asks
 // for it from the layer list; ?full loads everything. Desktop loads everything, as before.
@@ -97,16 +100,34 @@ const LOW_MEM = matchMedia('(pointer: coarse)').matches || Math.min(screen.width
 const FULL = new URLSearchParams(location.search).has('full');
 const HEAVY_BYTES = 6e6;
 const held = {};   // layer key -> {file, bytes}
-const fetchHeavy = (key, f) => {
-  if (!LOW_MEM || FULL) return fetchJ(f);
+const fetchHeavy = (key, f, get = fetchJ) => {
+  if (!LOW_MEM || FULL) return get(f);
   const gz = USE_GZ && typeof DecompressionStream === 'function', ac = new AbortController();
   return fetch(DATA + f + (gz ? '.gz' : ''), {signal: ac.signal}).then(r => {
     const n = +(r.headers.get('content-length') || 0);
-    if (!r.ok){ ac.abort(); return fetchJ(f); }            // the usual path handles the fallback and errors
+    if (!r.ok){ ac.abort(); return get(f); }            // the usual path handles the fallback and errors
     if (n > HEAVY_BYTES){ ac.abort(); held[key] = {file: f, bytes: n}; return null; }
     return (gz ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))) : r).json();
   });
 };
+// Terrain (D-217, D-220): a grid over the limit keeps every k-th row and column, for the mesh and for the
+// heights every layer is draped on. 20 million points is what the mesh can hold at all; a phone gets 2
+// million, because Bethel AK's 28.7 million crashed an iPhone. The points are picked out of the download
+// as it arrives, so the full grid is never in memory.
+const MAX_POINTS = LOW_MEM && !FULL ? 2e6 : 2e7;
+async function fetchTerrain(tm, f){
+  const [H, W] = tm.shape, every = Math.ceil(Math.sqrt(H * W / MAX_POINTS));
+  if (every <= 1) return {tm, buf: await fetchB(f)};
+  const nth = a => a.filter((_, i) => i % every === 0), ex = nth(tm.enu_x), ey = nth(tm.enu_y), w = ex.length;
+  const out = new Uint8Array(w * ey.length * 4), n = out.length;
+  const at = i => { const k = i >> 2; return (Math.floor(k / w) * W + k % w) * every * 4 + (i & 3); };   // its byte in the full file
+  const rd = ok(await getData(f)).body.getReader();
+  let seen = 0, i = 0, next = 0;
+  for (let c; !(c = await rd.read()).done; seen += c.value.length)
+    for (; i < n && next < seen + c.value.length; next = at(++i)) out[i] = c.value[next - seen];
+  if (seen !== H * W * 4) throw new Error(`terrain grid is ${seen} bytes, not ${H * W * 4}`);
+  return {tm: {...tm, enu_x: ex, enu_y: ey, shape: [ey.length, w]}, buf: out.buffer};
+}
 const fetchImg = f => fetch(DATA + f).then(r => r.status === 404 ? null : ok(r).blob())
   .then(b => b && createImageBitmap(b));
 
@@ -220,10 +241,11 @@ body{margin:0;background:#e8ebe3;color:#1b252e;font:14px/1.45 'Public Sans',syst
   #rs-facts .chip+.chip:before{content:'· '}
   #rs-facts .chip.tribal{display:none}
   #rs-ctl{top:80px;right:12px}
-  #rs-hint{top:auto;bottom:calc(38vh + 64px);white-space:normal;width:max-content;max-width:80%;text-align:center}
+  #rs-hint{top:auto;bottom:calc(38vh + 84px);white-space:normal;width:max-content;max-width:80%;text-align:center}
   #rs-scale{left:12px;bottom:calc(38vh + 12px)}
   #rs-about{top:72px;left:12px;max-width:calc(100% - 80px)}
   #rs-hl{bottom:calc(38vh + 16px)}
+  #rs-map #rs-views span{white-space:nowrap}
   #rs-panel{position:fixed;z-index:6;left:0;right:0;bottom:0;width:auto;height:38vh;box-sizing:border-box;background:#fbfcf9;border-radius:16px 16px 0 0;border-top:1px solid #c2c9bc;padding:0 16px;transition:height .25s}
   #rs-panel.open{height:85vh}
   #rs-sheet-h{display:block;width:100%;height:24px;border:0;background:none;cursor:pointer;position:sticky;top:0;background:#fbfcf9;z-index:1}
@@ -247,7 +269,7 @@ app.innerHTML = `
 <div id="rs-facts"><span class="sub">Land, water, roads and infrastructure</span></div></div>
 <button type="button" class="rs-m" id="rs-about-m" aria-label="About this map" aria-expanded="false" aria-controls="rs-about">i</button></div>
 <div id="rs-map">
-<div id="rs-hint" class="rs-float">${COARSE ? 'Drag to rotate · Pinch to zoom' : 'Drag to rotate 360° and tilt · Right-drag to pan · Scroll to zoom · Click a name'}</div>
+<div id="rs-hint" class="rs-float">${COARSE ? '' : 'Drag to rotate 360° and tilt · Right-drag to pan · Scroll to zoom · Click a name'}</div>
 <div id="rs-ctl">
 <button type="button" class="rs-ctl" id="rs-zin" aria-label="Zoom in">+</button>
 <button type="button" class="rs-ctl" id="rs-zout" aria-label="Zoom out">−</button>
@@ -327,10 +349,10 @@ camera.position.set(0, 60000, 1); controls.target.set(0, 0, 0); controls.update(
 let frameQueued = false;
 const requestRender = () => { if (CAPTURE || frameQueued) return; frameQueued = true;
   requestAnimationFrame(() => { frameQueued = false; renderer.render(scene, camera); }); };
-// on a phone the headline card and the layer sheet cover the top and bottom of the map: shift the
+// on a phone the headline card, search bar and view buttons (they end 172 px down) and the layer sheet cover the top and bottom of the map: shift the
 // projection so the view centres in the strip between them (rotation then orbits that centre too)
 const PHONE = matchMedia('(max-width: 760px)');
-const pads = () => PHONE.matches ? {top: 72, bottom: Math.round(0.38 * innerHeight)} : {top: 0, bottom: 0};
+const pads = () => PHONE.matches ? {top: 180, bottom: Math.round(0.38 * innerHeight)} : {top: 0, bottom: 0};
 function frame(){
   const {w, h} = mapSize(), pd = pads();
   camera.aspect = w/h;
@@ -364,6 +386,9 @@ function updateHud(){
   const top = s.phi < TOPDOWN;
   $('rs-2d').setAttribute('aria-pressed', String(top)); $('rs-3d').setAttribute('aria-pressed', String(!top));
   $('rs-compass').querySelector('svg').style.transform = `rotate(${s.theta}rad)`;
+  // on a touch screen one finger moves the flat map and turns the 3D one, and the hint says which (D-220)
+  controls.touches.ONE = top ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+  if (COARSE) $('rs-hint').textContent = top ? 'Drag to move · Pinch to zoom · Tap 3D to tilt' : 'Drag to rotate · Pinch to zoom';
   const sc = $('rs-scale');
   if (!top){ sc.hidden = true; return; }
   sc.hidden = false;
@@ -373,7 +398,7 @@ function updateHud(){
   sc.innerHTML = `<div><i style="width:${k.px.toFixed(0)}px;border-top:0"></i><span>${lab(k.len, 'km', 'm', 1000)}</span></div>` +
     `<div><i style="width:${mi.px.toFixed(0)}px;border-bottom:0"></i><span>${mi.len < 1 ? mi.len + ' mi' : mi.len + ' mi'}</span></div>`;
 }
-$('rs-reset').onclick = () => setView(0, 0, FIT.r);
+$('rs-reset').onclick = () => { if (FIT.c) controls.target.copy(FIT.c); setView(0, 0, FIT.r); };
 $('rs-2d').onclick = () => setView(0, spherical().theta);
 $('rs-3d').onclick = () => setView(0.95, spherical().theta);
 $('rs-compass').onclick = () => { const s = spherical(); setView(s.phi, 0, s.radius); };
@@ -409,7 +434,7 @@ P.terrain_meta = fetchJ('terrain_meta.json');
 P.meta = fetchJ('layer_meta.json');
 P.population = fetchJ('population_series.json');
 const wave2 = P.boundaries.catch(() => null);
-P.terrain_grid = wave2.then(() => fetchB('terrain_grid.f32'));
+P.terrain_grid = wave2.then(() => P.terrain_meta).then(tm => fetchTerrain(tm, 'terrain_grid.f32'));
 P.land_cover = wave2.then(() => fetchImg('land_cover.png'));
 P.facilities = wave2.then(() => fetchJ('facilities.json'));
 P.power_points = wave2.then(() => fetchJ('power_points.json'));
@@ -418,9 +443,9 @@ P.rail = wave2.then(() => fetchJ('rail.json'));
 P.bridges = wave2.then(() => fetchJ('bridges.json'));
 const wave3 = P.terrain_grid.catch(() => null);
 P.roads = wave3.then(() => fetchHeavy('roads', 'roads.json'));
-P.waterbodies = wave3.then(() => fetchOptJ('waterbodies.json'));
+P.waterbodies = wave3.then(() => fetchHeavy('waterbodies', 'waterbodies.json', fetchOptJ));
 P.buildings = wave3.then(() => fetchHeavy('buildings', 'buildings.json'));
-P.hydrology = wave3.then(() => fetchJ('hydrology.json'));
+P.hydrology = wave3.then(() => fetchHeavy('hydrology', 'hydrology.json'));
 P.places = wave3.then(() => fetchOptJ('places.json')).catch(() => null);   // v5: optional (D-070)
 
 // ---- the county outline: drawn flat as soon as it lands, then draped when terrain is in ----
@@ -440,6 +465,7 @@ function fitCamera(b){
   const xs = all.map(p=>p[0]), ys = all.map(p=>p[1]);
   const cx = (Math.min(...xs)+Math.max(...xs))/2, cy = (Math.min(...ys)+Math.max(...ys))/2;
   const sx = Math.max(...xs)-Math.min(...xs), sy = Math.max(...ys)-Math.min(...ys);
+  FIT.c = new THREE.Vector3(cx, 0, -cy);
   const {w, h} = mapSize(), pd = pads(), hv = Math.max(h - pd.top - pd.bottom, 1);
   FIT.r = Math.max(sy * h / hv, sx * h / w) * 1.1 / (2 * Math.tan(camera.fov * Math.PI / 360));
   controls.maxDistance = FIT.r * 4; camera.far = Math.max(400000, FIT.r * 8); camera.updateProjectionMatrix();   // D-215
@@ -491,15 +517,7 @@ const firstDraw = P.boundaries.then(b => {
 });
 
 // ---- terrain: mesh plus the height function every overlay is draped with ----
-const terrainReady = Promise.all([P.terrain_meta, P.terrain_grid, maskReady]).then(([tm, buf, M]) => {
-  // D-217: over 20 million points the mesh outgrows what a browser can hold, so keep every k-th row and column
-  const every = Math.ceil(Math.sqrt(buf.byteLength / 8e7));
-  if (every > 1){
-    const src = new Float32Array(buf), W0 = tm.shape[1], nth = a => a.filter((_, i) => i % every === 0);
-    const ex = nth(tm.enu_x), ey = nth(tm.enu_y), out = new Float32Array(ex.length * ey.length);
-    for (let r = 0, i = 0; r < ey.length; r++) for (let c = 0; c < ex.length; c++) out[i++] = src[r * every * W0 + c * every];
-    tm = {...tm, enu_x: ex, enu_y: ey, shape: [ey.length, ex.length]}; buf = out.buffer;
-  }
+const terrainReady = Promise.all([P.terrain_grid, maskReady]).then(([{tm, buf}, M]) => {
   const grid = new Float32Array(buf);
   const [TH, TW] = tm.shape;
   // vertical exaggeration (viewer aid; stage geometry is 1:1): adaptive per county,
@@ -525,17 +543,18 @@ const terrainReady = Promise.all([P.terrain_meta, P.terrain_grid, maskReady]).th
            z >= tm.enu_y[TH-1]-margin && z <= tm.enu_y[0]+margin;
   }
   const geo = new THREE.BufferGeometry();
-  const verts = new Float32Array(TW*TH*3), idx = [];
+  const verts = new Float32Array(TW*TH*3), idx = new Uint32Array((TW-1)*(TH-1)*6);
   for (let r=0; r<TH; r++) for (let c=0; c<TW; c++){
     const i = r*TW+c, z = grid[i];
     verts[i*3] = tm.enu_x[c]; verts[i*3+1] = (z-terrMin)*EXAG; verts[i*3+2] = tm.enu_y[r];
   }
   // raster row 0 = north => enu_y decreases with r; wind CCW so front faces point +y
-  for (let r=0; r<TH-1; r++) for (let c=0; c<TW-1; c++){
-    const i=r*TW+c; idx.push(i, i+1, i+TW, i+1, i+TW+1, i+TW);
+  for (let r=0, k=0; r<TH-1; r++) for (let c=0; c<TW-1; c++){
+    const i=r*TW+c;
+    idx[k++]=i; idx[k++]=i+1; idx[k++]=i+TW; idx[k++]=i+1; idx[k++]=i+TW+1; idx[k++]=i+TW;
   }
   geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
-  geo.setIndex(idx);
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
   // land-cover texture coordinates: the PNG spans the grid's ENU box, north row first (no flip)
   const uv = new Float32Array(TW*TH*2);
   const x0 = Math.min(tm.enu_x[0], tm.enu_x[TW-1]), x1 = Math.max(tm.enu_x[0], tm.enu_x[TW-1]);
@@ -564,9 +583,10 @@ const terrainReady = Promise.all([P.terrain_meta, P.terrain_grid, maskReady]).th
   const terrMesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({vertexColors:true}));
   groups.terrain.add(terrMesh);
   // land cover on/off: the texture with white vertex colours, or the elevation colours alone
-  const elevCols = cols.slice(), white = new Float32Array(cols.length).fill(1);
+  const elevCols = cols.slice();
   function setCover(tex){
-    colAttr.copyArray(tex ? white : elevCols); colAttr.needsUpdate = true;
+    if (tex) colAttr.array.fill(1); else colAttr.copyArray(elevCols);
+    colAttr.needsUpdate = true;
     terrMesh.material.map = tex; terrMesh.material.needsUpdate = true;
     api.coverOn = !!tex; api.onCover?.(); requestRender();
   }
@@ -690,7 +710,15 @@ const work = [
     landCover.legend = [meta.land_cover, cover.gap];
     showLegend(meta.land_cover, cover.gap);
   }),
-  layer('waterbodies', [P.waterbodies], (T, wb) => {
+  layer('waterbodies', [P.waterbodies], (T, wb) => wb && BUILDERS.waterbodies(T, wb)),
+  layer('hydrology', [P.hydrology], (T, h) => h && BUILDERS.hydrology(T, h)),
+  layer('grid_lines', [P.power_lines], (T, pl) =>
+    lineGroup(groups.grid_lines, pl, s => new THREE.Color(s.kind === 'line' ? 0xe04ab0 : 0x9a6ab0), T)),
+  layer('buildings', [P.buildings], (T, bl) => bl && BUILDERS.buildings(T, bl)),
+];
+const BUILDERS = {   // also run on a phone when a held layer is loaded by hand (D-071)
+  hydrology: (T, h) => lineGroup(groups.hydrology, h, s => new THREE.Color(s.name ? 0x5b93e6 : 0x3f64a8), T),
+  waterbodies: (T, wb) => {
     if (!wb || !wb.length) return;
     const pos = [], index = [];
     for (const w of wb){
@@ -713,14 +741,7 @@ const work = [
     geo.computeVertexNormals();
     groups.waterbodies.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({color:0x3b78c9, specular:0x2a4a6a,
       shininess:40, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4})));
-  }),
-  layer('hydrology', [P.hydrology], (T, h) =>
-    lineGroup(groups.hydrology, h, s => new THREE.Color(s.name ? 0x5b93e6 : 0x3f64a8), T)),
-  layer('grid_lines', [P.power_lines], (T, pl) =>
-    lineGroup(groups.grid_lines, pl, s => new THREE.Color(s.kind === 'line' ? 0xe04ab0 : 0x9a6ab0), T)),
-  layer('buildings', [P.buildings], (T, bl) => bl && BUILDERS.buildings(T, bl)),
-];
-const BUILDERS = {   // also run on a phone when a held layer is loaded by hand (D-071)
+  },
   roads: (T, roads) => {
     const colors = {motorway:0xd9604a, trunk:0xd9604a, primary:0xe08a3c, secondary:0xd9b84a, tertiary:0xb8b87a};
     lineGroup(groups.roads, roads, s => new THREE.Color(colors[s.hwy] ?? 0x8a8a8a), T);
@@ -822,8 +843,8 @@ work.push(
       if (!row || !h) return;
       ck.checked = false; ck.disabled = true;
       const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'rs-load';
-      bt.textContent = `Load · ${Math.round(h.bytes / 1e6)} MB`;
-      bt.setAttribute('aria-label', `Load ${LABEL[k]}: ${Math.round(h.bytes / 1e6)} MB, not loaded automatically on phones`);
+      bt.textContent = `${h.bytes > 2e7 ? 'Load anyway' : 'Load'} · ${Math.round(h.bytes / 1e6)} MB`;
+      bt.setAttribute('aria-label', `Load ${LABEL[k]}: ${Math.round(h.bytes / 1e6)} MB, not loaded automatically on phones${h.bytes > 2e7 ? ', and may be more than a phone can hold' : ''}`);
       row.insertBefore(bt, row.querySelector('.rs-chev'));
       bt.onclick = () => { bt.disabled = true; bt.textContent = 'Loading…';
         Promise.all([terrainReady, fetchJ(h.file)]).then(([T, d]) => { BUILDERS[k](T, d); delete held[k];

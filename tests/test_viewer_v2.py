@@ -85,11 +85,11 @@ def _as_v3(gz_flag: str) -> str:
 def test_upgrade_v3_and_v4_keep_their_gzip_flag():
     # a v3 or v4 block mentions DecompressionStream too, so its flag decides .gz, not the v1 rule
     for old in ("RURALSIM_VIEWER v3", "RURALSIM_VIEWER v4", "RURALSIM_VIEWER v5", "RURALSIM_VIEWER v6", "RURALSIM_VIEWER v7",
-                "RURALSIM_VIEWER v8"):
+                "RURALSIM_VIEWER v8", "RURALSIM_VIEWER v9"):
         for flag in (bs.GZ_ON, bs.GZ_OFF):
             html, st = bs.upgrade_viewer(_as_v3(flag).replace("RURALSIM_VIEWER v3", old))
             assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
-    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v9"
+    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v10"
 
 
 def test_v6_phones_hold_back_layers_too_big_for_their_memory():
@@ -157,48 +157,59 @@ def test_old_credit_is_swapped_in_a_current_viewer_and_repack_no_longer_skips_it
     assert repack_viewers.one(S3(fixed), "b", e, False)[1] == "current"
 
 
-def test_camera_reaches_the_opening_distance_and_published_viewers_get_the_line_in_place():
+def test_camera_reaches_the_opening_distance():
     # D-215: North Slope opens 765 km up and Los Angeles 475 km on a phone; the camera stopped drawing at 400 km
-    assert TPL.count(bs.FIT_LINE + bs.FAR_LINE) == 1
-    three = bs.SITE_URL + bs.SHARED_VENDOR
-    now, _ = bs.upgrade_viewer(PILOT, three_base=three)
-    out = now.replace(bs.FAR_LINE, "").replace(bs.GZ_OFF, bs.GZ_ON)     # a v9 viewer published before D-215
-    assert bs.VIEWER_CURRENT in out and bs.needs_far_line(out)
-    fixed, st = bs.upgrade_viewer(out, three_base=three)
-    assert st == "upgraded" and fixed == now.replace(bs.GZ_OFF, bs.GZ_ON)
-    assert bs.upgrade_viewer(fixed, three_base=three) == (fixed, "current")
+    assert "controls.maxDistance = FIT.r * 4; camera.far = Math.max(400000, FIT.r * 8);" in TPL
+
+
+def test_repack_moves_a_published_v9_viewer_to_v10():
     import io, repack_viewers
+    three = bs.SITE_URL + bs.SHARED_VENDOR
+    now = bs.upgrade_viewer(PILOT, three_base=three)[0].replace(bs.GZ_OFF, bs.GZ_ON)
 
     class S3:
         def __init__(self, h): self.h, self.put = h, None
         def get_object(self, **k): return {"Body": io.BytesIO(self.h.encode())}
         def put_object(self, **k): self.put = k["Body"].decode()
-    e, s3 = {"fips5": "02185", "dir": "x"}, S3(out)
-    assert repack_viewers.one(s3, "b", e, False)[1] == "repacked" and s3.put == fixed
-    assert repack_viewers.one(S3(fixed), "b", e, False)[1] == "current"
+    e, s3 = {"fips5": "02050", "dir": "x"}, S3(now.replace(bs.VIEWER_CURRENT, bs.VIEWER_V9))
+    assert repack_viewers.one(s3, "b", e, False)[1] == "repacked" and s3.put == now
+    assert repack_viewers.one(S3(now), "b", e, False)[1] == "current"
 
 
-def test_oversized_terrain_is_thinned_and_published_viewers_get_the_lines_in_place():
-    # D-217: Bethel AK has 28.7 million terrain points; the next largest, Nome, has 17.6 million and is left alone
+def test_terrain_over_the_limit_is_thinned_as_it_downloads():
+    # D-217, D-220: Bethel AK's 28.7 million terrain points crashed an iPhone. Every k-th row and column is
+    # picked out of the stream, whatever the chunk sizes, and a short download is an error, not a wrong map
     import json, shutil, subprocess
-    assert TPL.count(bs.GRID_LINE + bs.THIN_LINES) == 1
-    three = bs.SITE_URL + bs.SHARED_VENDOR
-    now, _ = bs.upgrade_viewer(PILOT, three_base=three)
-    out = now.replace(bs.THIN_LINES, "")                 # a v9 viewer published before D-217
-    assert bs.needs_thin_lines(out)
-    assert bs.upgrade_viewer(out, three_base=three) == (now, "upgraded")
-    assert bs.upgrade_viewer(now, three_base=three) == (now, "current")
+    assert "const MAX_POINTS = LOW_MEM && !FULL ? 2e6 : 2e7;" in TPL
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    js = """const run = (R, C) => { let buf = new Float32Array(R * C).map((_, i) => Math.floor(i / C) * 10000 + i % C).buffer;
-      let tm = {shape: [R, C], enu_x: Array.from({length: C}, (_, i) => i * 90), enu_y: Array.from({length: R}, (_, i) => -i * 180)};
-      THIN
-      const g = new Float32Array(buf), [h, w] = tm.shape;
-      return [h, w, g.length, tm.enu_x[1], tm.enu_y[1], g[0], g[1], g[w], g[h * w - 1]]; };
-    console.log(JSON.stringify([run(3000, 9001), run(4, 5)]))""".replace("THIN", bs.THIN_LINES)
-    big, small = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
-    assert big == [1500, 4501, 1500 * 4501, 180, -360, 0, 2, 20000, 2998 * 10000 + 9000]     # the last kept point
-    assert small == [4, 5, 20, 90, -180, 0, 1, 10000, 30004]
+    fn = TPL[TPL.index("async function fetchTerrain("):TPL.index("const fetchImg = ")]
+    js = """const MAX_POINTS = 1000, ok = r => r; let file, step;
+      const fetchB = async () => file.buffer;
+      const getData = async () => new Response(new ReadableStream({start(c){ const b = new Uint8Array(file.buffer);
+        for (let i = 0; i < b.length; i += step) c.enqueue(b.slice(i, i + step)); c.close(); }}));
+      """ + fn + """
+      const run = async (R, C, s, cut = 0) => { step = s;
+        file = Float32Array.from({length: R * C - cut}, (_, i) => Math.floor(i / C) * 1000 + i % C);
+        const tm = {utm: 'z', shape: [R, C], enu_x: Array.from({length: C}, (_, i) => i * 90), enu_y: Array.from({length: R}, (_, i) => -i * 180)};
+        const o = await fetchTerrain(tm, 'x'), g = new Float32Array(o.buf), [h, w] = o.tm.shape, k = Math.round(o.tm.enu_x[1] / 90);
+        return [h, w, k, o.tm.enu_y[1], o.tm.utm, g.length === h * w && g.every((v, i) => v === Math.floor(i / w) * k * 1000 + i % w * k)]; };
+      (async () => console.log(JSON.stringify([await run(61, 100, 7), await run(61, 100, 1), await run(60, 100, 1e6), await run(4, 5, 3),
+        await run(61, 100, 64, 9).catch(e => e.message)])))()"""
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert out[0] == out[1] == [21, 34, 3, -540, "z", True] and out[2] == [20, 34, 3, -540, "z", True]
+    assert out[3] == [4, 5, 1, -180, "z", True]                               # under the limit: untouched
+    assert out[4] == "terrain grid is 24364 bytes, not 24400"
+
+
+def test_v10_phone_holds_back_rivers_and_lakes_and_opens_below_the_controls():
+    assert "fetchHeavy('hydrology', 'hydrology.json')" in TPL and "fetchHeavy('waterbodies', 'waterbodies.json', fetchOptJ)" in TPL
+    for k in ("hydrology", "waterbodies"):
+        assert f"BUILDERS.{k}(T, " in TPL and f"\n  {k}: (T, " in TPL
+    css = (REPO / "site" / bs.VIEWER_VENDOR.strip("/") / "places.js").read_text()
+    assert "right:64px;top:142px" in css and "#rs-views button{height:30px" in css and "{top: 180," in TPL   # 142 + 30 < 180
+    assert "if (FIT.c) controls.target.copy(FIT.c); setView(0, 0, FIT.r);" in TPL      # reset brings a moved map back
+    assert "controls.touches.ONE = top ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;" in TPL
 
 
 def test_v7_five_views_change_presets_not_facts():

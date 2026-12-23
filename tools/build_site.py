@@ -184,7 +184,8 @@ VIEWER_V5 = "RURALSIM_VIEWER v5"        # D-070: names you can click, cards, sea
 VIEWER_V6 = "RURALSIM_VIEWER v6"        # D-071: phones hold back layers too big for their memory
 VIEWER_V7 = "RURALSIM_VIEWER v7"        # D-070 step 2: five stakeholder views, #view= in the link
 VIEWER_V8 = "RURALSIM_VIEWER v8"        # D-073 (D-070 step 3): Census towns, utility areas, EMS, fiber by hex
-VIEWER_CURRENT = "RURALSIM_VIEWER v9"   # D-074 (D-070 step 4): town detail, 10 m terrain, 30 m cover, outlines
+VIEWER_V9 = "RURALSIM_VIEWER v9"        # D-074 (D-070 step 4): town detail, 10 m terrain, 30 m cover, outlines
+VIEWER_CURRENT = "RURALSIM_VIEWER v10"  # D-220: large counties open on a phone; phone layout
 GZ_OFF, GZ_ON = "const USE_GZ = false;", "const USE_GZ = true;"
 THREE_REV = "160"
 SHARED_VENDOR = f"/vendor/three-r{THREE_REV}/"
@@ -195,32 +196,7 @@ VIEWER_VENDOR = "/vendor/viewer-v8/"     # v9 (D-074): places.js + detail.js
 # went out with the old credit; it is swapped in place, without a version bump, so no back-fill treats them as out of date.
 OLD_CREDIT = "RuralSim · A GRAD company"
 CREDIT = "RuralSim is built by the team behind Get Rural America Done."
-# D-215: the camera stopped drawing at 400 km, and a large county opens from further away than that, so its map was
-# blank. The line below follows the opening distance, and is added in place, without a version bump, like the credit.
-FIT_LINE = "  FIT.r = Math.max(sy * h / hv, sx * h / w) * 1.1 / (2 * Math.tan(camera.fov * Math.PI / 360));\n"
-FAR_LINE = ("  controls.maxDistance = FIT.r * 4; camera.far = Math.max(400000, FIT.r * 8); "
-            "camera.updateProjectionMatrix();   // D-215\n")
-# D-217: Bethel AK's terrain has 28.7 million points, more than the mesh code can index, so nothing draped on it drew.
-# These lines thin a grid that size as it loads; they go in place too, and do nothing for a smaller grid.
-GRID_LINE = "const terrainReady = Promise.all([P.terrain_meta, P.terrain_grid, maskReady]).then(([tm, buf, M]) => {\n"
-THIN_LINES = """  // D-217: over 20 million points the mesh outgrows what a browser can hold, so keep every k-th row and column
-  const every = Math.ceil(Math.sqrt(buf.byteLength / 8e7));
-  if (every > 1){
-    const src = new Float32Array(buf), W0 = tm.shape[1], nth = a => a.filter((_, i) => i % every === 0);
-    const ex = nth(tm.enu_x), ey = nth(tm.enu_y), out = new Float32Array(ex.length * ey.length);
-    for (let r = 0, i = 0; r < ey.length; r++) for (let c = 0; c < ex.length; c++) out[i++] = src[r * every * W0 + c * every];
-    tm = {...tm, enu_x: ex, enu_y: ey, shape: [ey.length, ex.length]}; buf = out.buffer;
-  }
-"""
 _BLOCK_START = '<script type="importmap">'
-
-
-def needs_far_line(html: str) -> bool:
-    return FIT_LINE in html and FAR_LINE not in html
-
-
-def needs_thin_lines(html: str) -> bool:
-    return GRID_LINE in html and THIN_LINES not in html
 
 
 def _script_block(html: str) -> tuple[int, int] | None:
@@ -244,7 +220,7 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
     block = html[span[0]:span[1]]
     status = "current"
     if VIEWER_CURRENT not in block:
-        if any(v in block for v in (VIEWER_V2, VIEWER_V3, VIEWER_V4, VIEWER_V5, VIEWER_V6, VIEWER_V7, VIEWER_V8)):   # v2 (D-500) to v4: the one flag says whether it reads .gz
+        if any(v in block for v in (VIEWER_V2, VIEWER_V3, VIEWER_V4, VIEWER_V5, VIEWER_V6, VIEWER_V7, VIEWER_V8, VIEWER_V9)):   # v2 (D-500) to v4: the one flag says whether it reads .gz
             gz = GZ_ON in block
         # v1 viewers: generic script that reads ../viewer_data/ and sets __RURALSIM_READY
         elif "const DATA = '../viewer_data/';" not in block or "__RURALSIM_READY" not in block:
@@ -259,10 +235,6 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
         block, status = new, "upgraded"
     if OLD_CREDIT in block:
         block, status = block.replace(OLD_CREDIT, CREDIT), "upgraded"
-    if needs_far_line(block):
-        block, status = block.replace(FIT_LINE, FIT_LINE + FAR_LINE, 1), "upgraded"
-    if needs_thin_lines(block):
-        block, status = block.replace(GRID_LINE, GRID_LINE + THIN_LINES, 1), "upgraded"
     if three_base:
         base = three_base if three_base.endswith("/") else three_base + "/"
         block = (block.replace('"./vendor/three.module.js"', f'"{base}three.module.js"')
