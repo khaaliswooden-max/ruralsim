@@ -492,6 +492,14 @@ const firstDraw = P.boundaries.then(b => {
 
 // ---- terrain: mesh plus the height function every overlay is draped with ----
 const terrainReady = Promise.all([P.terrain_meta, P.terrain_grid, maskReady]).then(([tm, buf, M]) => {
+  // D-217: over 20 million points the mesh outgrows what a browser can hold, so keep every k-th row and column
+  const every = Math.ceil(Math.sqrt(buf.byteLength / 8e7));
+  if (every > 1){
+    const src = new Float32Array(buf), W0 = tm.shape[1], nth = a => a.filter((_, i) => i % every === 0);
+    const ex = nth(tm.enu_x), ey = nth(tm.enu_y), out = new Float32Array(ex.length * ey.length);
+    for (let r = 0, i = 0; r < ey.length; r++) for (let c = 0; c < ex.length; c++) out[i++] = src[r * every * W0 + c * every];
+    tm = {...tm, enu_x: ex, enu_y: ey, shape: [ey.length, ex.length]}; buf = out.buffer;
+  }
   const grid = new Float32Array(buf);
   const [TH, TW] = tm.shape;
   // vertical exaggeration (viewer aid; stage geometry is 1:1): adaptive per county,
