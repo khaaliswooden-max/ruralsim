@@ -86,3 +86,12 @@ def test_pages_say_how_many_protections_were_not_tested():
 def test_unknown_address_page_is_not_listed_or_indexed():
     html = (ROOT / "site/404.html").read_text()
     assert 'content="noindex"' in html and 'href="/"' in html and "canonical" not in html
+
+
+def test_no_other_site_may_embed_a_page():
+    """D-225: the rule covers every address on the site."""
+    rules = json.loads((ROOT / "vercel.json").read_text())["headers"]
+    every = {h["key"]: h["value"] for r in rules if r["source"] == "/(.*)" for h in r["headers"]}
+    assert "frame-ancestors 'self'" in every["Content-Security-Policy"]
+    assert every["X-Frame-Options"] == "SAMEORIGIN" and every["X-Content-Type-Options"] == "nosniff"
+    assert not any("<iframe" in p.read_text() for p in (ROOT / "site").glob("*.html"))
