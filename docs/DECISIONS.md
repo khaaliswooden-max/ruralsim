@@ -1061,6 +1061,9 @@ Khaalis opened Bethel on an iPhone after D-220. It stayed open through 3D, turni
 
 *Invalidated by:* a county build that fetches measured terrain for the whole grid.
 
+## D-419 (2026-12-25, governance) — Founding discount applies to annual plans only; a Scenario Study is never discounted; adds to D-411
+Decided by Khaalis on 2026-12-25. D-411's founding line ("the first 10 paying counties get 25% off year 1") is read as follows: the 25% applies to the first year of an annual plan (County Hosted, County Plus or Regional) for the first 10 paying counties, in exchange for the post-decision outcome record, use of the county's name in case studies and a one-year outcome review. A Scenario Study is a one-time purchase with no "year 1", so it stays $7,500 with no founding price; the study's fee still credits in full against County Plus within 90 days (D-411). A study's county may agree to an outcome record separately, at no charge either way. Every other line of D-411 stands. *Invalidated by:* a measured delivery cost that makes either line unsustainable (reprice, recorded as a new entry).
+
 ## D-222 (2026-12-25, viewer) — Terrain is drawn where it belongs
 - **Fault.** The terrain file is a grid of even steps in longitude and latitude. `terrain_meta.json` gives the map position of its middle row and column only, and the viewer laid every row straight. Parallels of latitude curve on the map, so heights slid north or south of the roads, rivers and outline: about 80 km at St. Matthew Island in Bethel AK, 14 km at Bethel's eastern end, 4 km in Flathead MT, 0.9 km in a corner of Hill TX.
 - **Fix.** The viewer reads the file onto even steps in map metres, using the exact UTM formulas. The box grows where the curve carries part of a county past its edge. Land cover, lakes, roads and town detail were already in true position and do not move.
