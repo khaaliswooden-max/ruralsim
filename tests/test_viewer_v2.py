@@ -91,7 +91,7 @@ def test_upgrade_v3_and_v4_keep_their_gzip_flag():
         for flag in (bs.GZ_ON, bs.GZ_OFF):
             html, st = bs.upgrade_viewer(_as_v3(flag).replace("RURALSIM_VIEWER v3", old))
             assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
-    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v12"
+    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v13"
 
 
 def test_v6_phones_hold_back_layers_too_big_for_their_memory():
@@ -167,7 +167,7 @@ def test_old_title_is_swapped_in_a_current_viewer_and_repack_no_longer_skips_it(
     title = lambda h: re.search(r"<title>(.*?)</title>", h)[1]
     assert re.fullmatch(r"RuralSim — .+ [A-Z]{2} \(\d{5}\) 3D map", title(now)) and "v0.1" not in TPL
     for kind in ("pilot", "county"):
-        out = now.replace(" 3D map</title>", f" {kind} twin v0.1</title>")          # a published v12 viewer
+        out = now.replace(" 3D map</title>", f" {kind} twin v0.1</title>")          # published before D-223
         assert out != now and bs.upgrade_viewer(out, three_base=three) == (now, "upgraded")
 
         class S3:
@@ -185,7 +185,7 @@ def test_camera_reaches_the_opening_distance():
     assert "controls.maxDistance = FIT.r * 4; camera.far = Math.max(400000, FIT.r * 8);" in TPL
 
 
-def test_repack_moves_published_v9_to_v11_viewers_to_the_current_one():
+def test_repack_moves_published_v9_to_v12_viewers_to_the_current_one():
     import io, repack_viewers
     three = bs.SITE_URL + bs.SHARED_VENDOR
     now = bs.upgrade_viewer(PILOT, three_base=three)[0].replace(bs.GZ_OFF, bs.GZ_ON)
@@ -195,7 +195,7 @@ def test_repack_moves_published_v9_to_v11_viewers_to_the_current_one():
         def get_object(self, **k): return {"Body": io.BytesIO(self.h.encode())}
         def put_object(self, **k): self.put = k["Body"].decode()
     e = {"fips5": "02050", "dir": "x"}
-    for old in (bs.VIEWER_V9, bs.VIEWER_V10, bs.VIEWER_V11):
+    for old in (bs.VIEWER_V9, bs.VIEWER_V10, bs.VIEWER_V11, bs.VIEWER_V12):
         s3 = S3(now.replace(bs.VIEWER_CURRENT, old))
         assert repack_viewers.one(s3, "b", e, False)[1] == "repacked" and s3.put == now
     assert repack_viewers.one(S3(now), "b", e, False)[1] == "current"
@@ -336,3 +336,10 @@ def test_v9_town_detail_loads_only_when_zoomed_in():
     for word in ("addr", "street", "owner", "phone"):          # outlines carry height and class only
         assert word not in code
     assert (REPO / "site" / "vendor" / "viewer-v7" / "places.js").exists()     # live v8 viewers still use it
+
+
+def test_hawaiian_home_lands_are_not_called_tribal():
+    # D-224: Census files them with tribal areas; the five Hawaii maps name them for what they are
+    assert "const HHL = COUNTY.st === 'HI';" in TPL
+    assert "HHL ? 'County and Hawaiian Home Land boundaries' : 'County and tribal boundaries'" in TPL
+    assert "${HHL ? 'Hawaiian Home Lands' : 'tribal areas'}" in TPL

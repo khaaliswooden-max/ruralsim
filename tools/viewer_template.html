@@ -52,7 +52,8 @@ Real deployment requires community consent, engineering review, and regulatory a
 {"imports": {"three": "./vendor/three.module.js"}}
 </script>
 <script type="module">
-// RURALSIM_VIEWER v12 (D-222): the terrain sits where it belongs. Its rows follow parallels of latitude,
+// RURALSIM_VIEWER v13 (D-224): Hawaiian Home Lands are named as such, not as tribal areas.
+// v12 (D-222): the terrain sits where it belongs. Its rows follow parallels of latitude,
 // which curve on the map; earlier versions laid them straight, 14 km out at the east end of Bethel AK.
 // v11 (D-221): terrain further from the county than was measured is drawn smooth instead
 // of streaked; a pinch on a phone zooms the map, never the page.
@@ -233,6 +234,9 @@ const STATES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'Californ
 // the county comes from the page title every viewer already has: "RuralSim — <County> <ST> (<FIPS>) …"
 const tm0 = /—\s*(.+?)\s+([A-Z]{2})\s+\((\d{5})\)/.exec(document.title) || [];
 const COUNTY = {name: tm0[1] || 'County', st: tm0[2] || '', fips: tm0[3] || ''};
+// Census files Hawaiian Home Lands with tribal areas, but they are a homestead trust run by the State of Hawaii.
+// Every area in the five Hawaii counties is one, and no other state has any (D-224).
+const HHL = COUNTY.st === 'HI';
 const HOME = document.getElementById('sitehome')?.getAttribute('href') || '/';
 const OSM = document.getElementById('osmcredit')?.textContent.trim() || 'Map data © OpenStreetMap contributors';
 const BUILD = (document.querySelector('#hud .sub')?.textContent || '').split('·')[0].trim();
@@ -909,7 +913,7 @@ work.push(
       ['rail','Rail', line('#555566','dashed')],['grid_lines','Power lines', line('#e04ab0')],
       ['grid_assets','Substations and generators', box('#e04ab0')],['buildings','Buildings', box('#a59e92')],
       ['bridges','Bridges, by condition', box('#d9b81a','50%')],['facilities','Public facilities', box('#e02626','50%')],
-      ['boundaries','County and tribal boundaries', line('#8f5427','dashed',2)],['terrain','Terrain', box('#9a8f78')]];
+      ['boundaries',HHL ? 'County and Hawaiian Home Land boundaries' : 'County and tribal boundaries', line('#8f5427','dashed',2)],['terrain','Terrain', box('#9a8f78')]];
     const TAG = {buildings: 'derived heights', facilities: 'some positions derived'};
     for (const [id, label, sw] of SHOW){
       if ((id === 'land_cover' || id === 'waterbodies') && !meta[id]) continue;   // county has none
@@ -971,7 +975,7 @@ work.push(
     }
   }).then(() => P.boundaries).then(b => {
     const t = [...new Set((b.tribal || []).map(x => x.name).filter(Boolean))];
-    if (t.length) addFact(t.length <= 2 ? esc(t.join(' and ')) : `${t.length} tribal areas`, 'tribal');
+    if (t.length) addFact(t.length <= 2 ? esc(t.join(' and ')) : `${t.length} ${HHL ? 'Hawaiian Home Lands' : 'tribal areas'}`, 'tribal');
   }).then(() => done('population'), e => done('population', e)),
 );
 

@@ -1078,3 +1078,11 @@ Decided by Khaalis on 2026-12-25. D-411's founding line ("the first 10 paying co
 - **Titles.** Every map's page title ended "pilot twin v0.1" or "county twin v0.1". It now ends "3D map". Published maps change with "Repack published viewers".
 
 *Invalidated by:* a newer Cropland Data Layer year.
+
+## D-224 (2026-12-25, viewer) — Hawaiian Home Lands are not called tribal areas
+- **Fault.** The five Hawaii maps called 6 to 27 Hawaiian Home Lands "tribal areas", because the Census file of tribal areas also holds them. They are a homestead trust for Native Hawaiians under the Hawaiian Homes Commission Act, run by the State of Hawaii.
+- **Fix.** On those maps the county line now reads "27 Hawaiian Home Lands" and the layer reads "County and Hawaiian Home Land boundaries". A check of all 3,144 published maps found these areas only in Hawaii's five counties, and nothing else in their lists.
+- **Viewer v13.** Only Hawaii changes, so "Repack published viewers" needs only 15001 15003 15005 15007 15009; other maps may stay on v12.
+- **Protection is unchanged.** Under D-420 the screening engine still gives Hawaiian Home Lands the same protection as tribal land: no siting and no figures for their people without a request.
+
+*Invalidated by:* Census moving Hawaiian Home Lands out of the tribal areas file.
