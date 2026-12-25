@@ -1060,3 +1060,12 @@ Khaalis opened Bethel on an iPhone after D-220. It stayed open through 3D, turni
 - **Found, not fixed.** The terrain grid follows parallels of latitude, but the viewer lays its rows straight. The heights slide north or south of the roads and rivers: about 14 km at Bethel's eastern end, over 1 km at the edge of the grid in 456 counties, 0.6 km in the median one. The new fill allows for this; the terrain itself is still drawn out of place.
 
 *Invalidated by:* a county build that fetches measured terrain for the whole grid.
+
+## D-222 (2026-12-25, viewer) — Terrain is drawn where it belongs
+- **Fault.** The terrain file is a grid of even steps in longitude and latitude. `terrain_meta.json` gives the map position of its middle row and column only, and the viewer laid every row straight. Parallels of latitude curve on the map, so heights slid north or south of the roads, rivers and outline: about 80 km at St. Matthew Island in Bethel AK, 14 km at Bethel's eastern end, 4 km in Flathead MT, 0.9 km in a corner of Hill TX.
+- **Fix.** The viewer reads the file onto even steps in map metres, using the exact UTM formulas. The box grows where the curve carries part of a county past its edge. Land cover, lakes, roads and town detail were already in true position and do not move.
+- **Checked two ways.** Grid positions match pyproj to under 0.0001 of a cell in eight counties. Against the separate 10 m terrain of the town squares, the typical height error (RMS) fell from 58 to 5 m in Flathead MT, 163 to 9 m in Garfield CO, 164 to 5 m in Kenai AK, 9.3 to 3.5 m in Los Angeles and 4.3 to 1.0 m in Hill TX.
+- **Viewer v12.** Published maps change with "Repack published viewers"; no terrain file is rebuilt.
+- **No live result changes.** The only engine that reads this grid is EXP-0004 (fixed wireless), which stays withdrawn. Its lookup has the same position error and also searches the north-to-south row list as if it ran south to north. Both must be fixed before anyone reuses it.
+
+*Invalidated by:* a terrain file built on map metres, which would need no straightening.

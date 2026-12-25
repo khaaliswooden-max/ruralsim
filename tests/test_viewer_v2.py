@@ -85,11 +85,11 @@ def _as_v3(gz_flag: str) -> str:
 def test_upgrade_v3_and_v4_keep_their_gzip_flag():
     # a v3 or v4 block mentions DecompressionStream too, so its flag decides .gz, not the v1 rule
     for old in ("RURALSIM_VIEWER v3", "RURALSIM_VIEWER v4", "RURALSIM_VIEWER v5", "RURALSIM_VIEWER v6", "RURALSIM_VIEWER v7",
-                "RURALSIM_VIEWER v8", "RURALSIM_VIEWER v9", "RURALSIM_VIEWER v10"):
+                "RURALSIM_VIEWER v8", "RURALSIM_VIEWER v9", "RURALSIM_VIEWER v10", "RURALSIM_VIEWER v11"):
         for flag in (bs.GZ_ON, bs.GZ_OFF):
             html, st = bs.upgrade_viewer(_as_v3(flag).replace("RURALSIM_VIEWER v3", old))
             assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
-    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v11"
+    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v12"
 
 
 def test_v6_phones_hold_back_layers_too_big_for_their_memory():
@@ -162,7 +162,7 @@ def test_camera_reaches_the_opening_distance():
     assert "controls.maxDistance = FIT.r * 4; camera.far = Math.max(400000, FIT.r * 8);" in TPL
 
 
-def test_repack_moves_published_v9_and_v10_viewers_to_the_current_one():
+def test_repack_moves_published_v9_to_v11_viewers_to_the_current_one():
     import io, repack_viewers
     three = bs.SITE_URL + bs.SHARED_VENDOR
     now = bs.upgrade_viewer(PILOT, three_base=three)[0].replace(bs.GZ_OFF, bs.GZ_ON)
@@ -172,7 +172,7 @@ def test_repack_moves_published_v9_and_v10_viewers_to_the_current_one():
         def get_object(self, **k): return {"Body": io.BytesIO(self.h.encode())}
         def put_object(self, **k): self.put = k["Body"].decode()
     e = {"fips5": "02050", "dir": "x"}
-    for old in (bs.VIEWER_V9, bs.VIEWER_V10):
+    for old in (bs.VIEWER_V9, bs.VIEWER_V10, bs.VIEWER_V11):
         s3 = S3(now.replace(bs.VIEWER_CURRENT, old))
         assert repack_viewers.one(s3, "b", e, False)[1] == "repacked" and s3.put == now
     assert repack_viewers.one(S3(now), "b", e, False)[1] == "current"
@@ -219,9 +219,7 @@ def test_v11_terrain_outside_the_measured_area_is_smooth_and_measured_points_are
     import json, shutil, subprocess
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    fill = TPL[TPL.index("function smoothFill("):TPL.index("const fetchImg = ")]
-    grid = TPL[TPL.index("function onGrid("):TPL.index("function makeMask(")]
-    js = fill + grid + """
+    js = TPL[TPL.index("function smoothFill("):TPL.index("const fetchImg = ")] + """
       const w = 64, h = 50, z = new Float32Array(w * h), known = new Uint8Array(w * h);
       for (let r = 0; r < h; r++) for (let c = 0; c < w; c++){ const i = r * w + c;
         z[i] = c % 2 ? 900 : 100; known[i] = r < 20 ? 1 : 0; }                    // ridges, streaked down past row 20
@@ -230,12 +228,42 @@ def test_v11_terrain_outside_the_measured_area_is_smooth_and_measured_points_are
       for (let i = 0; i < z.length; i++) if (known[i]) kept &&= z[i] === was[i];
         else { lo = Math.min(lo, z[i]); hi = Math.max(hi, z[i]); if (i % w) rough = Math.max(rough, Math.abs(z[i] - z[i - 1])); }
       const none = new Float32Array([1, 2, 3, 4]); smoothFill(none, 2, 2, new Uint8Array(4));
-      const at = onGrid({utm: 'EPSG:32604', enu_origin_deg: [-160.19583357193727, 60.849010783242946]});
-      console.log(JSON.stringify([missing, kept, rough, lo, hi, [...none], at([0, 0]), at([390421, 25052]), onGrid({})([5, 6])]))"""
+      console.log(JSON.stringify([missing, kept, rough, lo, hi, [...none]]))"""
     out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert out[0] == 64 * 30 and out[1] and out[2] < 1 and 100 <= out[3] <= out[4] <= 900
-    assert out[5] == [1, 2, 3, 4] and out[6] == [0, 0] and out[8] == [5, 6]           # nothing measured, or no projection: as is
-    assert 9000 < 25052 - out[7][1] < 16000                                            # the east end sits about 14 km off the grid row
+    assert out[5] == [1, 2, 3, 4]                                                      # nothing measured: left as is
+
+
+def test_v12_terrain_is_drawn_where_it_belongs():
+    # D-222: the file's rows are parallels of latitude, which curve on the map. Heights here are the point's own
+    # latitude and longitude, so any height read off the straightened grid says where it really came from.
+    import json, shutil, subprocess
+    pyproj = pytest.importorskip("pyproj")
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    lon0, lat0, utm, W, H = -160.2, 60.85, "EPSG:32604", 240, 150            # Bethel AK's frame, far from its meridian
+    fwd = pyproj.Transformer.from_crs(4326, utm, always_xy=True)
+    ox, oy = fwd.transform(lon0, lat0)
+    lons, lats = [-166 + 13 * c / (W - 1) for c in range(W)], [62.5 - 4 * r / (H - 1) for r in range(H)]
+    tm = {"utm": utm, "enu_origin_deg": [lon0, lat0], "shape": [H, W],
+          "enu_x": [round(fwd.transform(v, lat0)[0] - ox, 1) for v in lons], "enu_y": [round(fwd.transform(lon0, v)[1] - oy, 1) for v in lats]}
+    x, y = fwd.transform(-153.2, 62.45)                                       # a corner the curve carries past the file's box
+    ring = [[-1000, -1000], [1000, -1000], [x - ox, y - oy]]
+    js = TPL[TPL.index("const utmToDeg"):TPL.index("const fetchImg = ")] + f"""
+      const tm = {json.dumps(tm)}, lons = {json.dumps(lons)}, lats = {json.dumps(lats)}, b = {{county: {json.dumps(ring)}}};
+      const of = f => straighten(tm, Float32Array.from({{length: tm.shape[0] * tm.shape[1]}}, (_, i) => f(i / lons.length | 0, i % lons.length)), b);
+      const A = of((r, c) => lons[c]), B = of((r, c) => lats[r]), w = A.tm.shape[1], out = [];
+      for (let i = 0; i < A.grid.length; i += 97) if (A.inside[i]) out.push([A.tm.enu_x[i % w], A.tm.enu_y[i / w | 0], A.grid[i], B.grid[i]]);
+      const flat = straighten({{...tm, utm: 'x'}}, new Float32Array([7]), b);
+      console.log(JSON.stringify([out, A.tm.shape, A.tm.enu_y[0], flat.grid[0], Math.min(...A.inside)]))"""
+    pts, shape, top, flat, least = json.loads(subprocess.run(["node", "-"], input=js, capture_output=True, text=True, check=True).stdout)
+    assert len(pts) > 200 and least == 0 and flat == 7                        # ground the file lacks is marked; no known zone: as is
+    assert shape[0] > H and top >= y - oy                                     # the box grows to hold the whole county
+    for ex, ey, lon, lat in pts:
+        if not (lons[1] < lon < lons[-2] and lats[-2] < lat < lats[1]):
+            continue                                                          # clamped at the file's edge
+        px, py = fwd.transform(lon, lat)
+        assert abs(px - ox - ex) < 60 and abs(py - oy - ey) < 60              # cells are 2,900 by 3,000 m
 
 
 def test_v11_a_pinch_never_zooms_the_page():
