@@ -328,3 +328,10 @@ def eia_delivery_companies(year: int = 2024) -> pd.DataFrame | None:
     competitive-area TDUs. None until the table is in R2 (run "Mirror EIA delivery companies")."""
     return _optional(f"eia/{year}/eia861_delivery_companies.parquet",
                      CACHE / "eia" / str(year) / "eia861_delivery_companies.parquet")
+
+
+@lru_cache(maxsize=8)
+def eia930_hourly(year: int = 2024) -> pd.DataFrame | None:
+    """EIA-930 hourly demand by balancing authority (LR-15, D-141): ba_code, utc_hour, demand_mw.
+    One year, all BAs. None until the table is in R2 (run "Mirror EIA-930 hourly demand")."""
+    return _optional(f"eia/930/{year}/ba_hourly_demand.parquet", CACHE / "eia" / "930" / f"{year}_ba_hourly_demand.parquet")

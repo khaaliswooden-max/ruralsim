@@ -130,6 +130,18 @@ scenario_inputs:
                      note: "D-122 (BAAJA sec. 229 levers). Curtailable share scales the unrecovered-capacity term only;
                             premium x grid MWh is credited to other customers; exit stress is reported as ends over
                             params/large_load_terms_assumed.yaml, never scored. Absent: every result unchanged."}
+  large_load_terms.curtailment: {provenance: stated, card_kinds: [proposal_card],
+                     fields: [trigger, max_hours_per_year, max_event_hours, notice_minutes, price_trigger_usd_per_mwh,
+                              firm_conversion_year],
+                     values: {trigger: [local_headroom, system_emergency, price, utility_discretion]},
+                     note: "D-141 (interruptible service). Needs curtailable_share_of_peak above 0. With a share above 0 a
+                            proposal-card run adds an `interruptible` block beside the full-peak results: a seeded
+                            firm-planning solve at (facility peak - on-site firm MW - solar credit) x (1 - share) on the
+                            full-peak solve's draws, with rates on its upgrade list; with --deterministic, the firm peak
+                            against physics_exact's overload threshold, the cut needed at county peak, storage
+                            ride-through and curtailment hours (stated cap, or local_headroom from LR-15 EIA-930 hourly
+                            BA demand; any other trigger indeterminate). The full-peak screen sets every verdict. No
+                            share: every result unchanged."}
   # --- D-111: fields a proposal card can set. Experiment and back-test cards
   # --- keep the fields above unchanged; these are optional and ignored when absent.
   site_resolution:  {provenance: hypothetical, values: [point, h3_r8, blockgroup_2020, plss_section],
@@ -140,7 +152,7 @@ scenario_inputs:
                      fields: [pwsid_or_name, stream_or_aquifer_name],
                      note: "selects which comparison cooling_water leads with; unknown runs every comparison"}
   cooling_type_unknown: {rule: "when a card says cooling is unknown, every cooling_type value is run and reported (as PREREGISTRATION §4.1 does)"}
-  backup_generation: {provenance: hypothetical, fields: [mw, fuel], note: "recorded and listed under not_modelled (emissions, noise); no module reads it in v0.2"}
+  backup_generation: {provenance: hypothetical, fields: [mw, fuel], note: "recorded and listed under not_modelled (emissions, noise); from D-141 the interruptible block reads mw for ride-through (null counts as 0 and says so); emissions and noise stay not modelled"}
   local_setback_m:  {provenance: observed, note: "entered from the county's own ordinance if it has one; recorded and listed under not_modelled (setbacks) in v0.2"}
 
 # ---------------------------------------------------------------------------
