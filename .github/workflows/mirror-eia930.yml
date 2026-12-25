@@ -1,0 +1,29 @@
+# EIA-930 hourly demand by balancing authority, 2024 -> R2, for interruptible service (LR-15, D-141). Add-only.
+# Manual: Actions -> "Mirror EIA-930 hourly demand" -> Run workflow.
+name: Mirror EIA-930 hourly demand
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eia930:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: EIA-930 hourly demand
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ruralsim-data
+          PYTHONUNBUFFERED: "1"
+        run: python tools/mirror_eia930.py

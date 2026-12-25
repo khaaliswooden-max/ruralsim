@@ -21,7 +21,7 @@ import yaml
 from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
-from tools.engines.ai_infra import (cooling_water, data, ercot_wires, fiber, fiscal, fiscal_exact, fiscal_ranges, flood, physics_exact, gate, network, power_flow,
+from tools.engines.ai_infra import (cooling_water, curtailment, data, ercot_wires, fiber, fiscal, fiscal_exact, fiscal_ranges, flood, physics_exact, gate, network, power_flow,
                                     proposal, rate_impact, run, tribal)
 from tools.engines.ai_infra.run import band
 
@@ -144,11 +144,17 @@ def run_card(ecard, seeds, cfg, activsg, deterministic=False):
                                                    terms=None if nb else sc.get("large_load_terms"), llp=LLP)
                 else:
                     rates[alloc] = {"status": "blocked", "reason": f"power_flow {pfo.get('status')}"}
+            terms = None if nb else sc.get("large_load_terms")
+            irec = (interruptible_seed(sc, terms, peak, on, o, cpeak, cpf, pf, net_peak, grid_mwh, onsite_capex, net,
+                                       sites, cands, arow, cfg, activsg, state, fips5, seed)
+                    if curtailment.applies(terms) else None)
             seed_rec = {"seed": seed, "inputs": {"it_load_mw": it, "pue": pue, "facility_load_factor": lf,
                                                  "facility_peak_mw": peak, "net_peak_mw": net_peak, "grid_mwh": grid_mwh,
                                                  "county_peak_mw": cpeak, "county_load_info": cinfo,
                                                  "onsite_capex_usd": onsite_capex},
                         "power_flow": pfo, "rate_impact": rates}
+            if irec is not None:
+                seed_rec["interruptible"] = irec
             if not nb:
                 c = ctx[sc["option_id"]]
                 w = c["water"]
@@ -159,7 +165,8 @@ def run_card(ecard, seeds, cfg, activsg, deterministic=False):
                                               np.random.default_rng([int(fips5), seed, 7]))
             per_seed.append(seed_rec)
         if income_masked:
-            for r_ in (x for s_ in per_seed for x in s_["rate_impact"].values()):
+            for r_ in (x for s_ in per_seed for x in [*s_["rate_impact"].values(),
+                       *((s_.get("interruptible") or {}).get("rate_impact_firm_planning") or {}).values()]):
                 for u_ in r_.get("per_utility", []):
                     u_["lowest_quintile_energy_cost_share_change_pp"] = run.MASKED_INCOME
                     for c_ in (u_.get("cases") or {}).values():
@@ -170,6 +177,9 @@ def run_card(ecard, seeds, cfg, activsg, deterministic=False):
         else:
             summ.update(cooling_water=run.summarise_water(per_seed), flood=run.summarise_flood(per_seed),
                         fiber={"fiber": True, **ctx[sc["option_id"]]["fiber"]})
+        isum = curtailment.summarise_seeded(per_seed)
+        if isum is not None:
+            summ["interruptible"] = isum
         scen_out[sc["name"]] = {"scenario": sc, "summary": summ, "seeds": per_seed}
 
     site_rec = {oid: {"lon": st["lonlat"][0], "lat": st["lonlat"][1], "enu_m": list(st["xy"]),
@@ -188,7 +198,59 @@ def run_card(ecard, seeds, cfg, activsg, deterministic=False):
             **({"ercot_wires": ew} if ew is not None else {}),
             **({"physics_exact": deterministic_physics(ecard, net, sites, ctx, fips5, cands, tier, hh_in, cfg, activsg,
                                                        state)} if deterministic else {}),
-            "not_modelled_entries": pmask["entries"] + ff_entries + fr_entries, "scenarios": scen_out}
+            "not_modelled_entries": pmask["entries"] + ff_entries + fr_entries + interruptible_entries(ecard),
+            "scenarios": scen_out}
+
+
+def interruptible_seed(sc, terms, peak, on, o, cpeak, cpf, pf, net_peak, grid_mwh, onsite_capex, net, sites, cands,
+                       arow, cfg, activsg, state, fips5, seed) -> dict:
+    """D-141: the firm-planning solve for one seed, beside the full-peak one (which is not changed).
+    Same network draws: the rng is rebuilt from the full-peak solve's seed key. Storage is left out
+    of the firm peak because it is what rides through a cut (curtailment.py)."""
+    f = curtailment.share(terms)
+    firm = max(peak - on.get("firm_mw", 0) - on.get("solar_mw", 0) * o["solar_peak_credit"], 0.0) * (1.0 - f)
+    if cpeak is None:
+        pfo = {"status": "blocked", "reason": "no county load"}
+    elif firm <= 0:
+        pfo = {"status": "computed", "thermal_overloads_n0": 0, "voltage_violations_n0": 0, "required_upgrades": [],
+               "note": "fully interruptible: no firm load is planned; the tap itself is not costed here"}
+    else:
+        pfo = power_flow.run(net, sites[sc["option_id"]]["xy"], firm, pf, cpeak, cpf, cfg, activsg, state,
+                             np.random.default_rng([int(fips5), seed, 4]))
+    rates = {}
+    for alloc in rate_impact.ALLOCATIONS:
+        if pfo.get("status") == "computed":
+            rates[alloc] = rate_impact.run(cands, pfo.get("required_upgrades"),
+                                           {"peak_mw_net": net_peak, "grid_mwh": grid_mwh}, {"capex_usd": onsite_capex},
+                                           alloc, arow, cfg, np.random.default_rng([int(fips5), seed, 5]),
+                                           terms=terms, llp=LLP)
+        else:
+            rates[alloc] = {"status": "blocked", "reason": f"power_flow {pfo.get('status')}"}
+    return {"firm_peak_mw": firm, "curtailable_share_of_peak": f, "power_flow_firm_planning": pfo,
+            "rate_impact_firm_planning": rates}
+
+
+def interruptible_entries(ecard) -> list[dict]:
+    ids = sorted({sc["option_id"] for sc in ecard["scenarios"] if curtailment.applies(sc.get("large_load_terms"))})
+    return curtailment.not_modelled_entries(ids) if ids else []
+
+
+def interruptible_deterministic(ecard, oid, grid, cands, cfg) -> dict | None:
+    """D-141 block for one option at full build-out (--deterministic only)."""
+    scs = [sc for sc in ecard["scenarios"] if sc.get("option_id") == oid and not sc.get("no_build")]
+    if not scs:
+        return None
+    sc = max(scs, key=lambda x: x["it_load_mw"])
+    terms = sc.get("large_load_terms")
+    if not curtailment.applies(terms):
+        return None
+    shape, source = None, None
+    if ((terms or {}).get("curtailment") or {}).get("trigger") == "local_headroom":
+        ba = curtailment.county_ba(cands, data.eia("eia861_sales_ult_cust"))
+        if ba is not None:
+            shape, source = curtailment.ba_shape(data.eia930_hourly(2024), ba["ba_code"])
+            source = {**(source or {}), "utility": ba["utility_name"]}
+    return curtailment.screen(terms, sc.get("onsite"), sc.get("backup_generation"), grid, cfg, shape, source)
 
 
 def deterministic_physics(ecard, net, sites, ctx, fips5, cands, tier, hh_in, cfg, activsg, state) -> dict:
@@ -210,7 +272,11 @@ def deterministic_physics(ecard, net, sites, ctx, fips5, cands, tier, hh_in, cfg
                            and sc.get("cooling")})
         w = ctx[o["option_id"]]["water"]
         wr = {ct: physics_exact.water(w["weather"], it, ct, w["county_use"], w["source_gauge"], cfg) for ct in coolings}
-        out["per_option"].append({"option_id": o["option_id"], "it_load_mw": it, "grid": g, "water": wr})
+        rec = {"option_id": o["option_id"], "it_load_mw": it, "grid": g, "water": wr}
+        ib = interruptible_deterministic(ecard, o["option_id"], g, cands, cfg)
+        if ib is not None:
+            rec["interruptible"] = ib
+        out["per_option"].append(rec)
     return out
 
 
@@ -357,6 +423,8 @@ def main(argv=None):
                "fiscal_exact": rec["fiscal_exact"],
                **({"ercot_wires": rec["ercot_wires"]} if "ercot_wires" in rec else {}),
                **({"physics_exact": rec["physics_exact"]} if "physics_exact" in rec else {}),
+               **({"params_interruptible_sha256": run.sha(curtailment.PARAMS_PATH),
+                   "interruptible_verdict_screen": curtailment.VERDICT_SCREEN} if interruptible_entries(ecard) else {}),
                "stated_not_checked": ({"label": "stated by the submitter, not checked by RuralSim",
                                        "items": ecard["stated_not_checked"]} if ecard["stated_not_checked"] else None),
                "decision": ecard["decision"], "county_rules": ecard["county_rules"],

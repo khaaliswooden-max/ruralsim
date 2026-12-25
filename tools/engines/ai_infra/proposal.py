@@ -17,7 +17,7 @@ from pathlib import Path
 import h3
 import yaml
 
-from tools.engines.ai_infra import gate
+from tools.engines.ai_infra import curtailment, gate
 
 MODULES = ["power_flow", "rate_impact", "cooling_water", "flood", "fiber"]
 COOLING = ("evaporative", "adiabatic_hybrid", "dry")
@@ -76,7 +76,7 @@ def site_of(card, option) -> dict:
 
 
 TERMS_KEYS = {"curtailable_share_of_peak", "premium_usd_per_mwh", "premium_basis", "exit_liability",
-              "financial_security_share_of_upgrades", "exit_year"}
+              "financial_security_share_of_upgrades", "exit_year", "curtailment"}   # curtailment: D-141
 
 
 def terms_problems(o) -> list[str]:
@@ -100,7 +100,7 @@ def terms_problems(o) -> list[str]:
         why.append(f"option {oid}: large_load_terms.exit_liability must be true or false")
     if "exit_year" in t and not (isinstance(t["exit_year"], int) and not isinstance(t["exit_year"], bool) and t["exit_year"] >= 1):
         why.append(f"option {oid}: large_load_terms.exit_year must be a whole number of years, 1 or more")
-    return why
+    return why + curtailment.problems(oid, t)
 
 
 def validate(card) -> list[str]:

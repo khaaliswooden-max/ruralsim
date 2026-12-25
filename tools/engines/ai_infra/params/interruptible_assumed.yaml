@@ -1,0 +1,8 @@
+# D-141: assumptions for interruptible (non-firm) service on proposal cards. All `assumed`.
+# Kept apart from assumed.yaml so params_sha256 and every earlier result stay unchanged (the
+# pattern of fiscal_assumed.yaml, D-118, and large_load_terms_assumed.yaml, D-122). Ends, not
+# draws: nothing here enters a seed stream.
+#
+# No curtailment hours, notice or price live here on purpose: RuralSim never infers a contract
+# term (D-122, D-141). A card that states none reads indeterminate.
+firm_conversion_year: [3, 10]   # year the utility makes a non-firm load firm, when the card states none
