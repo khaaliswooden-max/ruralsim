@@ -1072,3 +1072,9 @@ Decided by Khaalis on 2026-12-25. D-411's founding line ("the first 10 paying co
 - **No live result changes.** The only engine that reads this grid is EXP-0004 (fixed wireless), which stays withdrawn. Its lookup has the same position error and also searches the north-to-south row list as if it ran south to north. Both must be fixed before anyone reuses it.
 
 *Invalidated by:* a terrain file built on map metres, which would need no straightening.
+
+## D-223 (2026-12-25, viewer) — Pilot maps on 2025 land cover; map titles drop "v0.1"
+- **Land cover.** The Wilcox AL, Teton ID, Thurston NE and McDowell WV maps on ruralsim.io still drew the 2021 or 2023 Cropland Data Layer, which left 36%, 9%, 10% and 42% of the image bare. `tools/refresh_land_cover.py --world` rebuilt them from the 2025 national raster (D-043, D-216); nothing is bare now, and each image is byte-identical to the copy already on R2. The build's own `layers/land_cover/` files are not touched, so no experiment changes.
+- **Titles.** Every map's page title ended "pilot twin v0.1" or "county twin v0.1". It now ends "3D map". Published maps change with "Repack published viewers".
+
+*Invalidated by:* a newer Cropland Data Layer year.

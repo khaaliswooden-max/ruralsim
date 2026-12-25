@@ -70,10 +70,10 @@
     "notes": "tribal fee parcels overlap tribal_boundaries; jurisdiction marker authoritative there"
   },
   "land_cover": {
-    "source": "USDA NASS Cropland Data Layer 2021 (non-crop classes from NLCD)",
+    "source": "USDA NASS Cropland Data Layer 2025 (non-crop classes from NLCD)",
     "provenance": "observed",
     "license": "public domain",
-    "vintage": "2021",
+    "vintage": "2025",
     "notes": "classified 30 m satellite land cover folded to ten classes, majority-resampled to 60.0 m and draped on the terrain; crop-class accuracy is high, forest, shrub and wetland classes are less certain (NASS accuracy reports)",
     "classes": [
       {
@@ -128,14 +128,15 @@
       }
     ],
     "shares": {
-      "open water": 0.0014,
-      "wetland": 0.0522,
-      "forest": 0.4374,
-      "shrubland": 0.2433,
-      "grassland and pasture": 0.0002,
-      "hay and alfalfa": 0.0771,
-      "cropland": 0.1792,
-      "developed": 0.0093
+      "open water": 0.0016,
+      "wetland": 0.0504,
+      "forest": 0.4544,
+      "shrubland": 0.201,
+      "grassland and pasture": 0.0268,
+      "hay and alfalfa": 0.0616,
+      "cropland": 0.186,
+      "developed": 0.0181,
+      "barren": 0.0001
     }
   },
   "waterbodies": {

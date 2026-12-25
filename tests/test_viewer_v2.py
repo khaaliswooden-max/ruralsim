@@ -24,7 +24,9 @@ def test_template_is_current_with_gz_off_and_local_vendor():
 def test_upgrade_v1_pilot_keeps_head_and_hud_and_swaps_script():
     html, st = bs.upgrade_viewer(PILOT, three_base="https://www.ruralsim.io" + bs.SHARED_VENDOR)
     assert st == "upgraded" and bs.VIEWER_CURRENT in html and bs.GZ_OFF in html   # pilot read plain files
-    assert html[:html.index('<script type="importmap">')] == PILOT[:PILOT.index('<script type="importmap">')]
+    old_head = PILOT[:PILOT.index('<script type="importmap">')]
+    assert "pilot twin v0.1</title>" in old_head                                   # the title's ending is the one change (D-223)
+    assert html[:html.index('<script type="importmap">')] == old_head.replace("pilot twin v0.1</title>", "3D map</title>")
     assert '"https://www.ruralsim.io/vendor/three-r160/three.module.js"' in html
     assert "'https://www.ruralsim.io/vendor/three-r160/OrbitControls.js'" in html
     assert "./vendor/" not in html
@@ -155,6 +157,27 @@ def test_old_credit_is_swapped_in_a_current_viewer_and_repack_no_longer_skips_it
     s3 = S3(out)
     assert repack_viewers.one(s3, "b", e, False)[1] == "repacked" and s3.put == fixed
     assert repack_viewers.one(S3(fixed), "b", e, False)[1] == "current"
+
+
+def test_old_title_is_swapped_in_a_current_viewer_and_repack_no_longer_skips_it():
+    # D-223: the script reads county, state and FIPS code from the title, so only the ending changes
+    import io, re, repack_viewers
+    three = bs.SITE_URL + bs.SHARED_VENDOR
+    now = bs.upgrade_viewer(PILOT, three_base=three)[0].replace(bs.GZ_OFF, bs.GZ_ON)
+    title = lambda h: re.search(r"<title>(.*?)</title>", h)[1]
+    assert re.fullmatch(r"RuralSim — .+ [A-Z]{2} \(\d{5}\) 3D map", title(now)) and "v0.1" not in TPL
+    for kind in ("pilot", "county"):
+        out = now.replace(" 3D map</title>", f" {kind} twin v0.1</title>")          # a published v12 viewer
+        assert out != now and bs.upgrade_viewer(out, three_base=three) == (now, "upgraded")
+
+        class S3:
+            put = None
+            def __init__(self, h): self.h = h
+            def get_object(self, **k): return {"Body": io.BytesIO(self.h.encode())}
+            def put_object(self, **k): self.put = k["Body"].decode()
+        s3 = S3(out)
+        assert repack_viewers.one(s3, "b", {"fips5": "01131", "dir": "x"}, False)[1] == "repacked" and s3.put == now
+        assert repack_viewers.one(S3(now), "b", {"fips5": "01131", "dir": "x"}, False)[1] == "current"
 
 
 def test_camera_reaches_the_opening_distance():
