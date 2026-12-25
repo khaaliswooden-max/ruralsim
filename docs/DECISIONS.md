@@ -1087,6 +1087,15 @@ Decided by Khaalis on 2026-12-25. D-411's founding line ("the first 10 paying co
 
 *Invalidated by:* Census moving Hawaiian Home Lands out of the tribal areas file.
 
+## D-225 (2026-12-25, site) — No other site may embed RuralSim
+The December 22 site check found no security headers on the home page. Khaalis asked for the safest choice of who may embed the site.
+- **Rule.** Only RuralSim's own pages may show ruralsim.io in a frame (`frame-ancestors 'self'`, with `X-Frame-Options` for old browsers). A copy of the screen inside someone else's page could be dressed up as a finding or an endorsement, and nothing needs it: RuralSim has no frames of its own, and in the owner's repositories that a code search could read, GRAD links to ruralsim.io and nothing embeds it.
+- **Also set.** `nosniff` (a browser never guesses a file's type), no plug-ins, no change of base address.
+- **Links still work** everywhere, and so do social previews.
+- **Not covered.** The county maps on data.ruralsim.io are served from storage, not by this file, so they can still be embedded. There is no script policy: every page carries inline scripts, which would have to move to files first.
+
+*Invalidated by:* a partner that needs to embed a page (add that one address to `frame-ancestors`, and drop `X-Frame-Options`, which cannot list one).
+
 ## D-141 (2026-12-25, rollout step 2) — Interruptible service: a firm-planning screen beside full peak, ride-through and curtailment hours; LR-15 EIA-930 hourly demand
 **Asked for by Khaalis on 2026-12-25** ("build it as a PR"), from the design note of 2026-12-14. **Verdict rule decided by Khaalis on 2026-12-14:** the full-peak screen keeps setting every grid verdict, and the firm-planning screen is reported beside it until a FERC rule or a filed state tariff defines non-firm service. `judge_card` is not changed.
 
