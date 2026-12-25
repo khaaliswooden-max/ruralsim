@@ -1050,5 +1050,15 @@ From the December 22 site check, items 4 to 7 and five smaller ones.
 
 *Invalidated by:* a phone crash on a county under these limits.
 
+## D-221 (2026-12-25, viewer) — Terrain that was never measured is drawn smooth, and a pinch zooms the map, not the page
+Khaalis opened Bethel on an iPhone after D-220. It stayed open through 3D, turning, tilting and all five views. Two faults showed.
+- **Streaks outside the county.** Not from the D-220 thinning: they are in the published terrain files. The download stops 0.062 degrees outside the county; the build then stretched the last measured heights to the edges of the grid (`tools/build_stage.py`), which draws as streaks and fans. 1,195 counties in 49 states have such ground over more than 1% of the map; Bethel over 64%.
+- **Fix.** The viewer fills everything beyond the measured area from coarser and coarser averages of the measured heights. Measured points do not change. "About this map" now says that this ground is a fill, not measured. No county is rebuilt.
+- **Page zoom.** A pinch with a finger on a place name zoomed the whole web page. The map then filled the screen, controls out of reach, and refused the pinch that would undo it. Now nothing in the viewer zooms the page, names let a finger through to the map, and a tap on a name still selects it. The cost: the layer panel's text can no longer be enlarged by pinching.
+- **Also.** On a phone the county opens clear of the map buttons on the right.
+- **Viewer v11,** so one "Repack published viewers" run carries D-220 and this to all counties, Bethel included.
+- **Found, not fixed.** The terrain grid follows parallels of latitude, but the viewer lays its rows straight. The heights slide north or south of the roads and rivers: about 14 km at Bethel's eastern end, over 1 km at the edge of the grid in 456 counties, 0.6 km in the median one. The new fill allows for this; the terrain itself is still drawn out of place.
+
+*Invalidated by:* a county build that fetches measured terrain for the whole grid.
 ## D-419 (2026-12-25, governance) — Founding discount applies to annual plans only; a Scenario Study is never discounted; adds to D-411
 Decided by Khaalis on 2026-12-25. D-411's founding line ("the first 10 paying counties get 25% off year 1") is read as follows: the 25% applies to the first year of an annual plan (County Hosted, County Plus or Regional) for the first 10 paying counties, in exchange for the post-decision outcome record, use of the county's name in case studies and a one-year outcome review. A Scenario Study is a one-time purchase with no "year 1", so it stays $7,500 with no founding price; the study's fee still credits in full against County Plus within 90 days (D-411). A study's county may agree to an outcome record separately, at no charge either way. Every other line of D-411 stands. *Invalidated by:* a measured delivery cost that makes either line unsustainable (reprice, recorded as a new entry).

@@ -85,11 +85,11 @@ def _as_v3(gz_flag: str) -> str:
 def test_upgrade_v3_and_v4_keep_their_gzip_flag():
     # a v3 or v4 block mentions DecompressionStream too, so its flag decides .gz, not the v1 rule
     for old in ("RURALSIM_VIEWER v3", "RURALSIM_VIEWER v4", "RURALSIM_VIEWER v5", "RURALSIM_VIEWER v6", "RURALSIM_VIEWER v7",
-                "RURALSIM_VIEWER v8", "RURALSIM_VIEWER v9"):
+                "RURALSIM_VIEWER v8", "RURALSIM_VIEWER v9", "RURALSIM_VIEWER v10"):
         for flag in (bs.GZ_ON, bs.GZ_OFF):
             html, st = bs.upgrade_viewer(_as_v3(flag).replace("RURALSIM_VIEWER v3", old))
             assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
-    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v10"
+    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v11"
 
 
 def test_v6_phones_hold_back_layers_too_big_for_their_memory():
@@ -162,7 +162,7 @@ def test_camera_reaches_the_opening_distance():
     assert "controls.maxDistance = FIT.r * 4; camera.far = Math.max(400000, FIT.r * 8);" in TPL
 
 
-def test_repack_moves_a_published_v9_viewer_to_v10():
+def test_repack_moves_published_v9_and_v10_viewers_to_the_current_one():
     import io, repack_viewers
     three = bs.SITE_URL + bs.SHARED_VENDOR
     now = bs.upgrade_viewer(PILOT, three_base=three)[0].replace(bs.GZ_OFF, bs.GZ_ON)
@@ -171,8 +171,10 @@ def test_repack_moves_a_published_v9_viewer_to_v10():
         def __init__(self, h): self.h, self.put = h, None
         def get_object(self, **k): return {"Body": io.BytesIO(self.h.encode())}
         def put_object(self, **k): self.put = k["Body"].decode()
-    e, s3 = {"fips5": "02050", "dir": "x"}, S3(now.replace(bs.VIEWER_CURRENT, bs.VIEWER_V9))
-    assert repack_viewers.one(s3, "b", e, False)[1] == "repacked" and s3.put == now
+    e = {"fips5": "02050", "dir": "x"}
+    for old in (bs.VIEWER_V9, bs.VIEWER_V10):
+        s3 = S3(now.replace(bs.VIEWER_CURRENT, old))
+        assert repack_viewers.one(s3, "b", e, False)[1] == "repacked" and s3.put == now
     assert repack_viewers.one(S3(now), "b", e, False)[1] == "current"
 
 
@@ -210,6 +212,36 @@ def test_v10_phone_holds_back_rivers_and_lakes_and_opens_below_the_controls():
     assert "right:64px;top:142px" in css and "#rs-views button{height:30px" in css and "{top: 180," in TPL   # 142 + 30 < 180
     assert "if (FIT.c) controls.target.copy(FIT.c); setView(0, 0, FIT.r);" in TPL      # reset brings a moved map back
     assert "controls.touches.ONE = top ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;" in TPL
+
+
+def test_v11_terrain_outside_the_measured_area_is_smooth_and_measured_points_are_untouched():
+    # D-221: the build stretched the last measured heights outward, which drew as streaks
+    import json, shutil, subprocess
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    fill = TPL[TPL.index("function smoothFill("):TPL.index("const fetchImg = ")]
+    grid = TPL[TPL.index("function onGrid("):TPL.index("function makeMask(")]
+    js = fill + grid + """
+      const w = 64, h = 50, z = new Float32Array(w * h), known = new Uint8Array(w * h);
+      for (let r = 0; r < h; r++) for (let c = 0; c < w; c++){ const i = r * w + c;
+        z[i] = c % 2 ? 900 : 100; known[i] = r < 20 ? 1 : 0; }                    // ridges, streaked down past row 20
+      const was = z.slice(), missing = smoothFill(z, w, h, known);
+      let kept = true, rough = 0, lo = 1e9, hi = -1e9;
+      for (let i = 0; i < z.length; i++) if (known[i]) kept &&= z[i] === was[i];
+        else { lo = Math.min(lo, z[i]); hi = Math.max(hi, z[i]); if (i % w) rough = Math.max(rough, Math.abs(z[i] - z[i - 1])); }
+      const none = new Float32Array([1, 2, 3, 4]); smoothFill(none, 2, 2, new Uint8Array(4));
+      const at = onGrid({utm: 'EPSG:32604', enu_origin_deg: [-160.19583357193727, 60.849010783242946]});
+      console.log(JSON.stringify([missing, kept, rough, lo, hi, [...none], at([0, 0]), at([390421, 25052]), onGrid({})([5, 6])]))"""
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert out[0] == 64 * 30 and out[1] and out[2] < 1 and 100 <= out[3] <= out[4] <= 900
+    assert out[5] == [1, 2, 3, 4] and out[6] == [0, 0] and out[8] == [5, 6]           # nothing measured, or no projection: as is
+    assert 9000 < 25052 - out[7][1] < 16000                                            # the east end sits about 14 km off the grid row
+
+
+def test_v11_a_pinch_never_zooms_the_page():
+    # D-221: a finger on a place name zoomed the whole page, and the full-screen map left no way back
+    assert "#rs-app,#rs-app *{touch-action:pan-x pan-y}" in TPL
+    assert "@media (pointer:coarse){#rs-map .rs-lb{pointer-events:none}}" in TPL and "__RURALSIM_PLACES?.select(named)" in TPL
 
 
 def test_v7_five_views_change_presets_not_facts():
