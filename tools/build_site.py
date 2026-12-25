@@ -187,7 +187,8 @@ VIEWER_V8 = "RURALSIM_VIEWER v8"        # D-073 (D-070 step 3): Census towns, ut
 VIEWER_V9 = "RURALSIM_VIEWER v9"        # D-074 (D-070 step 4): town detail, 10 m terrain, 30 m cover, outlines
 VIEWER_V10 = "RURALSIM_VIEWER v10"      # D-220: large counties open on a phone; phone layout
 VIEWER_V11 = "RURALSIM_VIEWER v11"      # D-221: no terrain streaks outside the county; a pinch never zooms the page
-VIEWER_CURRENT = "RURALSIM_VIEWER v12"  # D-222: terrain drawn in its true position
+VIEWER_V12 = "RURALSIM_VIEWER v12"      # D-222: terrain drawn in its true position
+VIEWER_CURRENT = "RURALSIM_VIEWER v13"  # D-224: Hawaiian Home Lands are not called tribal areas
 GZ_OFF, GZ_ON = "const USE_GZ = false;", "const USE_GZ = true;"
 THREE_REV = "160"
 SHARED_VENDOR = f"/vendor/three-r{THREE_REV}/"
@@ -225,7 +226,7 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
     block = html[span[0]:span[1]]
     status = "current"
     if VIEWER_CURRENT not in block:
-        if any(v in block for v in (VIEWER_V2, VIEWER_V3, VIEWER_V4, VIEWER_V5, VIEWER_V6, VIEWER_V7, VIEWER_V8, VIEWER_V9, VIEWER_V10, VIEWER_V11)):   # v2 (D-500) to v4: the one flag says whether it reads .gz
+        if any(v in block for v in (VIEWER_V2, VIEWER_V3, VIEWER_V4, VIEWER_V5, VIEWER_V6, VIEWER_V7, VIEWER_V8, VIEWER_V9, VIEWER_V10, VIEWER_V11, VIEWER_V12)):   # v2 (D-500) to v4: the one flag says whether it reads .gz
             gz = GZ_ON in block
         # v1 viewers: generic script that reads ../viewer_data/ and sets __RURALSIM_READY
         elif "const DATA = '../viewer_data/';" not in block or "__RURALSIM_READY" not in block:
