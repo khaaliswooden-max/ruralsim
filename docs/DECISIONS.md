@@ -1049,3 +1049,14 @@ From the December 22 site check, items 4 to 7 and five smaller ones.
 - **Limits.** Not run on a real phone. Counting only what loads by itself, 78 counties still load more than 8 MB of these four layers (Ventura CA, 13 MB, peaks at 395 MB); none is known to crash. On a phone the map buttons still cover the eastern edge of a wide county.
 
 *Invalidated by:* a phone crash on a county under these limits.
+
+## D-221 (2026-12-25, viewer) — Terrain that was never measured is drawn smooth, and a pinch zooms the map, not the page
+Khaalis opened Bethel on an iPhone after D-220. It stayed open through 3D, turning, tilting and all five views. Two faults showed.
+- **Streaks outside the county.** Not from the D-220 thinning: they are in the published terrain files. The download stops 0.062 degrees outside the county; the build then stretched the last measured heights to the edges of the grid (`tools/build_stage.py`), which draws as streaks and fans. 1,195 counties in 49 states have such ground over more than 1% of the map; Bethel over 64%.
+- **Fix.** The viewer fills everything beyond the measured area from coarser and coarser averages of the measured heights. Measured points do not change. "About this map" now says that this ground is a fill, not measured. No county is rebuilt.
+- **Page zoom.** A pinch with a finger on a place name zoomed the whole web page. The map then filled the screen, controls out of reach, and refused the pinch that would undo it. Now nothing in the viewer zooms the page, names let a finger through to the map, and a tap on a name still selects it. The cost: the layer panel's text can no longer be enlarged by pinching.
+- **Also.** On a phone the county opens clear of the map buttons on the right.
+- **Viewer v11,** so one "Repack published viewers" run carries D-220 and this to all counties, Bethel included.
+- **Found, not fixed.** The terrain grid follows parallels of latitude, but the viewer lays its rows straight. The heights slide north or south of the roads and rivers: about 14 km at Bethel's eastern end, over 1 km at the edge of the grid in 456 counties, 0.6 km in the median one. The new fill allows for this; the terrain itself is still drawn out of place.
+
+*Invalidated by:* a county build that fetches measured terrain for the whole grid.

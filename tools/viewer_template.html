@@ -52,7 +52,9 @@ Real deployment requires community consent, engineering review, and regulatory a
 {"imports": {"three": "./vendor/three.module.js"}}
 </script>
 <script type="module">
-// RURALSIM_VIEWER v10 (D-220): a phone gets a terrain grid of at most 2 million points, thinned as it
+// RURALSIM_VIEWER v11 (D-221): terrain further from the county than was measured is drawn smooth instead
+// of streaked; a pinch on a phone zooms the map, never the page.
+// v10 (D-220): a phone gets a terrain grid of at most 2 million points, thinned as it
 // downloads, and waits for a tap on rivers and lakes too when they are too big for it. On a phone the
 // county opens below the search bar and view buttons, and one finger moves the flat map.
 // v9 (D-074, D-070 step 4): town detail. Zoomed in close, the 3 km squares near the
@@ -128,6 +130,26 @@ async function fetchTerrain(tm, f){
   if (seen !== H * W * 4) throw new Error(`terrain grid is ${seen} bytes, not ${H * W * 4}`);
   return {tm: {...tm, enu_x: ex, enu_y: ey, shape: [ey.length, w]}, buf: out.buffer};
 }
+// The terrain download stops 0.062 degrees outside the county (tools/fetch_terrain.py). The build stretched
+// the last measured heights from there to the edges of the grid, which drew as streaks and fans (D-221).
+// Fill those points from ever coarser averages of the measured ones instead: smooth, and level far out.
+const MEASURED_DEG = 0.062;
+function smoothFill(z, w, h, known){
+  const W = (w + 1) >> 1, H = (h + 1) >> 1, sum = new Float32Array(W * H), cnt = new Uint8Array(W * H);
+  let missing = 0;
+  for (let r = 0, i = 0; r < h; r++) for (let c = 0; c < w; c++, i++)
+    if (known[i]){ const k = (r >> 1) * W + (c >> 1); sum[k] += z[i]; cnt[k]++; } else missing++;
+  if (!missing || missing === w * h) return missing;
+  for (let k = 0; k < sum.length; k++) if (cnt[k]){ sum[k] /= cnt[k]; cnt[k] = 1; }
+  smoothFill(sum, W, H, cnt);
+  const R = H - 1, C = W - 1;
+  for (let r = 0, i = 0; r < h; r++) for (let c = 0; c < w; c++, i++) if (!known[i]){
+    const y = Math.max(r / 2 - 0.25, 0), x = Math.max(c / 2 - 0.25, 0), y0 = Math.min(y | 0, R), x0 = Math.min(x | 0, C);
+    const y1 = Math.min(y0 + 1, R), x1 = Math.min(x0 + 1, C), ty = y - y0, tx = x - x0;
+    z[i] = (sum[y0 * W + x0] * (1 - tx) + sum[y0 * W + x1] * tx) * (1 - ty) + (sum[y1 * W + x0] * (1 - tx) + sum[y1 * W + x1] * tx) * ty;
+  }
+  return missing;
+}
 const fetchImg = f => fetch(DATA + f).then(r => r.status === 404 ? null : ok(r).blob())
   .then(b => b && createImageBitmap(b));
 
@@ -160,6 +182,9 @@ css.textContent = `
 body{margin:0;background:#e8ebe3;color:#1b252e;font:14px/1.45 'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;overflow:hidden}
 #rs-app{position:fixed;inset:0;display:flex;flex-direction:column}
 #rs-app [hidden]{display:none!important}
+#rs-app,#rs-app *{touch-action:pan-x pan-y}   /* scroll, but never zoom the page: the map would fill the screen with no way back (D-221) */
+#rs-hint,#rs-scale{pointer-events:none}
+@media (pointer:coarse){#rs-map .rs-lb{pointer-events:none}}   /* a finger that lands on a name still moves the map */
 #rs-app a{color:#255d8c;text-underline-offset:3px}
 #rs-app button{font:inherit;color:inherit}
 #rs-app :focus-visible{outline:2px solid #255d8c;outline-offset:2px}
@@ -349,14 +374,15 @@ camera.position.set(0, 60000, 1); controls.target.set(0, 0, 0); controls.update(
 let frameQueued = false;
 const requestRender = () => { if (CAPTURE || frameQueued) return; frameQueued = true;
   requestAnimationFrame(() => { frameQueued = false; renderer.render(scene, camera); }); };
-// on a phone the headline card, search bar and view buttons (they end 172 px down) and the layer sheet cover the top and bottom of the map: shift the
-// projection so the view centres in the strip between them (rotation then orbits that centre too)
+// on a phone the headline card, search bar and view buttons (they end 172 px down), the layer sheet and the map
+// buttons cover the top, bottom and right of the map: shift the projection so the view centres in the space
+// between them (rotation then orbits that centre too)
 const PHONE = matchMedia('(max-width: 760px)');
-const pads = () => PHONE.matches ? {top: 180, bottom: Math.round(0.38 * innerHeight)} : {top: 0, bottom: 0};
+const pads = () => PHONE.matches ? {top: 180, bottom: Math.round(0.38 * innerHeight), right: 60} : {top: 0, bottom: 0, right: 0};
 function frame(){
   const {w, h} = mapSize(), pd = pads();
   camera.aspect = w/h;
-  if (pd.top || pd.bottom) camera.setViewOffset(w, h, 0, (pd.bottom - pd.top) / 2, w, h); else camera.clearViewOffset();
+  if (pd.top || pd.bottom) camera.setViewOffset(w, h, pd.right / 2, (pd.bottom - pd.top) / 2, w, h); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
 frame();
@@ -467,7 +493,7 @@ function fitCamera(b){
   const sx = Math.max(...xs)-Math.min(...xs), sy = Math.max(...ys)-Math.min(...ys);
   FIT.c = new THREE.Vector3(cx, 0, -cy);
   const {w, h} = mapSize(), pd = pads(), hv = Math.max(h - pd.top - pd.bottom, 1);
-  FIT.r = Math.max(sy * h / hv, sx * h / w) * 1.1 / (2 * Math.tan(camera.fov * Math.PI / 360));
+  FIT.r = Math.max(sy * h / hv, sx * h / (w - pd.right)) * 1.1 / (2 * Math.tan(camera.fov * Math.PI / 360));
   controls.maxDistance = FIT.r * 4; camera.far = Math.max(400000, FIT.r * 8); camera.updateProjectionMatrix();   // D-215
   const camP = new URLSearchParams(location.search).get('cam');
   if (camP){
@@ -484,17 +510,30 @@ function fitCamera(b){
 }
 
 // ---- the county as a raster mask over the terrain grid: fades what lies outside the county ----
-function makeMask(b, tm, w, h){
+// The grid's rows are parallels of latitude, which curve away from the map's straight y axis: 20 km at the
+// ends of Bethel AK, under a cell in most counties. This gives the grid position of a point on the map.
+function onGrid(tm){
+  const zone = +/(\d\d)$/.exec(tm.utm || '')?.[1], [lon, lat] = tm.enu_origin_deg || [];
+  if (!zone || lat === undefined) return p => p;
+  const rad = Math.PI / 180, X0 = (lon + 183 - 6 * zone) * 111320 * Math.cos(lat * rad);
+  return ([x, y]) => { const X = x + X0, gy = y - (X * X - X0 * X0) * Math.tan(lat * rad) / (2 * 6.378e6);
+    return [X * Math.cos(lat * rad) / Math.cos((lat + gy / 111400) * rad) - X0, gy]; };
+}
+function makeMask(b, tm, w, h, margin = 0){   // margin: degrees of latitude and longitude around the county
   const x0 = Math.min(tm.enu_x[0], tm.enu_x[tm.enu_x.length-1]), x1 = Math.max(tm.enu_x[0], tm.enu_x[tm.enu_x.length-1]);
   const y0 = Math.min(tm.enu_y[0], tm.enu_y[tm.enu_y.length-1]), y1 = Math.max(tm.enu_y[0], tm.enu_y[tm.enu_y.length-1]);
   h = h || Math.max(1, Math.round(w * (y1 - y0) / (x1 - x0)));
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const ctx = cv.getContext('2d', {willReadFrequently: true});
-  ctx.fillStyle = '#fff';
-  for (const ring of (b.county_parts || [b.county])){
+  ctx.fillStyle = ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  const mx = margin * 111320 * Math.cos((tm.enu_origin_deg?.[1] ?? 0) * Math.PI / 180) / (x1 - x0) * w, my = margin * 110574 / (y1 - y0) * h;
+  const parts = b.county_parts || [b.county];
+  for (const ring of margin ? parts.map(q => q.map(onGrid(tm))) : parts){
     const p = new Path2D();
     ring.forEach(([x, y], i) => p[i ? 'lineTo' : 'moveTo']((x - x0) / (x1 - x0) * w, (y1 - y) / (y1 - y0) * h));
     p.closePath(); ctx.fill(p);
+    if (margin){ ctx.beginPath(); ring.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo']((x - x0) / (x1 - x0) * w, (y1 - y) / (y1 - y0) * h));
+      ctx.closePath(); ctx.save(); ctx.scale(mx, my); ctx.stroke(); ctx.restore(); }   // the pen is mx by my, the path is not
   }
   const px = ctx.getImageData(0, 0, w, h).data, data = new Uint8Array(w * h);
   for (let i = 0; i < data.length; i++) data[i] = px[i * 4 + 3] > 127 ? 1 : 0;
@@ -517,9 +556,15 @@ const firstDraw = P.boundaries.then(b => {
 });
 
 // ---- terrain: mesh plus the height function every overlay is draped with ----
-const terrainReady = Promise.all([P.terrain_grid, maskReady]).then(([{tm, buf}, M]) => {
+const terrainReady = Promise.all([P.terrain_grid, maskReady, P.boundaries.catch(() => null)]).then(([{tm, buf}, M, b]) => {
   const grid = new Float32Array(buf);
   const [TH, TW] = tm.shape;
+  let filled = 0;
+  if (b){
+    const near = makeMask(b, tm, Math.min(TW, 2048), Math.min(TH, 2048), MEASURED_DEG), known = new Uint8Array(TW * TH);
+    for (let r = 0; r < TH; r++) for (let c = 0; c < TW; c++) known[r * TW + c] = near.at(tm.enu_x[c], tm.enu_y[r]);
+    filled = smoothFill(grid, TW, TH, known) / grid.length;
+  }
   // vertical exaggeration (viewer aid; stage geometry is 1:1): adaptive per county,
   // capped so exaggerated relief stays under ~15% of county span, at most x4
   const span = Math.max(tm.enu_x[TW-1]-tm.enu_x[0], tm.enu_y[0]-tm.enu_y[TH-1]);
@@ -592,7 +637,7 @@ const terrainReady = Promise.all([P.terrain_grid, maskReady]).then(([{tm, buf}, 
   }
   // v9 (D-074): town detail squares (detail.js) refine the height every overlay is draped with
   const api = {terrH: (x, z) => api.fineH ? api.fineH(x, z) : terrH(x, z), coarseH: terrH, inGrid, setCover,
-               exag: EXAG, tm, base: terrMin, top: terrMax, mesh: terrMesh, TW, TH, coverOn: false, fineH: null, onCover: null};
+               exag: EXAG, tm, base: terrMin, top: terrMax, mesh: terrMesh, TW, TH, filled, coverOn: false, fineH: null, onCover: null};
   return api;
 });
 
@@ -884,6 +929,16 @@ work.push(P.places.then(pl => pl && import(PLACES_JS).then(m => m.mountPlaces({T
   controls, groups, FIT, spherical, setView, requestRender, hideHint, esc, COARSE, CAPTURE, CNAME, about, terrainReady, fetchOptJ})))
   .catch(err => console.warn('RuralSim: names you can click are unavailable', err)));
 
+// names do not take touches themselves (see the CSS above), so a tap on one is matched here
+let tap = null, named = null;
+mapEl.addEventListener('pointerdown', e => { tap = e.pointerType === 'touch' && e.isPrimary && e.target === renderer.domElement ? [e.clientX, e.clientY] : null; }, true);
+mapEl.addEventListener('pointerup', e => {   // before the map's own handler, which can move the names
+  named = !tap || Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 5 ? null :
+    [...mapEl.querySelectorAll('.rs-lb')].find(el => { const q = el.getBoundingClientRect();
+      return !el.hidden && e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom; })?.dataset.id;
+}, true);
+mapEl.addEventListener('pointerup', () => { if (named) window.__RURALSIM_PLACES?.select(named); named = null; });
+
 // ---- town detail (v9, D-074): nothing is fetched until the map is zoomed in close ----
 const DETAIL_JS = './vendor/detail.js';
 let detailOn = false;
@@ -907,7 +962,8 @@ Promise.allSettled([terrainReady, P.meta, P.facilities]).then(([T, meta, fac]) =
   const titled = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
   const derivedLayers = [['buildings','Building heights']].filter(([k]) => /derived/.test(m[k]?.provenance || '')).map(x => x[1]);
   const placed = Object.values(fac.value || {}).flat().filter(f => /derived/.test(f?.provenance || '')).map(f => titled(f.name));
-  const derived = [...derivedLayers, ...(placed.length ? [`${placed.slice(0, 3).join(', ')}${placed.length > 3 ? ` and ${placed.length - 3} more` : ''} placed at a town centroid`] : [])];
+  const derived = [...derivedLayers, ...(placed.length ? [`${placed.slice(0, 3).join(', ')}${placed.length > 3 ? ` and ${placed.length - 3} more` : ''} placed at a town centroid`] : []),
+    ...(T.value?.filled > 0.01 ? ['Terrain more than about 5 km outside the county is a smooth fill, not measured'] : [])];
   about.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between"><h2>About this map</h2>` +
     `<button type="button" class="rs-ctl" style="border:0;background:none" aria-label="Close">×</button></div><dl>` +
     `<dt>Shows</dt><dd>Public data for ${CNAME} and a margin around it</dd>` +
