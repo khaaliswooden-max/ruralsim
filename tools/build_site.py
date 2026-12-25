@@ -198,6 +198,9 @@ VIEWER_VENDOR = "/vendor/viewer-v8/"     # v9 (D-074): places.js + detail.js
 # went out with the old credit; it is swapped in place, without a version bump, so no back-fill treats them as out of date.
 OLD_CREDIT = "RuralSim · A GRAD company"
 CREDIT = "RuralSim is built by the team behind Get Rural America Done."
+# D-223: page titles ended "county twin v0.1" long after the viewer had moved on. Swapped in place like the credit.
+# The viewer script reads the county, state and FIPS code from the title, so that part must not change.
+OLD_TITLE = re.compile(r"(<title>RuralSim — [^<]*\(\d{5}\)) (?:pilot|county) twin v0\.1</title>")
 _BLOCK_START = '<script type="importmap">'
 
 
@@ -235,6 +238,9 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
         if gz:
             new = new.replace(GZ_OFF, GZ_ON, 1)
         block, status = new, "upgraded"
+    head, retitled = OLD_TITLE.subn(r"\1 3D map</title>", html[:span[0]], count=1)
+    if retitled:
+        status = "upgraded"
     if OLD_CREDIT in block:
         block, status = block.replace(OLD_CREDIT, CREDIT), "upgraded"
     if three_base:
@@ -244,7 +250,7 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
         if base.endswith(SHARED_VENDOR):           # same site, its viewer folder (D-070)
             for mod in ("places.js", "detail.js"):
                 block = block.replace(f"'./vendor/{mod}'", f"'{base[:-len(SHARED_VENDOR)]}{VIEWER_VENDOR}{mod}'")
-    return html[:span[0]] + block + html[span[1]:], status
+    return head + block + html[span[1]:], status
 
 
 SITE_URL = "https://www.ruralsim.io"
