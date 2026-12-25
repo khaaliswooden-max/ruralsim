@@ -1049,3 +1049,6 @@ From the December 22 site check, items 4 to 7 and five smaller ones.
 - **Limits.** Not run on a real phone. Counting only what loads by itself, 78 counties still load more than 8 MB of these four layers (Ventura CA, 13 MB, peaks at 395 MB); none is known to crash. On a phone the map buttons still cover the eastern edge of a wide county.
 
 *Invalidated by:* a phone crash on a county under these limits.
+
+## D-419 (2026-12-25, governance) — Founding discount applies to annual plans only; a Scenario Study is never discounted; adds to D-411
+Decided by Khaalis on 2026-12-25. D-411's founding line ("the first 10 paying counties get 25% off year 1") is read as follows: the 25% applies to the first year of an annual plan (County Hosted, County Plus or Regional) for the first 10 paying counties, in exchange for the post-decision outcome record, use of the county's name in case studies and a one-year outcome review. A Scenario Study is a one-time purchase with no "year 1", so it stays $7,500 with no founding price; the study's fee still credits in full against County Plus within 90 days (D-411). A study's county may agree to an outcome record separately, at no charge either way. Every other line of D-411 stands. *Invalidated by:* a measured delivery cost that makes either line unsustainable (reprice, recorded as a new entry).
