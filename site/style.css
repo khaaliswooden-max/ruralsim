@@ -5,42 +5,29 @@
 @font-face { font-family: 'Public Sans Stand-in'; font-weight: 500; src: local('Arial'), local('ArialMT'), local('Liberation Sans'); size-adjust: 104.1%; ascent-override: 91.3%; descent-override: 22.1%; line-gap-override: 0%; }
 @font-face { font-family: 'Public Sans Stand-in'; font-weight: 600 800; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); size-adjust: 98.5%; ascent-override: 96.4%; descent-override: 23.4%; line-gap-override: 0%; }
 
-/* Palette taken from the USGS topographic map sheet: the paper, the slate ink of the
-   lettering, index-contour brown, hydrography blue, and vegetation green. */
+/* Blueprint palette, from the logo's construction sheet: blueprint blue ground, paper lettering, signal
+   yellow for the few things that lead. One palette on every device: there is no light or dark switch. */
 :root {
-  --sheet: #e8ebe3;      /* map paper, cool sage (not cream) */
-  --sheet-2: #dde2d6;    /* tint for panels and table heads */
-  --rule: #c2c9bc;       /* grid and section lines */
-  --ink: #1b252e;        /* lettering */
-  --dim: #56636b;        /* secondary lettering, 5.6:1 on the sheet */
-  --contour: #8f5427;    /* index contour brown: county outlines */
-  --water: #255d8c;      /* hydrography blue: links and actions */
-  --met: #386033;        /* vegetation green: criterion met */
-  --miss: #a3361f;       /* criterion not met, protection broken */
-  --flag: #7a5200;       /* open question, needs a look */
-  --card: #ffffff;       /* tables, inputs and figures sit on this */
-  --hover: rgba(27,37,46,.04);
-  --btn: #255d8c; --btn-hover: #1c4a70;   /* white lettering on both */
-  --shadow: rgba(27,37,46,.14);
-  --met-bg: rgba(63,106,58,.14); --miss-bg: rgba(163,54,31,.12); --flag-bg: rgba(196,138,22,.16); --dim-bg: rgba(86,99,107,.14);
-  /* one-hue scale for maps, light = little, dark = a lot (dark mode: the reverse). Checked for even steps and contrast. */
-  --s0: #edf0e9; --s1: #84b9f3; --s2: #519ced; --s3: #257de0; --s4: #1b64be; --s5: #0e3d7e;
-  color-scheme: light dark;
+  --sheet: #143d8f;      /* blueprint: the ground */
+  --sheet-2: #1f4a9d;    /* township squares: table heads, hover */
+  --rule: #4a6db8;       /* construction lines */
+  --ink: #f4f1e8;        /* paper: lettering */
+  --dim: #bccaea;        /* captions */
+  --contour: #f2c230;    /* signal yellow: headings, outlines, the current page */
+  --water: #a3ccff;      /* links */
+  --met: #92e3ac;        /* criterion met */
+  --miss: #ffc0b1;       /* criterion not met, protection broken */
+  --flag: #ff8f45;       /* open question, needs a look: orange, used for nothing else */
+  --card: #10337a;       /* tables, inputs and figures sit on this */
+  --hover: rgba(244,241,232,.07);
+  --btn: #f2c230; --btn-hover: #ffd65c; --btn-ink: #0b1b3f;   /* navy lettering on yellow */
+  --shadow: rgba(5,15,40,.5);
+  --met-bg: rgba(146,227,172,.16); --miss-bg: rgba(255,192,177,.16); --flag-bg: rgba(255,143,69,.18); --dim-bg: rgba(188,202,234,.18);
+  /* one-hue scale for maps on the blue ground: dark = little, light = a lot */
+  --s0: #1f4a9d; --s1: #4674c6; --s2: #6b97e0; --s3: #94b8ef; --s4: #bfd6f8; --s5: #f4f1e8;
+  color-scheme: dark;
   --sans: 'Public Sans', 'Public Sans Stand-in', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --measure: 68ch;
-}
-
-/* the same sheet at night: each colour picked again for the dark ground, not inverted */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sheet: #11181d; --sheet-2: #1f2a31; --rule: #36444c; --ink: #e6ebe4; --dim: #a5b2b8;
-    --contour: #d9985f; --water: #7fb4e0; --met: #8fc487; --miss: #f39078; --flag: #e6ba62;
-    --card: #172026; --hover: rgba(230,235,228,.05); --shadow: rgba(0,0,0,.5);
-    --btn: #2b6a9f; --btn-hover: #245a88;
-    --met-bg: rgba(143,196,135,.15); --miss-bg: rgba(243,144,120,.15); --flag-bg: rgba(230,186,98,.15); --dim-bg: rgba(165,178,184,.15);
-    --s0: #232f36; --s1: #1757ac; --s2: #257de0; --s3: #519ced; --s4: #84b9f3; --s5: #cce3fd;
-  }
-  .bar .mark img { filter: brightness(0) invert(.93); }
 }
 
 * { box-sizing: border-box; }
@@ -49,6 +36,7 @@ html { background: var(--sheet); color: var(--ink); }
 body { margin: 0; font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; font-feature-settings: 'tnum' 0; }
 a { color: var(--water); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
+::placeholder { color: var(--dim); opacity: 1; }
 :focus-visible { outline: 2px solid var(--water); outline-offset: 3px; border-radius: 2px; }
 
 .wrap { max-width: 1320px; margin: 0 auto; padding: 0 28px; }
@@ -74,7 +62,7 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 
 /* buttons */
 .btn { display: inline-block; font: 600 14px/1 var(--sans); padding: 10px 14px; border-radius: 3px;
-       background: var(--btn); color: #fff; text-decoration: none; border: 0; cursor: pointer; }
+       background: var(--btn); color: var(--btn-ink); text-decoration: none; border: 0; cursor: pointer; }
 .btn:hover { background: var(--btn-hover); }
 .btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .btn.quiet:hover { background: var(--sheet-2); }
@@ -107,8 +95,8 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 .pagehead h1 { font-size: 30px; letter-spacing: -.015em; }
 .pagehead p { margin: 10px 0 0; color: var(--dim); max-width: 90ch; }
 .panel { margin-top: 32px; }
-.panel > header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin-bottom: 14px; }
-.panel > header h2 { font-size: 15px; font-weight: 650; letter-spacing: .01em; text-transform: uppercase; }
+.panel > header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 14px; }
+.panel > header h2 { font-size: 15px; font-weight: 650; letter-spacing: .01em; text-transform: uppercase; color: var(--contour); }
 .panel > header .meta { color: var(--dim); font-size: 14px; margin-right: auto; }
 .panel > header a { font-size: 14px; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0; margin-top: 22px;
@@ -132,7 +120,7 @@ a.kpi:hover { background: var(--sheet-2); }
 .tag.not_met, .tag.fail { background: var(--miss-bg); color: var(--miss); }
 .tag.conditional { background: var(--dim-bg); color: var(--dim); }
 .tag.ink { background: var(--dim-bg); color: var(--ink); }
-.tag.flag { background: var(--flag-bg); color: var(--flag); }
+.tag.flag { background: var(--flag); color: var(--btn-ink); }   /* solid, so a flag never reads as the yellow accent */
 /* sticky column heads inside a scrolling table (national, validation) */
 .tablewrap.scroll { max-height: min(72vh, 900px); overflow: auto; }
 
@@ -153,9 +141,9 @@ a.kpi:hover { background: var(--sheet-2); }
 /* printing a view for a meeting: drop the chrome, keep the data and the disclosure */
 @media print {
   :root { --sheet: #fff; --sheet-2: #eef0ec; --rule: #c2c9bc; --ink: #1b252e; --dim: #56636b; --contour: #8f5427; --water: #255d8c;
-          --met: #386033; --miss: #a3361f; --flag: #7a5200; --card: #fff; --hover: transparent;
+          --met: #386033; --miss: #a3361f; --flag: #7a5200; --btn-ink: #fff; --card: #fff; --hover: transparent; color-scheme: light;
           --s0: #edf0e9; --s1: #84b9f3; --s2: #519ced; --s3: #257de0; --s4: #1b64be; --s5: #0e3d7e; }
-  .bar .mark img { filter: none; }
+  .bar .mark img { filter: brightness(0); }
   html, .grid, .kpis { background: #fff; }
   body { font-size: 11pt; }
   .bar nav, .jump, .controls, .tbtn, .more, .btn { display: none !important; }

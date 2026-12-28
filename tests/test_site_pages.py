@@ -95,3 +95,13 @@ def test_no_other_site_may_embed_a_page():
     assert "frame-ancestors 'self'" in every["Content-Security-Policy"]
     assert every["X-Frame-Options"] == "SAMEORIGIN" and every["X-Content-Type-Options"] == "nosniff"
     assert not any("<iframe" in p.read_text() for p in (ROOT / "site").glob("*.html"))
+
+
+def test_no_page_says_only_the_pilots_are_in_3d():
+    """All 3,144 counties are built; the five are pilots, not the extent of the 3D work (D-226)."""
+    import re
+    from pathlib import Path
+    site = Path(__file__).resolve().parents[1] / "site"
+    stale = re.compile(r"five (real )?(rural )?(U\.S\. )?counties,? rebuilt|pilot counties in 3D|3D pilot counties", re.I)
+    for page in site.glob("*.html"):
+        assert not stale.search(page.read_text()), page.name

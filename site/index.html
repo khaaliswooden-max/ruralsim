@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RuralSim: five rural counties, rebuilt in 3D</title>
-<meta name="description" content="Five real rural U.S. counties rebuilt as 3D digital twins from public data, used to test whether interventions like telehealth, drones and microgrids would help the people who live there.">
+<title>RuralSim: every U.S. county, rebuilt in 3D</title>
+<meta name="description" content="All 3,144 U.S. counties rebuilt in 3D from public data, and simulated rural households used to test whether interventions like telehealth, drones and microgrids would help the people who live there.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -23,9 +23,9 @@
   .specimens { margin: 0; position: relative; }
   .specimens svg { width: 100%; height: auto; max-height: 170px; display: block; overflow: visible; }
   .specimens .county { cursor: pointer; }
-  .specimens .county path { fill: rgba(143,84,39,.07); stroke: var(--contour); stroke-width: 1.4; vector-effect: non-scaling-stroke;
+  .specimens .county path { fill: rgba(242,194,48,.08); stroke: var(--contour); stroke-width: 1.4; vector-effect: non-scaling-stroke;
                             transition: fill .18s, stroke .18s; }
-  .specimens .county:hover path, .specimens .county:focus-visible path { fill: rgba(143,84,39,.2); stroke-width: 2.2; }
+  .specimens .county:hover path, .specimens .county:focus-visible path { fill: rgba(242,194,48,.26); stroke-width: 2.2; }
   .specimens .county:hover text:first-of-type, .specimens .county:focus-visible text:first-of-type { fill: var(--contour); }
   .specimens .county:focus { outline: none; }
   .specimens text { font: 500 13px var(--sans); fill: var(--ink); }
@@ -49,7 +49,7 @@
 <body>
 <div class="wrap">
   <header class="bar">
-    <a class="mark" href="/"><img src="/brand/ruralsim-wordmark.svg" alt="RuralSim" width="108" height="22"></a>
+    <a class="mark" href="/"><img src="/brand/ruralsim-wordmark-blueprint.svg" alt="RuralSim" width="108" height="22"></a>
     <nav aria-label="Site">
       <a href="/" aria-current="page">Overview</a>
       <a href="/screen">Texas screen</a>
@@ -65,7 +65,7 @@
 
   <div class="pagehead">
     <h1>Overview</h1>
-    <p>Five rural U.S. counties rebuilt in 3D from public records, pre-registered experiments run on synthetic households, and a statistical table for all 3,144 U.S. counties. Screening-grade decision support: every result is graded SPECULATIVE.</p>
+    <p>All 3,144 U.S. counties rebuilt in 3D from public records, with a statistical table covering every one, and pre-registered experiments run on synthetic households in the pilot counties. Screening-grade decision support: every result is graded SPECULATIVE.</p>
   </div>
 
   <div class="kpis" id="kpis" aria-live="polite"></div>
@@ -130,10 +130,9 @@ const caveat = uHi > 0 ? `, but ${uLo === uHi ? uHi : `${uLo} to ${uHi}`} of ${n
 const built = val?.counties?.length ?? 0, flagged = (val?.counties || []).filter(c => c.flag || c.fail).length;
 const noHosp = (nat || []).filter(r => r.hosp === 0);
 document.getElementById('kpis').innerHTML = [
-  ['#counties', pilots.length, 'pilot counties in 3D'],
-  ['/experiments', `${g.met} of ${exps.length}`, `ideas cleared the bar${caveat} (${g.not_met} fell short)`],
-  ['/validation', `${fmt(built)} of ${fmt(val?.universe ?? 3144)}`, 'county worlds built and checked'],
+  ['/validation', `${fmt(built)} of ${fmt(val?.universe ?? 3144)}`, 'counties rebuilt in 3D and checked'],
   ['/validation?status=flag', flagged, 'of them have open validation flags'],
+  ['/experiments', `${g.met} of ${exps.length}`, `ideas cleared the bar${caveat} (${g.not_met} fell short)`],
   ['/national', fmt(nat?.length ?? 3144), 'counties in the national table'],
   ['/national?nohosp=1', fmt(noHosp.length), `counties with no hospital (${fmt(noHosp.filter(r => r.nonmetro === 1).length)} rural)`],
 ].map(([h, b, t]) => `<a class="kpi" href="${h}"><b>${b}</b><span>${t}</span></a>`).join('');

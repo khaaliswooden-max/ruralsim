@@ -1117,3 +1117,14 @@ Until now every site was firm. D-122's `curtailable_share_of_peak` scaled one ra
 **Checked.** 31 new tests (`tests/test_interruptible.py`): every refusal; the block reaches the scenario; ride-through and cut-needed closed forms; the four coverage readings; load-duration hours, events and ride-through on hand-built shapes; stated, indeterminate, blocked and computed hours; storage is not a peak credit; the screen on a real threshold from the toy network; the firm-planning seed solve equals a separate solve on the same rng key; a firm card gets no block and no entries; the BA lookup and shape; the mirror's parsing. No end-to-end card run (R2 not reachable here).
 
 *Invalidated by:* a FERC rule or filed state tariff that defines non-firm service (then the verdict screen is decided again, by Khaalis); evidence that headroom does not track county load at the point of interconnection (replace the MW-for-MW assumption with an hourly solve); EIA changing the EIA-930 file layout; a county whose BA shape is shown to differ materially from its own load.
+
+## D-226 (2026-12-28, site) — The blueprint colours are the site's official look
+Decided by Khaalis on 2026-12-28 after comparing a private copy with the live site. The brand guide had left open whether to move the site to the logo's colours or the logo to the site's.
+- **Palette.** Blueprint `#143d8f` ground, paper `#f4f1e8` lettering, signal yellow `#f2c230` for section headings, outlines and the current page. It replaces the USGS map-sheet palette. Pages, layout and type are unchanged.
+- **The site no longer says only five counties are in 3D.** The Overview title, search description, opening line and headline figures now say all 3,144. That claim went stale when the national build finished. The five remain the pilot counties, where the experiments run.
+- **One palette on every device.** The light and dark versions are gone, and with them the dark-mode rule that turned the logo one colour.
+- **Flags have their own colour.** Solid orange `#ff8f45` with navy lettering, so a warning never reads as the yellow accent.
+- **Viewer v14.** The county maps' page, controls and cards follow. Land cover, roads and every other data layer keep their colours, because those carry data. Ground outside the county now fades to blue. Published maps change with "Repack published viewers"; until then they keep the old look and still work, on `vendor/viewer-v8`.
+- **Printing** still gives dark text on white.
+
+*Invalidated by:* a reader or accessibility test in which the blueprint pages are harder to read than the map-sheet ones.
