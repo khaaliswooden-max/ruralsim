@@ -1,7 +1,7 @@
 # RuralSim
 
-A reproducible rural-county digital twin: five pilot counties as OpenUSD 3D worlds, a national
-statistical table for 3,144 counties, and an experiment harness that scores interventions on a
+A reproducible rural-county digital twin: 3D worlds for all 3,144 U.S. counties (five of them pilots,
+kept in this repository), a national statistical table, and an experiment harness that scores interventions on a
 rural quality-of-life index (RQLI), always as a distribution with hard equity constraints.
 
 **Results are screening-grade.** Engines are reduced-order with assumed device parameters; no

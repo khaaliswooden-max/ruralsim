@@ -1120,7 +1120,8 @@ Until now every site was firm. D-122's `curtailable_share_of_peak` scaled one ra
 
 ## D-226 (2026-12-28, site) — The blueprint colours are the site's official look
 Decided by Khaalis on 2026-12-28 after comparing a private copy with the live site. The brand guide had left open whether to move the site to the logo's colours or the logo to the site's.
-- **Palette.** Blueprint `#143d8f` ground, paper `#f4f1e8` lettering, signal yellow `#f2c230` for section headings, outlines and the current page. It replaces the USGS map-sheet palette. Pages, text, layout and type are unchanged.
+- **Palette.** Blueprint `#143d8f` ground, paper `#f4f1e8` lettering, signal yellow `#f2c230` for section headings, outlines and the current page. It replaces the USGS map-sheet palette. Pages, layout and type are unchanged.
+- **The site no longer says only five counties are in 3D.** The Overview title, search description, opening line and headline figures now say all 3,144. That claim went stale when the national build finished. The five remain the pilot counties, where the experiments run.
 - **One palette on every device.** The light and dark versions are gone, and with them the dark-mode rule that turned the logo one colour.
 - **Flags have their own colour.** Solid orange `#ff8f45` with navy lettering, so a warning never reads as the yellow accent.
 - **Viewer v14.** The county maps' page, controls and cards follow. Land cover, roads and every other data layer keep their colours, because those carry data. Ground outside the county now fades to blue. Published maps change with "Repack published viewers"; until then they keep the old look and still work, on `vendor/viewer-v8`.
