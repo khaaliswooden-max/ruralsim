@@ -17,12 +17,12 @@
   --water: #a3ccff;      /* links */
   --met: #92e3ac;        /* criterion met */
   --miss: #ffc0b1;       /* criterion not met, protection broken */
-  --flag: #ffd970;       /* open question, needs a look */
+  --flag: #ff8f45;       /* open question, needs a look: orange, used for nothing else */
   --card: #10337a;       /* tables, inputs and figures sit on this */
   --hover: rgba(244,241,232,.07);
   --btn: #f2c230; --btn-hover: #ffd65c; --btn-ink: #0b1b3f;   /* navy lettering on yellow */
   --shadow: rgba(5,15,40,.5);
-  --met-bg: rgba(146,227,172,.16); --miss-bg: rgba(255,192,177,.16); --flag-bg: rgba(255,217,112,.16); --dim-bg: rgba(188,202,234,.18);
+  --met-bg: rgba(146,227,172,.16); --miss-bg: rgba(255,192,177,.16); --flag-bg: rgba(255,143,69,.18); --dim-bg: rgba(188,202,234,.18);
   /* one-hue scale for maps on the blue ground: dark = little, light = a lot */
   --s0: #1f4a9d; --s1: #4674c6; --s2: #6b97e0; --s3: #94b8ef; --s4: #bfd6f8; --s5: #f4f1e8;
   color-scheme: dark;
@@ -120,7 +120,7 @@ a.kpi:hover { background: var(--sheet-2); }
 .tag.not_met, .tag.fail { background: var(--miss-bg); color: var(--miss); }
 .tag.conditional { background: var(--dim-bg); color: var(--dim); }
 .tag.ink { background: var(--dim-bg); color: var(--ink); }
-.tag.flag { background: var(--flag-bg); color: var(--flag); }
+.tag.flag { background: var(--flag); color: var(--btn-ink); }   /* solid, so a flag never reads as the yellow accent */
 /* sticky column heads inside a scrolling table (national, validation) */
 .tablewrap.scroll { max-height: min(72vh, 900px); overflow: auto; }
 
@@ -141,7 +141,7 @@ a.kpi:hover { background: var(--sheet-2); }
 /* printing a view for a meeting: drop the chrome, keep the data and the disclosure */
 @media print {
   :root { --sheet: #fff; --sheet-2: #eef0ec; --rule: #c2c9bc; --ink: #1b252e; --dim: #56636b; --contour: #8f5427; --water: #255d8c;
-          --met: #386033; --miss: #a3361f; --flag: #7a5200; --card: #fff; --hover: transparent; color-scheme: light;
+          --met: #386033; --miss: #a3361f; --flag: #7a5200; --btn-ink: #fff; --card: #fff; --hover: transparent; color-scheme: light;
           --s0: #edf0e9; --s1: #84b9f3; --s2: #519ced; --s3: #257de0; --s4: #1b64be; --s5: #0e3d7e; }
   .bar .mark img { filter: brightness(0); }
   html, .grid, .kpis { background: #fff; }
