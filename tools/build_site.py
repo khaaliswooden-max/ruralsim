@@ -194,7 +194,7 @@ THREE_REV = "160"
 SHARED_VENDOR = f"/vendor/three-r{THREE_REV}/"
 # D-070: the click-a-name code is one shared module beside three.js, versioned with the viewer
 # (vendor files are cached as immutable, so a change to it ships in a new folder).
-VIEWER_VENDOR = "/vendor/viewer-v8/"     # v9 (D-074): places.js + detail.js
+VIEWER_VENDOR = "/vendor/viewer-blueprint-1/"     # blueprint twin: viewer-v8 with the blueprint chrome
 # Until Texas accepts the filings, public text names no parent company (Q6, Dec 15 2026; kept Dec 19). v4 to v9 viewers
 # went out with the old credit; it is swapped in place, without a version bump, so no back-fill treats them as out of date.
 OLD_CREDIT = "RuralSim · A GRAD company"
@@ -265,6 +265,8 @@ OG_IMAGE = f"{SITE_URL}/img/og-card.png"  # 1200x630: the blueprint wordmark on 
 
 def _attr(s):
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
+
+ANALYTICS = ""   # blueprint twin: views of it are not counted as visits
 
 
 def head_tags(html, path):
@@ -386,7 +388,7 @@ def _viewer_url(base, c):
     # R2 public URLs serve no index document, so a viewer link must name index.html (D-033);
     # older index entries ending in "/" are completed here
     v = c.get("viewer") or f"worlds/{c['dir']}/current/viewer/index.html"
-    return f"{base}/{v + 'index.html' if v.endswith('/') else v}"
+    return "/" + re.sub(r"index\.html$", "", v)   # blueprint twin: every county opens here, recolored (site/county.html)
 
 
 def remote_worlds():
@@ -608,7 +610,8 @@ def main():
     pages = []
     for page in sorted(OUT.glob("*.html")):
         path = "/" if page.stem == "index" else f"/{page.stem}"  # cleanUrls: /national.html -> /national
-        if page.stem == "404":   # Vercel serves it for any unknown address: no canonical link, not in the sitemap
+        if page.stem in ("404", "county"):   # county: opened only through /worlds/<county>/current/viewer/ (vercel.json).
+            # Vercel serves it for any unknown address: no canonical link, not in the sitemap
             continue
         page.write_text(head_tags(page.read_text(), path))
         pages.append(path)
@@ -631,6 +634,11 @@ def main():
     data.mkdir(exist_ok=True)
     (data / "pilots.json").write_text(json.dumps(pilots))
     worlds = {f: u for f, u in remote_worlds().items() if f not in dirs}  # pilots stay on this site
+    # blueprint twin: the viewer script site/county.html puts into each published county page
+    tpl = (ROOT / "tools" / "viewer_template.html").read_text()
+    a, z = _script_block(tpl)
+    blk, _ = upgrade_viewer(tpl[a:z].replace(GZ_OFF, GZ_ON, 1), three_base=SHARED_VENDOR)
+    (OUT / "viewer-block.txt").write_text(blk)
     (data / "worlds.json").write_text(json.dumps(worlds, separators=(",", ":")))
     print(f"  remote 3D counties linked: {len(worlds)}")
     val = build_validation(dirs)

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RuralSim county map</title>
+<style>html{background:#143d8f;color:#f4f1e8;color-scheme:dark;font:16px/1.5 'Public Sans',system-ui,sans-serif}body{margin:0;padding:24px}a{color:#a3ccff}</style>
+</head>
+<body>
+<p id="msg">Opening the county map…</p>
+<script>
+// Every county map on data.ruralsim.io, in the blueprint colors. The address is /worlds/<county>/current/viewer/ and
+// vercel.json serves this page there. It takes the live county page, swaps in this build's viewer script and shows it
+// in place, so the page's own "../viewer_data/" paths and #view= links work as they do on the live map.
+(async () => {
+  const dir = /^\/worlds\/([\w.-]+)\/current\/viewer\/?$/.exec(location.pathname)?.[1];
+  const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.text(); });
+  try {
+    if (!dir) throw new Error('no county in the address');
+    if (!location.pathname.endsWith('/')) return location.replace(location.pathname + '/' + location.search + location.hash);
+    const [page, block] = await Promise.all([get(`/live/${dir}/viewer.html`), get('/viewer-block.txt')]);
+    const i = page.indexOf('<script type="importmap">'), j = page.lastIndexOf('<\/script>') + 9;
+    if (i < 0 || j < i) throw new Error('not a county map');
+    const html = (page.slice(0, i) + '\u0000' + page.slice(j))
+      .replace(/href="https:\/\/www\.ruralsim\.io\//g, 'href="/').replace('<head>', '<head><style>html{background:#143d8f}</style>')
+      .split('\u0000').join(block);
+    document.open(); document.write(html); document.close();
+  } catch (e) {
+    console.error(e);
+    document.getElementById('msg').innerHTML = 'This county map did not open. <a href="/national">Back to the county table</a>';
+  }
+})();
+</script>
+</body>
+</html>
