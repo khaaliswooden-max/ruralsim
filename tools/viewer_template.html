@@ -52,7 +52,9 @@ Real deployment requires community consent, engineering review, and regulatory a
 {"imports": {"three": "./vendor/three.module.js"}}
 </script>
 <script type="module">
-// RURALSIM_VIEWER v13 (D-224): Hawaiian Home Lands are named as such, not as tribal areas.
+// RURALSIM_VIEWER v14 (D-226): the page is drawn in the blueprint colours of the logo. Land cover, roads and
+// every other data layer keep their colours.
+// v13 (D-224): Hawaiian Home Lands are named as such, not as tribal areas.
 // v12 (D-222): the terrain sits where it belongs. Its rows follow parallels of latitude,
 // which curve on the map; earlier versions laid them straight, 14 km out at the east end of Bethel AK.
 // v11 (D-221): terrain further from the county than was measured is drawn smooth instead
@@ -62,7 +64,7 @@ Real deployment requires community consent, engineering review, and regulatory a
 // county opens below the search bar and view buttons, and one finger moves the flat map.
 // v9 (D-074, D-070 step 4): town detail. Zoomed in close, the 3 km squares near the
 // centre (detail.json) are fetched and drawn over the county mesh: 10 m terrain, 30 m land cover and
-// real building outlines (site/vendor/viewer-v8/detail.js, imported only then). Nothing changes on open.
+// real building outlines (site/vendor/viewer-v9/detail.js, imported only then). Nothing changes on open.
 // v8 (D-073, D-070 step 3): Census town populations and limits, electric service
 // areas, fire and EMS stations, and FCC fiber by hexagon, from areas.json, loaded only when asked.
 // v7 (D-070 step 2): five views (Everyone, County leaders, Utilities, Hospitals & EMS,
@@ -354,7 +356,7 @@ const app = document.createElement('div');
 app.id = 'rs-app';
 const CNAME = esc(COUNTY.name), STNAME = esc(STATES[COUNTY.st] || COUNTY.st);
 app.innerHTML = `
-<header id="rs-bar"><a class="mark" href="${esc(HOME)}"><img src="/brand/ruralsim-wordmark-blueprint.svg" alt="RuralSim" width="108" height="22" style="display:block"></a><a href="${esc(HOME)}">← All counties</a><span class="sp"></span>
+<header id="rs-bar"><a class="mark" href="${esc(HOME)}"><img src="${esc(HOME.replace(/\/?$/, '/'))}brand/ruralsim-wordmark-blueprint.svg" alt="RuralSim" width="108" height="22" style="display:block"></a><a href="${esc(HOME)}">← All counties</a><span class="sp"></span>
 <button type="button" class="rs-btn" id="rs-about-btn" aria-expanded="false" aria-controls="rs-about">About this map</button>
 <button type="button" class="rs-btn dark" id="rs-copy">Copy link</button></header>
 <main id="rs-main">
@@ -980,7 +982,7 @@ work.push(
 );
 
 // ---- names you can click (v5, D-070): labels, cards, fly-to, search by name, #place= links ----
-// The code is one shared file on ruralsim.io (site/vendor/viewer-v8/places.js), compressed and
+// The code is one shared file on ruralsim.io (site/vendor/viewer-v9/places.js), compressed and
 // cached across counties like three.js, so it adds nothing to this page. It is fetched only for a
 // county that has places.json, after the map is drawn.
 const PLACES_JS = './vendor/places.js';

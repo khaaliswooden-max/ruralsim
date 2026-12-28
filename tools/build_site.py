@@ -188,13 +188,14 @@ VIEWER_V9 = "RURALSIM_VIEWER v9"        # D-074 (D-070 step 4): town detail, 10 
 VIEWER_V10 = "RURALSIM_VIEWER v10"      # D-220: large counties open on a phone; phone layout
 VIEWER_V11 = "RURALSIM_VIEWER v11"      # D-221: no terrain streaks outside the county; a pinch never zooms the page
 VIEWER_V12 = "RURALSIM_VIEWER v12"      # D-222: terrain drawn in its true position
-VIEWER_CURRENT = "RURALSIM_VIEWER v13"  # D-224: Hawaiian Home Lands are not called tribal areas
+VIEWER_V13 = "RURALSIM_VIEWER v13"      # D-224: Hawaiian Home Lands are not called tribal areas
+VIEWER_CURRENT = "RURALSIM_VIEWER v14"  # D-226: blueprint colours
 GZ_OFF, GZ_ON = "const USE_GZ = false;", "const USE_GZ = true;"
 THREE_REV = "160"
 SHARED_VENDOR = f"/vendor/three-r{THREE_REV}/"
 # D-070: the click-a-name code is one shared module beside three.js, versioned with the viewer
 # (vendor files are cached as immutable, so a change to it ships in a new folder).
-VIEWER_VENDOR = "/vendor/viewer-blueprint-1/"     # blueprint twin: viewer-v8 with the blueprint chrome
+VIEWER_VENDOR = "/vendor/viewer-v9/"     # v14 (D-226): places.js + detail.js in blueprint colours; v9 to v13 viewers use viewer-v8
 # Until Texas accepts the filings, public text names no parent company (Q6, Dec 15 2026; kept Dec 19). v4 to v9 viewers
 # went out with the old credit; it is swapped in place, without a version bump, so no back-fill treats them as out of date.
 OLD_CREDIT = "RuralSim · A GRAD company"
@@ -226,7 +227,7 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
     block = html[span[0]:span[1]]
     status = "current"
     if VIEWER_CURRENT not in block:
-        if any(v in block for v in (VIEWER_V2, VIEWER_V3, VIEWER_V4, VIEWER_V5, VIEWER_V6, VIEWER_V7, VIEWER_V8, VIEWER_V9, VIEWER_V10, VIEWER_V11, VIEWER_V12)):   # v2 (D-500) to v4: the one flag says whether it reads .gz
+        if any(v in block for v in (VIEWER_V2, VIEWER_V3, VIEWER_V4, VIEWER_V5, VIEWER_V6, VIEWER_V7, VIEWER_V8, VIEWER_V9, VIEWER_V10, VIEWER_V11, VIEWER_V12, VIEWER_V13)):   # v2 (D-500) to v4: the one flag says whether it reads .gz
             gz = GZ_ON in block
         # v1 viewers: generic script that reads ../viewer_data/ and sets __RURALSIM_READY
         elif "const DATA = '../viewer_data/';" not in block or "__RURALSIM_READY" not in block:
@@ -265,8 +266,6 @@ OG_IMAGE = f"{SITE_URL}/img/og-card.png"  # 1200x630: the blueprint wordmark on 
 
 def _attr(s):
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
-
-ANALYTICS = ""   # blueprint twin: views of it are not counted as visits
 
 
 def head_tags(html, path):
@@ -388,7 +387,7 @@ def _viewer_url(base, c):
     # R2 public URLs serve no index document, so a viewer link must name index.html (D-033);
     # older index entries ending in "/" are completed here
     v = c.get("viewer") or f"worlds/{c['dir']}/current/viewer/index.html"
-    return "/" + re.sub(r"index\.html$", "", v)   # blueprint twin: every county opens here, recolored (site/county.html)
+    return f"{base}/{v + 'index.html' if v.endswith('/') else v}"
 
 
 def remote_worlds():
@@ -610,8 +609,7 @@ def main():
     pages = []
     for page in sorted(OUT.glob("*.html")):
         path = "/" if page.stem == "index" else f"/{page.stem}"  # cleanUrls: /national.html -> /national
-        if page.stem in ("404", "county"):   # county: opened only through /worlds/<county>/current/viewer/ (vercel.json).
-            # Vercel serves it for any unknown address: no canonical link, not in the sitemap
+        if page.stem == "404":   # Vercel serves it for any unknown address: no canonical link, not in the sitemap
             continue
         page.write_text(head_tags(page.read_text(), path))
         pages.append(path)
@@ -634,11 +632,6 @@ def main():
     data.mkdir(exist_ok=True)
     (data / "pilots.json").write_text(json.dumps(pilots))
     worlds = {f: u for f, u in remote_worlds().items() if f not in dirs}  # pilots stay on this site
-    # blueprint twin: the viewer script site/county.html puts into each published county page
-    tpl = (ROOT / "tools" / "viewer_template.html").read_text()
-    a, z = _script_block(tpl)
-    blk, _ = upgrade_viewer(tpl[a:z].replace(GZ_OFF, GZ_ON, 1), three_base=SHARED_VENDOR)
-    (OUT / "viewer-block.txt").write_text(blk)
     (data / "worlds.json").write_text(json.dumps(worlds, separators=(",", ":")))
     print(f"  remote 3D counties linked: {len(worlds)}")
     val = build_validation(dirs)
