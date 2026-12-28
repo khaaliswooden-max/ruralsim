@@ -1,4 +1,4 @@
-"""Original score for site/media/mission.mp4 (60 s, 72 BPM, D major).
+"""Original score for the first mission video (60 s, 72 BPM, D major), replaced 2026-12-28 by a cut with no music.
 
 Synthesized from scratch with NumPy: no samples or third-party recordings, so it
 carries no outside rights. Writes score.wav; the site mix then applies
