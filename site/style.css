@@ -46,10 +46,22 @@ a:hover { text-decoration-thickness: 2px; }
        position: sticky; top: 0; z-index: 20; background: var(--sheet); }
 .bar .mark { font: 750 20px/1 var(--sans); color: var(--ink); text-decoration: none; letter-spacing: -.01em; margin-right: auto; }
 .bar .mark img { display: block; height: 22px; width: auto; }  /* wordmark: outlined Instrument Sans 600, square tittle; baseline = image bottom */
-.bar nav { display: flex; gap: 18px; font: 500 14.5px/1 var(--sans); }
+.bar nav { display: flex; align-items: center; gap: 24px; font: 500 14.5px/1 var(--sans); }
 .bar nav a { color: var(--dim); text-decoration: none; white-space: nowrap; }
 .bar nav a:hover, .bar nav a[aria-current] { color: var(--ink); }
-.bar nav a[aria-current] { box-shadow: 0 2px 0 var(--contour); }
+.bar nav > a { padding: 8px 0; }
+.bar nav > a[aria-current], .bar details:has([aria-current]) summary { color: var(--ink); text-decoration: underline 2px var(--contour); text-underline-offset: 6px; }
+/* menu groups: plain <details>, so they open without scripts; app.js closes them on Escape or a click elsewhere */
+.bar details { position: relative; }
+.bar summary { color: var(--dim); cursor: pointer; list-style: none; padding: 8px 0; white-space: nowrap; }
+.bar summary::-webkit-details-marker { display: none; }
+.bar summary::after { content: ''; display: inline-block; width: 5px; height: 5px; margin-left: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-3px) rotate(45deg); }
+.bar summary:hover, .bar details[open] summary { color: var(--ink); }
+.bar .menu { position: absolute; left: -14px; top: calc(100% + 6px); z-index: 30; min-width: 170px; padding: 6px 0; background: var(--card);
+       border: 1px solid var(--rule); border-radius: 4px; box-shadow: 0 8px 24px var(--shadow); }
+.bar .menu a { display: block; padding: 11px 14px; }
+.bar .menu a:hover { background: var(--sheet-2); }
+.bar .menu a[aria-current] { box-shadow: inset 3px 0 0 var(--contour); }
 
 h1, h2, h3 { font-family: var(--sans); font-weight: 750; line-height: 1.08; letter-spacing: -.02em; margin: 0; }
 h3 { font-weight: 600; letter-spacing: -.005em; line-height: 1.2; }
@@ -125,18 +137,21 @@ a.kpi:hover { background: var(--sheet-2); }
 .tablewrap.scroll { max-height: min(72vh, 900px); overflow: auto; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-@media (max-width: 1180px) { .bar { flex-wrap: wrap; row-gap: 12px; } .bar nav { flex-wrap: wrap; row-gap: 10px; } }
+@media (max-width: 780px) { .bar { flex-wrap: wrap; row-gap: 10px; } }
 @media (max-width: 720px) {
   body { font-size: 16px; }
   .wrap { padding: 0 18px; }
-  .bar { flex-wrap: wrap; gap: 14px; }
+  .bar { flex-wrap: wrap; gap: 10px 14px; }
   .bar .mark { width: 100%; }
-  .bar nav { flex-wrap: wrap; gap: 12px 18px; }
+  .bar nav { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+  .bar .menu { left: 0; }
   .lede { font-size: 17px; }
   .bar { position: static; }
   .jump, .jump:empty, .jump input { width: 100%; }
   .jump ul { width: 100%; }
 }
+
+@media (max-width: 380px) { .bar nav { gap: 4px 6px; font-size: 13.5px; } .bar summary::after { margin-left: 5px; } }
 
 /* printing a view for a meeting: drop the chrome, keep the data and the disclosure */
 @media print {

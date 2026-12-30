@@ -8,6 +8,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" as="image" href="/media/hero.jpg" media="(min-width: 721px)" fetchpriority="high">
+<link rel="preload" as="image" href="/media/hero-phone.jpg" media="(max-width: 720px)" fetchpriority="high">
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/app.js"></script>
 <!-- official RuralSim accounts: identity links for profile verification, not shown on the page -->
@@ -19,6 +21,36 @@
 <link rel="me" href="https://github.com/ruralsimio">
 <link rel="me" href="https://huggingface.co/ruralsimio">
 <style>
+  /* opening reel: the still is frame 0 of the video, so the film starts where the picture was */
+  body { overflow-x: clip; }
+  .hero { position: relative; isolation: isolate; margin: 0 calc(50% - 50vw); height: clamp(440px, min(56.25vw, 84vh), 1200px); overflow: hidden; background: #123a86; }
+  .hero picture, .hero picture img, .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero video { opacity: 0; }
+  .hero.on video { opacity: 1; }
+  .hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+                 background: linear-gradient(to top, rgba(9,28,74,.92), rgba(9,28,74,.62) 26%, rgba(9,28,74,0) 62%); }
+  .hero .over { position: absolute; z-index: 1; inset: auto 0 0; max-width: 1320px; margin: 0 auto; padding: 0 28px 36px; display: flex; align-items: flex-end; gap: 28px; }
+  .hero .say { margin-right: auto; }
+  .hero h1 { font-size: clamp(38px, 5.6vw, 88px); line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
+  .hero .say p { margin: 16px 0 22px; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.4; max-width: 40ch; }
+  .hero .go-to { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hero .btn { padding: 14px 18px; font-size: 15px; }
+  .hero .cue { flex: none; display: flex; align-items: center; gap: 14px; text-align: right; font: 14px/1.4 var(--sans); }
+  .hero .cue b { display: block; font-weight: 600; }
+  .hero .cue span { color: var(--dim); }
+  .hero .cue button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 50%; background: rgba(9,28,74,.45); color: var(--ink); cursor: pointer; }
+  .hero .cue button:hover { background: var(--sheet-2); }
+  .hero .cue svg { width: 14px; height: 14px; fill: currentColor; }
+  .hero .cue .pause, .hero.play .cue .go { display: none; }
+  .hero.play .cue .pause { display: block; }
+  @media (max-width: 720px) {
+    .hero { height: clamp(500px, 125vw, 82vh); }
+    .hero .over { flex-direction: column; align-items: stretch; gap: 20px; padding: 0 18px 20px; }
+    .hero::after { background: linear-gradient(to top, rgba(9,28,74,.94), rgba(9,28,74,.72) 42%, rgba(9,28,74,0) 82%); }
+    .hero .cue { justify-content: space-between; text-align: left; }
+  }
+  @media print { .hero { display: none; } }
+
   /* same-scale county outlines: navigation into each 3D world */
   .specimens { margin: 0; position: relative; }
   .specimens svg { width: 100%; height: auto; max-height: 170px; display: block; overflow: visible; }
@@ -49,24 +81,35 @@
 <body>
 <div class="wrap">
   <header class="bar">
-    <a class="mark" href="/"><img src="/brand/ruralsim-wordmark-blueprint.svg" alt="RuralSim" width="108" height="22"></a>
+    <a class="mark" href="/" aria-current="page"><img src="/brand/ruralsim-wordmark-blueprint.svg" alt="RuralSim" width="108" height="22"></a>
     <nav aria-label="Site">
-      <a href="/" aria-current="page">Overview</a>
-      <a href="/screen">Texas screen</a>
-      <a href="/experiments">Experiments</a>
-      <a href="/national">County table</a>
-      <a href="/evidence">Evidence</a>
-      <a href="/validation">Validation</a>
+      <details name="sitemenu"><summary>Counties</summary>
+        <div class="menu"><a href="/national">County table</a><a href="/screen">Texas screen</a></div></details>
+      <details name="sitemenu"><summary>Evidence</summary>
+        <div class="menu"><a href="/evidence">County evidence</a><a href="/validation">Validation</a><a href="/experiments">Experiments</a></div></details>
+      <a href="https://www.truecounty.io">TrueCounty</a>
       <a href="/company">Company</a>
-      <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>
     </nav>
     <div class="jump"></div>
   </header>
 
-  <div class="pagehead">
-    <h1>Overview</h1>
-    <p>All 3,144 U.S. counties rebuilt in 3D from public records, with a statistical table covering every one, and pre-registered experiments run on synthetic households in the pilot counties. Screening-grade decision support: every result is graded SPECULATIVE.</p>
-  </div>
+  <section class="hero" id="hero" aria-label="Introduction">
+    <picture><source media="(max-width: 720px)" srcset="/media/hero-phone.jpg"><img src="/media/hero.jpg" alt="The United States drawn as raised county blocks on a blueprint sheet, a band of them lit yellow." width="2560" height="1440" fetchpriority="high"></picture>
+    <video id="reel" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+    <div class="over">
+      <div class="say">
+        <h1>Test before you build.</h1>
+        <p>Every U.S. county, rebuilt in 3D from public records.</p>
+        <div class="go-to"><a class="btn" id="find" href="/national">Find your county</a><a class="btn quiet" href="/experiments">See the results</a></div>
+      </div>
+      <div class="cue" id="cue" hidden>
+        <div><b id="place"></b><span id="shows"></span></div>
+        <button type="button" id="reelbtn" aria-label="Play the background video"><svg viewBox="0 0 14 14" aria-hidden="true"><path class="go" d="M3 1l10 6-10 6z"/><path class="pause" d="M2 1h3.5v12H2zM8.500 1H12v12H8.500z"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="pagehead"><p>All 3,144 U.S. counties rebuilt in 3D from public records, with a statistical table covering every one, and pre-registered experiments run on synthetic households in the pilot counties. Screening-grade decision support: every result is graded SPECULATIVE.</p></div>
 
   <div class="kpis" id="kpis" aria-live="polite"></div>
 
@@ -111,9 +154,11 @@
     <p class="disclose">RuralSim is a free, open-source county simulation. Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</p>
     <p>Data: U.S. Census Bureau, USDA ERS, CMS, USGS 3DEP and NHD, EPA SDWIS, FHWA National Bridge Inventory, EIA, BTS, USGS PAD-US, and Open-Meteo. Code and full provenance are on <a href="https://github.com/khaaliswooden-max/ruralsim">GitHub</a>.</p>
     <p>Code: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/LICENSE">Apache 2.0</a>. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Other data keeps its publisher's terms; RuralSim's own results and writing are CC BY 4.0. <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/DATA_LICENSE.md">Details</a>.</p>
+    <p><a href="https://github.com/khaaliswooden-max/ruralsim">Source code on GitHub</a></p>
   </footer>
 </div>
 
+<script type="module" src="/hero.js"></script>
 <script type="module">
 import { getJSON, esc } from '/app.js';
 const [pilots, exps, val, nat] = await Promise.all(['pilots', 'experiments', 'validation', 'national'].map(getJSON));

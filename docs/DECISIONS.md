@@ -1150,3 +1150,13 @@ Decided by Khaalis on 2026-12-30, after a Search Console review found 3,139 of t
 - **Order.** Address, header and one county's forward are tested first; the forwards are temporary (302) until every check passes, then permanent (301).
 
 *Invalidated by:* letting either domain lapse; moving the bucket off Cloudflare (the forward and the header are Cloudflare rules, not files in this repository).
+
+## D-229 (2026-12-30, site) — The Overview opens with a reel drawn from the county data
+Asked for by Khaalis on 2026-12-30: a new 4K reel, not a reuse of the earlier grainy one.
+- **What it shows.** 24 seconds, looping, no sound: 3,144 counties as blocks, then McDowell WV, Teton ID and Wilcox AL. Terrain is USGS 3DEP at 20 m; roads, power lines, streams and buildings are the published layers; county shapes are the Census 2023 boundaries. No stock footage and no generated imagery.
+- **What is styled.** Heights are exaggerated (1.5 times in McDowell, 1.7 in Teton, 4 in Wilcox), buildings are drawn larger than life, block heights and the yellow band carry no data, and the light moving along power lines is decoration. No figure on the site is read from it.
+- **Thurston County is left out** while the tribal lands decision is open.
+- **What each visitor gets.** Every frame was rendered at 3840 by 2160, not enlarged. Large sharp screens on a fast connection get that file, others 1080p, phones a cropped one. Readers who prefer less motion, save data, or are on 2G or 3G get the still and a play button. It pauses off screen, and there is always a pause button.
+- **Rebuild.** `tools/media/hero/README.md`.
+
+*Invalidated by:* a load test in which the reel delays the headline or search on a rural connection; a published layer it shows being withdrawn.
