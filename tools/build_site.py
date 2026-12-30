@@ -301,9 +301,8 @@ def head_tags(html, path):
 
 
 def _on_our_domain(url):
-    """True for https URLs on ruralsim.com, ruralsim.io or a subdomain of either (www, data). The sitemap on
-    ruralsim.com lists data.ruralsim.io URLs, which Google accepts only while Search Console holds both domains as
-    verified properties. r2.dev and any other host are never listed: nothing verifies them as ours."""
+    """True for https URLs on ruralsim.com, ruralsim.io or a subdomain of either (www, data). Google accepts them
+    in this sitemap while Search Console holds the domain as a verified property. r2.dev and any other host are never listed: nothing verifies them as ours."""
     host = urllib.parse.urlsplit(url).hostname or ""
     return url.startswith("https://") and any(host == d or host.endswith("." + d) for d in ("ruralsim.com", "ruralsim.io"))
 
@@ -389,10 +388,16 @@ def remote_index():
     return _REMOTE_INDEX
 
 
+# D-228: map pages open at data.ruralsim.com; the same bucket's data files stay on data.ruralsim.io, which run
+# records and the build tools name. So only the page address moves, never RURALSIM_DATA_BASE.
+DATA_HOST, MAP_HOST = "https://data.ruralsim.io", "https://data.ruralsim.com"
+
+
 def _viewer_url(base, c):
     # R2 public URLs serve no index document, so a viewer link must name index.html (D-033);
     # older index entries ending in "/" are completed here
     v = c.get("viewer") or f"worlds/{c['dir']}/current/viewer/index.html"
+    base = MAP_HOST if base == DATA_HOST else base
     return f"{base}/{v + 'index.html' if v.endswith('/') else v}"
 
 
