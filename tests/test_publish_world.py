@@ -43,7 +43,7 @@ def test_publish_two_worlds_and_rebuild_the_index(monkeypatch):
         assert c["validation"]["checks"] > 0
 
         html = get("worlds/31173_thurston_ne/current/viewer/index.html").decode()
-        assert 'href="https://www.ruralsim.io/"' in html and "osmcredit" in html
+        assert 'href="https://www.ruralsim.com/"' in html and "osmcredit" in html
         assert "'../viewer_data/'" in html  # viewer reads its data from the sibling folder on R2
 
         snaps = {k.split("/snapshots/")[1].split("/")[0] for k in keys if "31173" in k and "/snapshots/" in k}
