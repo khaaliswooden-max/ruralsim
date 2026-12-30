@@ -130,4 +130,16 @@ function mountJump() {
   });
 }
 
-if (typeof document !== 'undefined') mountJump();   // Node imports this file in tests
+// ---- header menus: opening one closes the other, and a click elsewhere, tabbing out or Escape closes both
+function mountMenus() {
+  const menus = [...document.querySelectorAll('header.bar details')];
+  const closeAll = except => menus.forEach(m => { if (m !== except) m.open = false; });
+  menus.forEach(m => m.addEventListener('toggle', () => { if (m.open) closeAll(m); }));
+  for (const type of ['click', 'focusin']) document.addEventListener(type, e => closeAll(menus.find(m => m.contains(e.target))));
+  document.addEventListener('keydown', e => {
+    const open = e.key === 'Escape' && menus.find(m => m.open);
+    if (open) { open.open = false; if (open.contains(document.activeElement)) open.querySelector('summary').focus(); }
+  });
+}
+
+if (typeof document !== 'undefined') { mountJump(); mountMenus(); }   // Node imports this file in tests

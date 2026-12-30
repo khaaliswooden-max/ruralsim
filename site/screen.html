@@ -54,15 +54,12 @@
   <header class="bar">
     <a class="mark" href="/"><img src="/brand/ruralsim-wordmark-blueprint.svg" alt="RuralSim" width="108" height="22"></a>
     <nav aria-label="Site">
-      <a href="/">Overview</a>
-      <a href="/screen" aria-current="page">Texas screen</a>
-      <a href="/experiments">Experiments</a>
-      <a href="/national">County table</a>
-      <a href="/evidence">Evidence</a>
-      <a href="/validation">Validation</a>
-      <a href="/company">Company</a>
+      <details name="sitemenu"><summary>Counties</summary>
+        <div class="menu"><a href="/national">County table</a><a href="/screen" aria-current="page">Texas screen</a></div></details>
+      <details name="sitemenu"><summary>Evidence</summary>
+        <div class="menu"><a href="/evidence">County evidence</a><a href="/validation">Validation</a><a href="/experiments">Experiments</a></div></details>
       <a href="https://www.truecounty.io">TrueCounty</a>
-      <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>
+      <a href="/company">Company</a>
     </nav>
     <div class="jump"></div>
   </header>
@@ -82,6 +79,7 @@
     <p class="disclose">RuralSim is built by the team behind Get Rural America Done. Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</p>
     <p>Sources: Texas Comptroller (tax rates 2025; Chapter 312, 380/381, 403 and 313 registries), U.S. EIA-861 2024, Public Utility Commission of Texas (TDU rate reports as of 2026-12-01; Project 58000 order of 2026-12-17), USDA ERS, U.S. Census. Assumed parameters: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/tools/engines/ai_infra/params/fiscal_assumed.yaml">fiscal_assumed.yaml</a>. Method: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/docs/DECISIONS.md">D-123 to D-128</a>; limits: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/docs/LIMITS.md">LIMITS §8</a>.</p>
     <p>Code: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/LICENSE">Apache 2.0</a>. Data keeps its publisher's terms; RuralSim's own results and writing are CC BY 4.0. <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/DATA_LICENSE.md">Details</a>.</p>
+    <p><a href="https://github.com/khaaliswooden-max/ruralsim">Source code on GitHub</a></p>
   </footer>
 </div>
 

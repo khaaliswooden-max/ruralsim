@@ -14,7 +14,7 @@
   .head { padding: 36px 0 6px; }
   .head h1 { font-size: clamp(32px, 4vw, 44px); letter-spacing: -.02em; max-width: 22ch; }
   .head .lede { margin-top: 26px; max-width: 46ch; }
-  .jump { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 28px; font: 500 15px var(--sans); }
+  .head .jump { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 28px; font: 500 15px var(--sans); }
 
   section { padding-top: 64px; scroll-margin-top: 70px; }
   .row { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 28px 48px; align-items: start; }
@@ -66,15 +66,12 @@
   <header class="bar">
     <a class="mark" href="/"><img src="/brand/ruralsim-wordmark-blueprint.svg" alt="RuralSim" width="108" height="22"></a>
     <nav aria-label="Site">
-      <a href="/">Overview</a>
-      <a href="/screen">Texas screen</a>
-      <a href="/experiments">Experiments</a>
-      <a href="/national">County table</a>
-      <a href="/evidence">Evidence</a>
-      <a href="/validation">Validation</a>
-      <a href="/company" aria-current="page">Company</a>
+      <details name="sitemenu"><summary>Counties</summary>
+        <div class="menu"><a href="/national">County table</a><a href="/screen">Texas screen</a></div></details>
+      <details name="sitemenu"><summary>Evidence</summary>
+        <div class="menu"><a href="/evidence">County evidence</a><a href="/validation">Validation</a><a href="/experiments">Experiments</a></div></details>
       <a href="https://www.truecounty.io">TrueCounty</a>
-      <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>
+      <a href="/company" aria-current="page">Company</a>
     </nav>
     <div class="jump"></div>
   </header>
@@ -141,6 +138,7 @@
     <p class="disclose">RuralSim is built by the team behind Get Rural America Done. Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</p>
     <p>Every number on this page traces to the <a href="https://github.com/khaaliswooden-max/ruralsim/tree/main/experiments/ledger">experiment ledger</a>, its <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/experiments/RERUN_OBSERVED_BASELINES_2026-12-22.md">latest rerun report</a>, the <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/national/tier_a_summary.md">national summary</a> or the papers linked above.</p>
     <p>Code: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/LICENSE">Apache 2.0</a>. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Other data keeps its publisher's terms; RuralSim's own results and writing are CC BY 4.0. <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/DATA_LICENSE.md">Details</a>.</p>
+    <p><a href="https://github.com/khaaliswooden-max/ruralsim">Source code on GitHub</a></p>
   </footer>
 </div>
 </body>

@@ -105,3 +105,15 @@ def test_no_page_says_only_the_pilots_are_in_3d():
     stale = re.compile(r"five (real )?(rural )?(U\.S\. )?counties,? rebuilt|pilot counties in 3D|3D pilot counties", re.I)
     for page in site.glob("*.html"):
         assert not stale.search(page.read_text()), page.name
+
+
+def test_every_page_has_the_same_header():
+    """The header is copied into each page by hand; only the mark on the current page may differ."""
+    navs = {}
+    for p in sorted((ROOT / "site").glob("*.html")):
+        nav = p.read_text().split('<nav aria-label="Site">', 1)[1].split("</nav>", 1)[0]
+        assert nav.count("aria-current") == (0 if p.name in ("404.html", "index.html") else 1), p.name
+        navs[p.name] = nav.replace(' aria-current="page"', "")
+    odd = [n for n, nav in navs.items() if nav != navs["index.html"]]
+    assert not odd, f"header differs from index.html: {odd}"
+    assert "https://www.truecounty.io" in navs["index.html"]
