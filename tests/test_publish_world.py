@@ -59,3 +59,17 @@ def test_publish_two_worlds_and_rebuild_the_index(monkeypatch):
         assert "immutable" in h["CacheControl"]
         h = s3.head_object(Bucket="ruralsim-test", Key="worlds/31173_thurston_ne/current/viewer/index.html")
         assert h["CacheControl"] == pw.SHORT and h["ContentType"].startswith("text/html")
+
+
+def test_map_pages_move_to_the_new_host_and_data_files_do_not(monkeypatch):
+    # D-228: links and sitemap name data.ruralsim.com; validation reports and other bases are left alone
+    import build_site as bs
+    c = {"fips5": "20049", "dir": "20049_elk_ks", "snapshot": "s1", "validation": {"issues": []}}
+    page = "/worlds/20049_elk_ks/current/viewer/index.html"
+    assert bs._viewer_url("https://data.ruralsim.io", c) == "https://data.ruralsim.com" + page
+    assert bs._viewer_url("https://b.example", c) == "https://b.example" + page
+    assert bs.county_sitemap_entries([c], "https://data.ruralsim.io", set()) == [("https://data.ruralsim.com" + page, None)]
+    monkeypatch.setattr(bs, "remote_index", lambda: ("https://data.ruralsim.io", [c]))
+    row = bs.build_validation({})[0]
+    assert row["viewer"] == "https://data.ruralsim.com" + page
+    assert row["report"].startswith("https://data.ruralsim.io/worlds/20049_elk_ks/snapshots/s1/")
