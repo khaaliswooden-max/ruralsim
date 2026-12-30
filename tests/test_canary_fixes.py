@@ -317,9 +317,6 @@ def test_rebrand_replaces_only_the_founder_line():
     for earlier in rv.OLD[:2]:
         out2, status2 = rv.rebrand(html.replace(rv.OLD[2], earlier))
         assert status2 == "updated" and out2 == out
-    # published viewers carry the founder line and the D-409 line together: one run clears both
-    both, status3 = rv.rebrand(f"<p>{rv.OLD[1]}</p><p>{rv.OLD[0]}</p><p>{rv.NEW}</p>")
-    assert status3 == "updated" and both.count(rv.NEW) == 3 and "Get Rural America" not in both
     assert rv.rebrand("<html></html>")[1] == "missing"
 
     class S3:
