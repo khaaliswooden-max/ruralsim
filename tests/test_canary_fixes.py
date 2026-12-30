@@ -311,13 +311,18 @@ def test_rebrand_replaces_only_the_founder_line():
     html = f"<html><body>\n{old}\n<script>var a=1;</script></body></html>"
     out, status = rv.rebrand(html)
     assert status == "updated" and rv.NEW in out and "Grain's founder" not in out
-    assert out.replace(rv.NEW, "X") == html.replace(rv.OLD[1], "X")  # nothing else changed
+    assert out.replace(rv.NEW, "X") == html.replace(rv.OLD[2], "X")  # nothing else changed
     assert rv.rebrand(out) == (out, "current")
-    # the founder line (D-048) is replaced the same way (D-409)
-    founder = html.replace(rv.OLD[1], rv.OLD[0])
-    out2, status2 = rv.rebrand(founder)
-    assert status2 == "updated" and out2 == out
+    # the two later lines are replaced the same way (D-048, D-409, D-422)
+    for earlier in rv.OLD[:2]:
+        out2, status2 = rv.rebrand(html.replace(rv.OLD[2], earlier))
+        assert status2 == "updated" and out2 == out
     assert rv.rebrand("<html></html>")[1] == "missing"
+    # published maps carry both forms: one in the page shell, one in the v9 panel and footer
+    both = f"<div>{rv.OLD[1]}</div><footer>{rv.OLD[0]}</footer>"
+    assert rv.rebrand(both) == (f"<div>{rv.NEW}</div><footer>{rv.NEW}</footer>", "updated")
+    half = f"<div>{rv.NEW}</div><footer>{rv.OLD[0]}</footer>"
+    assert rv.rebrand(half)[1] == "updated" and "Get Rural America Done" not in rv.rebrand(half)[0]
 
     class S3:
         def __init__(self): self.puts = []

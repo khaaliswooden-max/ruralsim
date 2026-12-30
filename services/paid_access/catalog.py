@@ -33,7 +33,7 @@ FEATURES = set().union(*(v["features"] for v in SKUS.values()))
 
 # Who may pay for which SKU. A software vendor may pay for integration support only (D-414).
 
-# D-409 pledge, D-411 "never the payer": a developer, an electric utility (co-ops included)
+# D-409 pledge, D-411 "never the payer": a developer, an electric utility
 # or an affiliate of either can never pay. Grants to any other payer class are refused too,
 # so a new class has to be added here on purpose.
 ALLOWED_PAYERS = {"county", "county_group", "cog", "state_agency", "other_public"}

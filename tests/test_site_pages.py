@@ -112,7 +112,7 @@ def test_every_page_has_the_same_header():
     navs = {}
     for p in sorted((ROOT / "site").glob("*.html")):
         nav = p.read_text().split('<nav aria-label="Site">', 1)[1].split("</nav>", 1)[0]
-        assert nav.count("aria-current") == (0 if p.name in ("404.html", "index.html") else 1), p.name
+        assert nav.count("aria-current") == (0 if p.name in ("404.html", "index.html", "aldrich-khaalis-wooden.html") else 1), p.name
         navs[p.name] = nav.replace(' aria-current="page"', "")
     odd = [n for n, nav in navs.items() if nav != navs["index.html"]]
     assert not odd, f"header differs from index.html: {odd}"

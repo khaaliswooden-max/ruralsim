@@ -196,10 +196,10 @@ SHARED_VENDOR = f"/vendor/three-r{THREE_REV}/"
 # D-070: the click-a-name code is one shared module beside three.js, versioned with the viewer
 # (vendor files are cached as immutable, so a change to it ships in a new folder).
 VIEWER_VENDOR = "/vendor/viewer-v9/"     # v14 (D-226): places.js + detail.js in blueprint colours; v9 to v13 viewers use viewer-v8
-# Until Texas accepts the filings, public text names no parent company (Q6, Dec 15 2026; kept Dec 19). v4 to v9 viewers
+# Public text names no parent company: there is none (D-422), and no LLC until Texas accepts the filing (Q6, Dec 15 2026). v4 to v9 viewers
 # went out with the old credit; it is swapped in place, without a version bump, so no back-fill treats them as out of date.
 OLD_CREDIT = "RuralSim · A GRAD company"
-CREDIT = "RuralSim is built by the team behind Get Rural America Done."
+CREDIT = "RuralSim is a free, open-source county simulation."
 # D-223: page titles ended "county twin v0.1" long after the viewer had moved on. Swapped in place like the credit.
 # The viewer script reads the county, state and FIPS code from the title, so that part must not change.
 OLD_TITLE = re.compile(r"(<title>RuralSim — [^<]*\(\d{5}\)) (?:pilot|county) twin v0\.1</title>")
@@ -301,9 +301,8 @@ def head_tags(html, path):
 
 
 def _on_our_domain(url):
-    """True for https URLs on ruralsim.com, ruralsim.io or a subdomain of either (www, data). The sitemap on
-    ruralsim.com lists data.ruralsim.io URLs, which Google accepts only while Search Console holds both domains as
-    verified properties. r2.dev and any other host are never listed: nothing verifies them as ours."""
+    """True for https URLs on ruralsim.com, ruralsim.io or a subdomain of either (www, data). Google accepts them
+    in this sitemap while Search Console holds the domain as a verified property. r2.dev and any other host are never listed: nothing verifies them as ours."""
     host = urllib.parse.urlsplit(url).hostname or ""
     return url.startswith("https://") and any(host == d or host.endswith("." + d) for d in ("ruralsim.com", "ruralsim.io"))
 
@@ -351,7 +350,7 @@ def brand_viewer_html(html, home="/", overture=False):
     html = html.replace("<body>", "<body>\n" + osm, 1)
     disc = ('<div id="disclose" style="position:fixed;z-index:10;right:12px;bottom:28px;max-width:44ch;'
             'text-align:right;font:12px/1.35 \'Public Sans\',system-ui,sans-serif;color:#c3cbd2">'
-            "RuralSim is built by the team behind Get Rural America Done. "
+            "RuralSim is a free, open-source county simulation. "
             "Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</div>")
     return html.replace("<body>", "<body>\n" + disc, 1)
 
@@ -389,10 +388,16 @@ def remote_index():
     return _REMOTE_INDEX
 
 
+# D-228: map pages open at data.ruralsim.com; the same bucket's data files stay on data.ruralsim.io, which run
+# records and the build tools name. So only the page address moves, never RURALSIM_DATA_BASE.
+DATA_HOST, MAP_HOST = "https://data.ruralsim.io", "https://data.ruralsim.com"
+
+
 def _viewer_url(base, c):
     # R2 public URLs serve no index document, so a viewer link must name index.html (D-033);
     # older index entries ending in "/" are completed here
     v = c.get("viewer") or f"worlds/{c['dir']}/current/viewer/index.html"
+    base = MAP_HOST if base == DATA_HOST else base
     return f"{base}/{v + 'index.html' if v.endswith('/') else v}"
 
 
