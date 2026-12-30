@@ -125,7 +125,7 @@ a.kpi:hover { background: var(--sheet-2); }
 .tablewrap.scroll { max-height: min(72vh, 900px); overflow: auto; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-@media (max-width: 1180px) { .bar { flex-wrap: wrap; row-gap: 12px; } .bar nav { flex-wrap: wrap; row-gap: 10px; } }
+@media (max-width: 1200px) { .bar { flex-wrap: wrap; row-gap: 12px; } .bar nav { flex-wrap: wrap; row-gap: 10px; } }
 @media (max-width: 720px) {
   body { font-size: 16px; }
   .wrap { padding: 0 18px; }
