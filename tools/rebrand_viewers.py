@@ -43,12 +43,12 @@ OLD = ("RuralSim is built by the team behind Get Rural America Done.",
 
 def rebrand(html: str) -> tuple[str, str]:
     """(new html, status): status is 'updated', 'current' (already new) or 'missing'."""
-    if NEW in html:
-        return html, "current"
-    for old in OLD:
-        if old in html:
-            return html.replace(old, NEW), "updated"
-    return html, "missing"
+    out = html
+    for old in OLD:   # one viewer can carry two older lines: the founder line and the D-409 line
+        out = out.replace(old, NEW)
+    if out != html:
+        return out, "updated"
+    return html, "current" if NEW in html else "missing"
 
 
 def viewer_key(entry: dict) -> str:
