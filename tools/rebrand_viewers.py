@@ -20,9 +20,8 @@ put the old line back. Needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_K
 Run by .github/workflows/rebrand-viewers.yml (manual).
 
 Every older form (the founder line and the line before it) is in OLD, so one run brings every
-published viewer to the current wording. D-422: on the day Texas accepts the RuralSim, LLC
-filing, move NEW into OLD and set NEW to "RuralSim is built by RuralSim, LLC." The GRAD
-ownership line in D-409 is withdrawn and must never be published.
+published viewer to the current wording. D-422: the line names no company and no person, so the Texas filing
+does not change it. The ownership line in D-409 is withdrawn and must never be published.
 """
 from __future__ import annotations
 
@@ -31,10 +30,11 @@ import argparse, collections, concurrent.futures as cf, json, pathlib, sys
 REPO = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
 
-NEW = "RuralSim is built by the team behind Get Rural America Done."
+NEW = "RuralSim is a free, open-source county simulation."
 # earlier sentences as published: the founder line (D-048) and the line before it, with HTML-escaped
 # and raw ampersands in case any viewer has either form (D-409)
-OLD = ("RuralSim is a free, open-source project by Aldrich K. Wooden, Sr., founder of Get Rural America Done.",
+OLD = ("RuralSim is built by the team behind Get Rural America Done.",
+       "RuralSim is a free, open-source project by Aldrich K. Wooden, Sr., founder of Get Rural America Done.",
        "RuralSim is a free, open-source project by Grid &amp; Grain's founder.",
        "RuralSim is a free, open-source project by Grid & Grain's founder.",
        "RuralSim is a free, open-source project by Grid &amp; Grain’s founder.",

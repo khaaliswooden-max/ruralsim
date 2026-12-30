@@ -199,7 +199,7 @@ VIEWER_VENDOR = "/vendor/viewer-v9/"     # v14 (D-226): places.js + detail.js in
 # Public text names no parent company: there is none (D-422), and no LLC until Texas accepts the filing (Q6, Dec 15 2026). v4 to v9 viewers
 # went out with the old credit; it is swapped in place, without a version bump, so no back-fill treats them as out of date.
 OLD_CREDIT = "RuralSim · A GRAD company"
-CREDIT = "RuralSim is built by the team behind Get Rural America Done."
+CREDIT = "RuralSim is a free, open-source county simulation."
 # D-223: page titles ended "county twin v0.1" long after the viewer had moved on. Swapped in place like the credit.
 # The viewer script reads the county, state and FIPS code from the title, so that part must not change.
 OLD_TITLE = re.compile(r"(<title>RuralSim — [^<]*\(\d{5}\)) (?:pilot|county) twin v0\.1</title>")
@@ -345,7 +345,7 @@ def brand_viewer_html(html, home="/", overture=False):
     html = html.replace("<body>", "<body>\n" + osm, 1)
     disc = ('<div id="disclose" style="position:fixed;z-index:10;right:12px;bottom:28px;max-width:44ch;'
             'text-align:right;font:12px/1.35 \'Public Sans\',system-ui,sans-serif;color:#c3cbd2">'
-            "RuralSim is built by the team behind Get Rural America Done. "
+            "RuralSim is a free, open-source county simulation. "
             "Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</div>")
     return html.replace("<body>", "<body>\n" + disc, 1)
 

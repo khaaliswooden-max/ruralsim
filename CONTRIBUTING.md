@@ -1,6 +1,6 @@
 # Contributing to RuralSim
 
-RuralSim is built by the team behind Get Rural America Done. The code is licensed under the Apache License, Version 2.0 (`LICENSE`); data terms are in
+RuralSim is a free, open-source county simulation. The code is licensed under the Apache License, Version 2.0 (`LICENSE`); data terms are in
 `DATA_LICENSE.md`. By contributing, you agree that your contribution is licensed under those same
 terms.
 
