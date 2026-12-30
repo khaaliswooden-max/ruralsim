@@ -19,9 +19,10 @@ any build batch that started before PR #41 has finished, or that batch's late pu
 put the old line back. Needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET.
 Run by .github/workflows/rebrand-viewers.yml (manual).
 
-D-409: the line is now the ownership line. Every older form (the founder line and the line
-before it) is in OLD, so one run brings every published viewer to the current wording. Run
-it only after the D-409 change is merged, which waits for the Texas filing to be accepted.
+Every older form (the founder line and the line before it) is in OLD, so one run brings every
+published viewer to the current wording. D-422: on the day Texas accepts the RuralSim, LLC
+filing, move NEW into OLD and set NEW to "RuralSim is built by RuralSim, LLC." The GRAD
+ownership line in D-409 is withdrawn and must never be published.
 """
 from __future__ import annotations
 
