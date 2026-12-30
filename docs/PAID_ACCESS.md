@@ -51,7 +51,8 @@ Two ways in, one rule: an entitlement exists only for money received.
 
 Every grant checks, in code:
 - **Payer** (D-409 pledge, D-411): county, county group, COG, state agency or other public body.
-  Data center developers, electric utilities (co-ops included) and their affiliates are refused, and
+  Data center developers, electric utilities and their affiliates are refused, and
+  so are electric co-ops until a co-op price is adopted (D-422), and
   so is any payer class not on the list. A software vendor may pay for integration support only (D-414).
 - **Source of funds** (D-416): the order's statement must name public money (general fund, public
   grant, state appropriation, other public funds). Applicant, developer or utility money, including
