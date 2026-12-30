@@ -58,14 +58,12 @@
   <header class="bar">
     <a class="mark" href="/"><img src="/brand/ruralsim-wordmark-blueprint.svg" alt="RuralSim" width="108" height="22"></a>
     <nav aria-label="Site">
-      <a href="/">Overview</a>
-      <a href="/screen">Texas screen</a>
-      <a href="/experiments">Experiments</a>
-      <a href="/national">County table</a>
-      <a href="/evidence">Evidence</a>
-      <a href="/validation">Validation</a>
+      <details name="sitemenu"><summary>Counties</summary>
+        <div class="menu"><a href="/national">County table</a><a href="/screen">Texas screen</a></div></details>
+      <details name="sitemenu"><summary>Evidence</summary>
+        <div class="menu"><a href="/evidence">County evidence</a><a href="/validation">Validation</a><a href="/experiments">Experiments</a></div></details>
+      <a href="https://www.truecounty.io">TrueCounty</a>
       <a href="/company">Company</a>
-      <a href="https://github.com/khaaliswooden-max/ruralsim">Source</a>
     </nav>
     <div class="jump"></div>
   </header>
@@ -114,6 +112,7 @@
 
   <footer class="foot">
     <p class="disclose">RuralSim is a free, open-source county simulation. Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</p>
+    <p><a href="https://github.com/khaaliswooden-max/ruralsim">Source code on GitHub</a></p>
   </footer>
 </div>
 </body>
