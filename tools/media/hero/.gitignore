@@ -1,0 +1,4 @@
+out/
+*.f32
+*.json
+three.module.js

@@ -117,3 +117,19 @@ def test_every_page_has_the_same_header():
     odd = [n for n, nav in navs.items() if nav != navs["index.html"]]
     assert not odd, f"header differs from index.html: {odd}"
     assert "https://www.truecounty.io" in navs["index.html"]
+
+
+@pytest.mark.skipif(NODE is None, reason="node not installed")
+def test_the_reel_sends_no_more_than_the_reader_wants():
+    """D-229: 4K only where it shows, a cropped file on phones, nothing on slow or reduced-motion settings."""
+    code = ("globalThis.document = { getElementById: () => null };\n"
+            "const { pickReel: p, holdBack: h } = await import('./site/hero.js');\n"
+            "console.log(JSON.stringify([p({ width: 1920, dpr: 2, av1: true }), p({ width: 1440, dpr: 1 }),\n"
+            "  p({ width: 1920, dpr: 2, net: { downlink: 3 } }), p({ width: 390, dpr: 3, av1: true }),\n"
+            "  h({ reduce: true }), h({ net: { saveData: true } }), h({ net: { effectiveType: '3g' } }), h({ net: { effectiveType: '4g' } })]))")
+    r = subprocess.run([NODE, "--input-type=module", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True)
+    assert json.loads(r.stdout) == ["/media/hero-2160.av1.mp4", "/media/hero-1080.mp4", "/media/hero-1080.mp4",
+                                    "/media/hero-phone.av1.mp4", True, True, True, False]
+    for size in ("2160", "1080", "phone"):
+        for kind in (".av1.mp4", ".mp4"):
+            assert (ROOT / f"site/media/hero-{size}{kind}").stat().st_size > 100_000
