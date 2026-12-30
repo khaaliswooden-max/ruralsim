@@ -5,6 +5,9 @@
   "buildCommand": "python3 tools/build_site.py",
   "outputDirectory": "public",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/:path((?!vendor/|_vercel/).*)", "has": [{ "type": "host", "value": "www\\.ruralsim\\.io" }], "destination": "https://www.ruralsim.com/:path*", "permanent": true }
+  ],
   "headers": [
     { "source": "/(.*)", "headers": [{ "key": "Content-Security-Policy", "value": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" }, { "key": "X-Frame-Options", "value": "SAMEORIGIN" }, { "key": "X-Content-Type-Options", "value": "nosniff" }] },
     { "source": "/vendor/:file*", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }, { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },

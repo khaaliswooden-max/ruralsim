@@ -174,7 +174,7 @@ def gzip_viewer(html: str, vd) -> tuple[str, list]:
 # Progressive viewer and shared three.js (D-500 fixes 2 and 3). Every county viewer carries the
 # same importmap + module script; only the head and HUD differ by county. A viewer built from an
 # older template is upgraded by swapping that block for the current template's, keeping its
-# gzip state. three.js and OrbitControls then load from one versioned copy on ruralsim.io
+# gzip state. three.js and OrbitControls then load from one versioned copy on SITE_URL
 # (site/vendor/three-r<rev>/), served compressed and cached across counties, instead of a
 # 1.27 MB uncompressed copy per county on R2.
 VIEWER_V2 = "RURALSIM_VIEWER v2"
@@ -245,6 +245,9 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
         status = "upgraded"
     if OLD_CREDIT in block:
         block, status = block.replace(OLD_CREDIT, CREDIT), "upgraded"
+    if three_base and three_base.startswith(SITE_URL) and OLD_SITE_URL + "/" in head + block:   # D-227: map on the old address
+        head, block = (x.replace(OLD_SITE_URL + "/", SITE_URL + "/") for x in (head, block))
+        status = "upgraded"
     if three_base:
         base = three_base if three_base.endswith("/") else three_base + "/"
         block = (block.replace('"./vendor/three.module.js"', f'"{base}three.module.js"')
@@ -255,10 +258,13 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
     return head + block + html[span[1]:], status
 
 
-SITE_URL = "https://www.ruralsim.io"
+SITE_URL = "https://www.ruralsim.com"
+# D-227: the site's address until 2026-12-30. Published maps load /vendor/ from it, so vercel.json sends every
+# path there to SITE_URL except /vendor/. upgrade_viewer moves a map to SITE_URL whenever it is next repacked.
+OLD_SITE_URL = "https://www.ruralsim.io"
 
 # Vercel Web Analytics for plain HTML (vercel.com/docs/analytics/quickstart). The script is served by
-# Vercel at this same-origin path, so it goes only on pages served from ruralsim.io, never on R2 viewers.
+# Vercel at this same-origin path, so it goes only on pages served from this site, never on R2 viewers.
 ANALYTICS = ('<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>\n'
              '<script defer src="/_vercel/insights/script.js"></script>\n')
 OG_IMAGE = f"{SITE_URL}/img/og-card.png"  # 1200x630: the blueprint wordmark on blueprint blue, no claims
@@ -295,11 +301,11 @@ def head_tags(html, path):
 
 
 def _on_our_domain(url):
-    """True for https URLs on ruralsim.io or a subdomain (www, data). The Search Console Domain property
-    for ruralsim.io covers every subdomain, which is what lets this sitemap list data.ruralsim.io URLs.
-    r2.dev and any other host are never listed: nothing verifies them as ours."""
+    """True for https URLs on ruralsim.com, ruralsim.io or a subdomain of either (www, data). The sitemap on
+    ruralsim.com lists data.ruralsim.io URLs, which Google accepts only while Search Console holds both domains as
+    verified properties. r2.dev and any other host are never listed: nothing verifies them as ours."""
     host = urllib.parse.urlsplit(url).hostname or ""
-    return url.startswith("https://") and (host == "ruralsim.io" or host.endswith(".ruralsim.io"))
+    return url.startswith("https://") and any(host == d or host.endswith("." + d) for d in ("ruralsim.com", "ruralsim.io"))
 
 
 def county_sitemap_entries(counties, base, skip):
@@ -651,7 +657,7 @@ def main():
                              + [(f"{SITE_URL}/worlds/{name}/viewer/", None) for name in dirs.values()]
                              + remote)
     print(f"  sitemap: {len(pages) + len(dirs) + len(remote)} URLs ({len(remote)} county worlds"
-          f"{'' if remote or not counties else '; none listed: RURALSIM_DATA_BASE is not on ruralsim.io'})")
+          f"{'' if remote or not counties else '; none listed: RURALSIM_DATA_BASE is not on our domains'})")
 
     n = sum(1 for _ in OUT.rglob("*") if _.is_file())
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file()) / 1e6

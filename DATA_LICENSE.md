@@ -43,7 +43,7 @@ Original material created for RuralSim is licensed under
 [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/):
 specifications (`specs/`), experiment cards and results (`experiments/`), validation sheets
 (`validation/`), documentation (`docs/`, READMEs), the codebook's descriptions, and the
-website's text. Credit "RuralSim (ruralsim.io)".
+website's text. Credit "RuralSim (ruralsim.com)".
 
 Where a file mixes groups (for example a validation sheet quoting OSM counts), each part
 keeps the terms of its source.
