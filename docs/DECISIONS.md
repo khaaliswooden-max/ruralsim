@@ -1141,3 +1141,12 @@ Asked for by Khaalis on 2026-12-30, the day ruralsim.com was acquired.
 - **Order.** Merge only after `www.ruralsim.com` serves the site; before that, the forward would loop.
 
 *Invalidated by:* letting ruralsim.io lapse (it breaks every published map, the data host and every old link, so it must stay registered); moving the data host.
+
+## D-228 (2026-12-30, site) — County map pages open at data.ruralsim.com; data files stay on data.ruralsim.io
+Decided by Khaalis on 2026-12-30, after a Search Console review found 3,139 of the sitemap's 3,152 addresses on the old domain (D-227).
+- **One bucket, two addresses.** `data.ruralsim.com` is a second custom domain on `ruralsim-data`. No file is copied, and a map finds its data relative to its own address.
+- **Pages move.** Site links and the sitemap name `data.ruralsim.com`. The old address of a map page, `/worlds/<county>/current/viewer/index.html`, forwards there. Cloudflare sends each page's canonical address as a `Link` header, so no published file is rewritten for it.
+- **Data does not.** Everything else keeps answering on `data.ruralsim.io` for good: eight back-test records and the v2 back-test's admissible-run rule name it, and the build tools read it. `RURALSIM_DATA_BASE` does not change.
+- **Order.** Address, header and one county's forward are tested first; the forwards are temporary (302) until every check passes, then permanent (301).
+
+*Invalidated by:* letting either domain lapse; moving the bucket off Cloudflare (the forward and the header are Cloudflare rules, not files in this repository).
