@@ -1131,3 +1131,13 @@ Decided by Khaalis on 2026-12-28 after comparing a private copy with the live si
 - **Printing** still gives dark text on white.
 
 *Invalidated by:* a reader or accessibility test in which the blueprint pages are harder to read than the map-sheet ones.
+
+## D-227 (2026-12-30, site) — ruralsim.com is the primary address
+Asked for by Khaalis on 2026-12-30, the day ruralsim.com was acquired.
+- **Address.** The site is served at `https://www.ruralsim.com`; `ruralsim.com` forwards to it, the same shape ruralsim.io had. Canonical links, social previews, `robots.txt` and the sitemap name the new address.
+- **Old links keep working.** `ruralsim.io` and `www.ruralsim.io` forward permanently, path and query kept.
+- **One exception, `/vendor/`.** The 3,144 published maps import three.js and the viewer code from `www.ruralsim.io/vendor/`. They sit on another host (`data.ruralsim.io`), and a browser refuses a cross-site module whose redirect carries no CORS header. So `www.ruralsim.io/vendor/` keeps answering directly. "Repack published viewers" now also moves a map to the new address; nothing needs that run, and the exception stays after it, for saved copies.
+- **What stays on ruralsim.io.** The data host `data.ruralsim.io` (run records and published maps name it), sending e-mail, and the Bluesky handle. The mission video still says "ruralsim.io", which forwards.
+- **Order.** Merge only after `www.ruralsim.com` serves the site; before that, the forward would loop.
+
+*Invalidated by:* letting ruralsim.io lapse (it breaks every published map, the data host and every old link, so it must stay registered); moving the data host.

@@ -37,7 +37,7 @@ python3 tools/build_site.py
 ```
 
 Pilot FIPS: 31173 Thurston NE · 16081 Teton ID · 54047 McDowell WV · 20019 Chautauqua KS · 01131 Wilcox AL.
-Live site: <https://www.ruralsim.io>. The data tables in `data/` and `pilots/` were built by the
+Live site: <https://www.ruralsim.com>. The data tables in `data/` and `pilots/` were built by the
 scripts in `build_scripts/` (see its README for sources).
 
 The live fetchers depend on public services that are sometimes down or rate-limited

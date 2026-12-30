@@ -22,15 +22,15 @@ def test_template_is_current_with_gz_off_and_local_vendor():
 
 
 def test_upgrade_v1_pilot_keeps_head_and_hud_and_swaps_script():
-    html, st = bs.upgrade_viewer(PILOT, three_base="https://www.ruralsim.io" + bs.SHARED_VENDOR)
+    html, st = bs.upgrade_viewer(PILOT, three_base="https://www.ruralsim.com" + bs.SHARED_VENDOR)
     assert st == "upgraded" and bs.VIEWER_CURRENT in html and bs.GZ_OFF in html   # pilot read plain files
     old_head = PILOT[:PILOT.index('<script type="importmap">')]
     assert "pilot twin v0.1</title>" in old_head                                   # the title's ending is the one change (D-223)
     assert html[:html.index('<script type="importmap">')] == old_head.replace("pilot twin v0.1</title>", "3D map</title>")
-    assert '"https://www.ruralsim.io/vendor/three-r160/three.module.js"' in html
-    assert "'https://www.ruralsim.io/vendor/three-r160/OrbitControls.js'" in html
+    assert '"https://www.ruralsim.com/vendor/three-r160/three.module.js"' in html
+    assert "'https://www.ruralsim.com/vendor/three-r160/OrbitControls.js'" in html
     assert "./vendor/" not in html
-    again, st2 = bs.upgrade_viewer(html, three_base="https://www.ruralsim.io" + bs.SHARED_VENDOR)
+    again, st2 = bs.upgrade_viewer(html, three_base="https://www.ruralsim.com" + bs.SHARED_VENDOR)
     assert st2 == "current" and again == html                              # idempotent
 
 
@@ -120,9 +120,9 @@ def test_v5_names_are_optional_and_never_searched_by_address():
 
 
 def test_upgrade_points_places_module_at_the_site():
-    html, _ = bs.upgrade_viewer(PILOT, three_base="https://www.ruralsim.io" + bs.SHARED_VENDOR)
-    assert "'https://www.ruralsim.io/vendor/viewer-v9/places.js'" in html
-    local, _ = bs.upgrade_viewer(PILOT, three_base=bs.SHARED_VENDOR)       # pilots on ruralsim.io itself
+    html, _ = bs.upgrade_viewer(PILOT, three_base="https://www.ruralsim.com" + bs.SHARED_VENDOR)
+    assert "'https://www.ruralsim.com/vendor/viewer-v9/places.js'" in html
+    local, _ = bs.upgrade_viewer(PILOT, three_base=bs.SHARED_VENDOR)       # pilots on this site itself
     assert "'/vendor/viewer-v9/places.js'" in local and "'/vendor/viewer-v9/detail.js'" in local and "./vendor/" not in local
 
 
@@ -178,6 +178,30 @@ def test_old_title_is_swapped_in_a_current_viewer_and_repack_no_longer_skips_it(
         s3 = S3(out)
         assert repack_viewers.one(s3, "b", {"fips5": "01131", "dir": "x"}, False)[1] == "repacked" and s3.put == now
         assert repack_viewers.one(S3(now), "b", {"fips5": "01131", "dir": "x"}, False)[1] == "current"
+
+
+def test_repack_moves_a_map_from_the_old_address_to_the_new_one():
+    # D-227: 3,144 published maps name www.ruralsim.io; the next repack moves them without a version bump
+    import repack_viewers
+    three = bs.SITE_URL + bs.SHARED_VENDOR
+    now = bs.upgrade_viewer(bs.brand_viewer_html(PILOT, home=bs.SITE_URL + "/"), three_base=three)[0].replace(bs.GZ_OFF, bs.GZ_ON)
+    old = now.replace(bs.SITE_URL, bs.OLD_SITE_URL)
+    assert old != now and bs.upgrade_viewer(old, three_base=three) == (now, "upgraded")
+    assert bs.upgrade_viewer(now, three_base=three) == (now, "current")
+
+
+def test_old_address_forwards_everything_but_the_shared_viewer_code():
+    # Published maps on data.ruralsim.io import modules from www.ruralsim.io/vendor/. A redirect carries no CORS
+    # header, so forwarding that folder would blank every county map (D-227).
+    import json, re
+    rules = json.loads((bs.ROOT / "vercel.json").read_text())["redirects"]
+    old = [r for r in rules if any(h["type"] == "host" and re.fullmatch(h["value"], "www.ruralsim.io") for h in r["has"])]
+    assert len(old) == 1 and old[0]["destination"] == bs.SITE_URL + "/:path*"
+    pat = re.fullmatch(r"/:path\((.*)\)", old[0]["source"])[1]
+    for path in ("", "screen", "worlds/01131_wilcox_al/viewer/", "vendors", "sitemap.xml"):
+        assert re.fullmatch(pat, path), path
+    for path in ("vendor/three-r160/three.module.js", "vendor/viewer-v9/places.js", "_vercel/insights/script.js"):
+        assert not re.fullmatch(pat, path), path
 
 
 def test_camera_reaches_the_opening_distance():
