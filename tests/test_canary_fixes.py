@@ -318,6 +318,11 @@ def test_rebrand_replaces_only_the_founder_line():
         out2, status2 = rv.rebrand(html.replace(rv.OLD[2], earlier))
         assert status2 == "updated" and out2 == out
     assert rv.rebrand("<html></html>")[1] == "missing"
+    # published maps carry both forms: one in the page shell, one in the v9 panel and footer
+    both = f"<div>{rv.OLD[1]}</div><footer>{rv.OLD[0]}</footer>"
+    assert rv.rebrand(both) == (f"<div>{rv.NEW}</div><footer>{rv.NEW}</footer>", "updated")
+    half = f"<div>{rv.NEW}</div><footer>{rv.OLD[0]}</footer>"
+    assert rv.rebrand(half)[1] == "updated" and "Get Rural America Done" not in rv.rebrand(half)[0]
 
     class S3:
         def __init__(self): self.puts = []
