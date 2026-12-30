@@ -33,7 +33,7 @@ MW, YEARS, KWH = 100, 10, 1000
 CAPITAL = 100e6
 
 # Fixed lines (Q6, Khaalis 2026-12-19; D-409 line; MTP disclosure line), verbatim.
-BUILT_BY = "RuralSim is built by the team behind Get Rural America Done."
+BUILT_BY = "RuralSim is a free, open-source county simulation."
 DISCLOSURE = "Simulated, screening-grade results with assumed parameters. Decision support, not a finding."
 GLOSS = {"en": "In plain words: this is a computer test with guesses built in. It can help you decide. It does not prove what will happen.",
          "es": "En palabras sencillas: esta es una prueba hecha en computadora, con suposiciones. Le puede ayudar a decidir. No prueba lo que va a pasar."}

@@ -81,7 +81,7 @@ def test_every_page_links_the_evidence_and_carries_both_disclosures():
     for p in SITE:
         t = re.sub(r"\s+", " ", p.read_text())
         assert '<a href="/evidence"' in t, p.name
-        assert "RuralSim is built by the team behind Get Rural America Done." in t, p.name
+        assert "RuralSim is a free, open-source county simulation." in t, p.name
         assert "Simulated, screening-grade results with assumed parameters. Decision support, not a finding." in t, p.name
 
 
