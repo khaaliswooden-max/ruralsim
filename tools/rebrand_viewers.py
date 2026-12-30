@@ -42,13 +42,16 @@ OLD = ("RuralSim is built by the team behind Get Rural America Done.",
 
 
 def rebrand(html: str) -> tuple[str, str]:
-    """(new html, status): status is 'updated', 'current' (already new) or 'missing'."""
-    if NEW in html:
-        return html, "current"
+    """(new html, status): status is 'updated', 'current' (already new) or 'missing'.
+
+    A viewer can carry two old lines at once: one in its page shell, one in the panel and footer added later.
+    So every old line is replaced, and 'current' means none is left."""
+    out = html
     for old in OLD:
-        if old in html:
-            return html.replace(old, NEW), "updated"
-    return html, "missing"
+        out = out.replace(old, NEW)
+    if out != html:
+        return out, "updated"
+    return html, "current" if NEW in html else "missing"
 
 
 def viewer_key(entry: dict) -> str:
