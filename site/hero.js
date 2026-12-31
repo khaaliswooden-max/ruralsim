@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id), hero = $('hero'), v = $('reel'), bt
 
 // seconds into the loop, then what the picture shows (cuts are set in tools/media/hero/reel.js)
 const CUES = [[0, 'McDowell County, West Virginia', 'Forested ridges around Welch'], [5.65, 'Teton County, Idaho', 'The valley around Driggs'],
-  [11.45, 'Wilcox County, Alabama', 'The Alabama River'], [17.45, 'United States', 'Every county, colored by its land cover'], [23.65, 'McDowell County, West Virginia', 'Forested ridges around Welch']];
+  [11.45, 'Wilcox County, Alabama', 'The Alabama River'], [17.45, 'United States', 'County blocks, colored by land cover'], [23.65, 'McDowell County, West Virginia', 'Forested ridges around Welch']];
 
 export function pickReel({ width, dpr = 1, av1 = false, net = {} }) {
   const px = width * Math.min(dpr, 3), down = net.downlink ?? 10;   // downlink in Mbps, capped at 10 by browsers
