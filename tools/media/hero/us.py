@@ -25,5 +25,13 @@ for r in shapefile.Reader('../dl/c/cb_2023_us_county_5m').iterShapeRecords():
     if len(out)==have:   # too small for the gap: keep the county, drop the gap
         e=big.buffer(-.25,join_style=2);e=big if e.is_empty else max(getattr(e,'geoms',[e]),key=lambda a:a.area)
         out.append([r.record['GEOID'],[round(float(v),2) for v in np.array(e.exterior.coords)[:-1].ravel()]])
+# each county's colour: its published land cover shares, mixed. Water is left out: the blocks are land.
+import re;src=json.load(open('shares.json'));X=lambda s:np.array([int(s[i:i+2],16)/255 for i in (0,2,4)])
+C={'wetland':'5a7350','forest':'4a6a42','shrubland':'98996a','grassland and pasture':'9fa463','hay and alfalfa':'8fa05c','cropland':'b7a868','developed':'aca799','barren':'b39e80','snow and ice':'e8ecee'}
+def tone(g):
+    s={k:v for k,v in (src.get(g) or {}).items() if k in C};t=sum(s.values())
+    return [round(float(v),3) for v in sum(X(C[k])*v for k,v in s.items())/t] if t>.05 else [.66,.64,.56]
+for o in out:o.append(tone(o[0]))
+print('no land cover:',len({o[0] for o in out if o[0] not in src}))
 print(n,len({o[0] for o in out}),len(out),sum(len(o[1]) for o in out)//2);json.dump(out,open('us.json','w'))
 for g in ['54047','16081','01131']:print(g,[np.array(o[1]).reshape(-1,2).mean(0) for o in out if o[0]==g])

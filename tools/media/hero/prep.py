@@ -8,7 +8,8 @@ from pyproj import Transformer
 from scipy import ndimage as nd
 from shapely.geometry import Polygon
 import numba as nb
-W='/home/user/ruralsim/worlds/'
+from pal import N,CDL
+W='../../../worlds/'
 CFG={'54047':(W+'54047_mcdowell_wv/',1.5,300,24),'16081':(W+'16081_teton_id/',1.7,250,20),'01131':(W+'01131_wilcox_al/',4.0,315,22)}
 RES=20.
 @nb.njit(parallel=True,fastmath=True)
@@ -55,7 +56,7 @@ def main(f):
         return o
     z=warp(glob.glob(d+'layers/terrain/*.tif')[0],Resampling.cubic,'f4');bad=~np.isfinite(z);print(f,(h,w),'holes',bad.mean())
     z=z[tuple(nd.distance_transform_edt(bad,return_distances=False,return_indices=True))]
-    cd=warp(glob.glob(d+'layers/land_cover/*.tif')[0],Resampling.nearest,'u1',0)
+    cd=warp(CDL,Resampling.nearest,'u1',0)
     loc=from_origin(x0,y1,RES,RES)
     wb=[Polygon(r['rings'][0],r['rings'][1:]) for r in L('waterbodies') if len(r['rings'][0])>3]
     g3=np.hypot(*np.mgrid[-3:4,-3:4])<=1.5;flat=nd.binary_dilation(nd.binary_opening((nd.maximum_filter(z,3)-nd.minimum_filter(z,3)<.02)&~bad,g3),g3);print('flat',flat.mean());wm=(nd.binary_opening(nd.gaussian_filter((cd==111).astype('f4'),1.)>.5,g3)|flat|(rasterize(wb,(h,w),transform=loc)>0 if wb else False));lab,n=nd.label(wm);sz=nd.sum(wm,lab,range(n+1));wm&=sz[lab]>90
@@ -64,6 +65,12 @@ def main(f):
     # land cover as tone: woods darker, fields each their own shade
     t=np.zeros(256,'f4');t[1:80]=[.10+.32*((i*61)%17)/17 for i in range(1,80)];t[204:255]=[.10+.32*((i*61)%17)/17 for i in range(204,255)];t[[61,176,37,36]]=[.02,.12,.30,.38];t[121:125]=[.2,.3,.4,.5];t[[141,142,143,190,63]]=-.34;t[[152,64,195]]=-.08
     k=nd.median_filter(cd,5);tone=nd.gaussian_filter(t[k],.9)
+    # land cover as the colour it has from the air in summer
+    k=nd.median_filter(cd,3);lc=np.stack([nd.gaussian_filter(N[k][...,i],.8) for i in range(3)],-1)
+    rng=np.random.default_rng(1);g=nd.gaussian_filter(rng.standard_normal((h,w)).astype('f4'),1.1);g2=nd.gaussian_filter(rng.standard_normal((h,w)).astype('f4'),9)
+    wood=nd.gaussian_filter(np.isin(k,(141,142,143,190)).astype('f4'),.8)          # canopy grain: texture only, carries no data
+    lc=lc*(1+wood*(np.clip(g/g.std(),-2,2)*.075+np.clip(g2/g2.std(),-2,2)*.05))[...,None]
+    np.concatenate([lc,wood[...,None]],-1).astype('f4').tofile(f+'.c.f32')
     # county mask at 4x for a clean edge
     m=rasterize([Polygon(B)],(h,w),transform=loc)>0;cs=np.clip((nd.distance_transform_edt(m)-nd.distance_transform_edt(~m))*RES,-2000,2000).astype('f4')
     z0=float(z[m].min());ze=((z-z0)*ex).astype('f4');zs=nd.gaussian_filter(ze,.7)

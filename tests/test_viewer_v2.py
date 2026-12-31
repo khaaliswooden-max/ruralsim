@@ -91,7 +91,7 @@ def test_upgrade_v3_and_v4_keep_their_gzip_flag():
         for flag in (bs.GZ_ON, bs.GZ_OFF):
             html, st = bs.upgrade_viewer(_as_v3(flag).replace("RURALSIM_VIEWER v3", old))
             assert st == "upgraded" and bs.VIEWER_CURRENT in html and flag in html
-    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v14"
+    assert bs.VIEWER_CURRENT == "RURALSIM_VIEWER v15"
 
 
 def test_v6_phones_hold_back_layers_too_big_for_their_memory():
@@ -121,9 +121,9 @@ def test_v5_names_are_optional_and_never_searched_by_address():
 
 def test_upgrade_points_places_module_at_the_site():
     html, _ = bs.upgrade_viewer(PILOT, three_base="https://www.ruralsim.com" + bs.SHARED_VENDOR)
-    assert "'https://www.ruralsim.com/vendor/viewer-v9/places.js'" in html
+    assert "'https://www.ruralsim.com/vendor/viewer-v10/places.js'" in html
     local, _ = bs.upgrade_viewer(PILOT, three_base=bs.SHARED_VENDOR)       # pilots on this site itself
-    assert "'/vendor/viewer-v9/places.js'" in local and "'/vendor/viewer-v9/detail.js'" in local and "./vendor/" not in local
+    assert "'/vendor/viewer-v10/places.js'" in local and "'/vendor/viewer-v10/detail.js'" in local and "./vendor/" not in local
 
 
 def test_v4_draws_north_up_and_builds_its_own_chrome():
@@ -200,7 +200,7 @@ def test_old_address_forwards_everything_but_the_shared_viewer_code():
     pat = re.fullmatch(r"/:path\((.*)\)", old[0]["source"])[1]
     for path in ("", "screen", "worlds/01131_wilcox_al/viewer/", "vendors", "sitemap.xml"):
         assert re.fullmatch(pat, path), path
-    for path in ("vendor/three-r160/three.module.js", "vendor/viewer-v9/places.js", "_vercel/insights/script.js"):
+    for path in ("vendor/three-r160/three.module.js", "vendor/viewer-v10/places.js", "_vercel/insights/script.js"):
         assert not re.fullmatch(pat, path), path
 
 
@@ -219,7 +219,7 @@ def test_repack_moves_published_v9_to_v13_viewers_to_the_current_one():
         def get_object(self, **k): return {"Body": io.BytesIO(self.h.encode())}
         def put_object(self, **k): self.put = k["Body"].decode()
     e = {"fips5": "02050", "dir": "x"}
-    for old in (bs.VIEWER_V9, bs.VIEWER_V10, bs.VIEWER_V11, bs.VIEWER_V12, bs.VIEWER_V13):
+    for old in (bs.VIEWER_V9, bs.VIEWER_V10, bs.VIEWER_V11, bs.VIEWER_V12, bs.VIEWER_V13, bs.VIEWER_V14):
         s3 = S3(now.replace(bs.VIEWER_CURRENT, old))
         assert repack_viewers.one(s3, "b", e, False)[1] == "repacked" and s3.put == now
     assert repack_viewers.one(S3(now), "b", e, False)[1] == "current"
@@ -370,11 +370,11 @@ def test_hawaiian_home_lands_are_not_called_tribal():
     assert "${HHL ? 'Hawaiian Home Lands' : 'tribal areas'}" in TPL
 
 
-def test_v14_logo_loads_from_the_site_and_no_topo_sheet_colour_is_left():
-    # D-226: published viewers live on data.ruralsim.io, so the logo's address must follow HOME
-    assert "${esc(HOME.replace(/\\/?$/, '/'))}brand/ruralsim-wordmark-blueprint.svg" in TPL
+def test_v15_logo_loads_from_the_site_and_no_blueprint_colour_is_left():
+    # D-226, D-230: published viewers live on data.ruralsim.io, so the logo's address must follow HOME
+    assert "${esc(HOME.replace(/\\/?$/, '/'))}brand/ruralsim-wordmark.svg" in TPL
     i, j = bs._script_block(TPL)
     mods = [(REPO / "site" / bs.VIEWER_VENDOR.strip("/") / f).read_text() for f in ("places.js", "detail.js")]
     for text in (TPL[i:j], *mods):
-        for old in ("#e8ebe3", "#1b252e", "#255d8c", "#c2c9bc", "#fbfcf9", "0xe8ebe3"):
+        for old in ("#143d8f", "#0f3176", "#10337a", "#1f4a9d", "#4a6db8", "#bccaea", "#a3ccff", "#f2c230", "0x143d8f", "0x0f3176"):
             assert old not in text, old

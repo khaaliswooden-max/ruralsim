@@ -3,8 +3,8 @@
 const $ = id => document.getElementById(id), hero = $('hero'), v = $('reel'), btn = $('reelbtn');
 
 // seconds into the loop, then what the picture shows (cuts are set in tools/media/hero/reel.js)
-const CUES = [[0, 'United States', 'Every county, one block each'], [5.85, 'McDowell County, West Virginia', 'Ridges, roads and power lines'],
-  [11.85, 'Teton County, Idaho', 'The valley around Driggs'], [17.65, 'Wilcox County, Alabama', 'The Alabama River'], [23.65, 'United States', 'Every county, one block each']];
+const CUES = [[0, 'McDowell County, West Virginia', 'Forested ridges around Welch'], [5.65, 'Teton County, Idaho', 'The valley around Driggs'],
+  [11.45, 'Wilcox County, Alabama', 'The Alabama River'], [17.45, 'United States', 'Every county, colored by its land cover'], [23.65, 'McDowell County, West Virginia', 'Forested ridges around Welch']];
 
 export function pickReel({ width, dpr = 1, av1 = false, net = {} }) {
   const px = width * Math.min(dpr, 3), down = net.downlink ?? 10;   // downlink in Mbps, capped at 10 by browsers
@@ -31,6 +31,8 @@ if (hero) {
   reduce.addEventListener('change', () => { if (reduce.matches) { wanted = false; show(); v.pause(); } });
   // plays only while on screen
   new IntersectionObserver(([e]) => { if (!wanted) return; e.isIntersecting ? start() : v.pause(); }, { threshold: .05 }).observe(hero);
+  // the header's small wordmark steps in once the big one has scrolled away
+  new IntersectionObserver(([e]) => document.documentElement.classList.toggle('top', e.isIntersecting), { rootMargin: '-56px 0px 0px' }).observe($('word'));
   cue(); show(); $('cue').hidden = false;
   $('find').addEventListener('click', e => { const box = document.querySelector('.jump input'); if (box) { e.preventDefault(); box.focus(); } });
 }
