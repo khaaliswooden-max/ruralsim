@@ -10,7 +10,7 @@ in pilots/ are never read into the site (D-007).
 """
 from __future__ import annotations
 
-import csv, glob, json, math, os, re, shutil, urllib.parse, urllib.request
+import base64, csv, glob, hashlib, json, math, os, re, shutil, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -299,6 +299,16 @@ def head_tags(html, path):
         tags[5:5] = [f'<meta property="og:description" content="{desc.group(1)}">']
         tags.append(f'<meta name="twitter:description" content="{desc.group(1)}">')
     return html.replace("</head>", "\n".join(tags) + "\n" + ANALYTICS + "</head>", 1)
+
+
+def script_policy(html):
+    """D-231: name the scripts this page may run, so an injected one does not. Files come from this site only; each
+    inline script (import maps included) is allowed by its hash. The page's other rules are headers in vercel.json."""
+    inline = {body for attrs, body in re.findall(r"<script\b([^>]*)>(.*?)</script>", html, re.S)
+              if "src=" not in attrs and "ld+json" not in attrs}
+    hashes = sorted("'sha256-" + base64.b64encode(hashlib.sha256(b.encode()).digest()).decode() + "'" for b in inline)
+    tag = f'<meta http-equiv="Content-Security-Policy" content="{" ".join(["script-src", "'self'", SITE_URL, *hashes])}">'
+    return re.sub(r'(<meta charset="?utf-8"?\s*/?>)', lambda m: m[1] + "\n" + tag, html, count=1, flags=re.I)
 
 
 def _on_our_domain(url):
@@ -623,7 +633,7 @@ def main():
         path = "/" if page.stem == "index" else f"/{page.stem}"  # cleanUrls: /national.html -> /national
         if page.stem == "404":   # Vercel serves it for any unknown address: no canonical link, not in the sitemap
             continue
-        page.write_text(head_tags(page.read_text(), path))
+        page.write_text(script_policy(head_tags(page.read_text(), path)))
         pages.append(path)
 
     # 3D worlds: viewer + data + renders; add a link back to the site
@@ -636,7 +646,7 @@ def main():
         html, _ = upgrade_viewer(brand_viewer_html(idx.read_text()), three_base=SHARED_VENDOR)  # D-500
         if (SITE / "data" / "evidence" / f"county_{fips}.json").exists():
             html = evidence_link(html, fips)
-        idx.write_text(head_tags(html, f"/worlds/{name}/viewer/"))
+        idx.write_text(script_policy(head_tags(html, f"/worlds/{name}/viewer/")))
         b0, b1 = slim_viewer_data(dst / "viewer_data")
         print(f"  {name}: viewer data {b0/1e6:.1f} -> {b1/1e6:.1f} MB")
 

@@ -104,7 +104,7 @@ async function axe(browser, base, view) {
     const page = await ctx.newPage();
     await page.goto(base + view.url, { waitUntil: "load" });
     await page.waitForFunction(READY, null, { timeout: 20000 });
-    await page.addScriptTag({ content: src });
+    await page.evaluate(src);   // not a <script> tag: the page only runs the scripts it names (D-231)
     const r = await page.evaluate(() => window.axe.run(document, { runOnly: { type: "tag",
       values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } }));
     for (const v of r.violations) out.push(`${scheme}: ${v.id} (${v.impact}) x${v.nodes.length}: ${v.nodes[0].target.join(" ")}`);
