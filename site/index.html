@@ -21,33 +21,42 @@
 <link rel="me" href="https://github.com/ruralsimio">
 <link rel="me" href="https://huggingface.co/ruralsimio">
 <style>
-  /* opening reel: the still is frame 0 of the video, so the film starts where the picture was */
+  /* Opening screen, laid out like the wallpaper: open paper sky, the wordmark, a drafting grid, then the land.
+     Every shot in the reel keeps its horizon at 36% of the height, so the land never climbs into the words.
+     The still is frame 0 of the video, so the film starts where the picture was. */
   body { overflow-x: clip; }
-  .hero { position: relative; isolation: isolate; margin: 0 calc(50% - 50vw); height: clamp(440px, min(56.25vw, 84vh), 1200px); overflow: hidden; background: #123a86; }
-  .hero picture, .hero picture img, .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  html:not(.top) .bar::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--sheet); border-bottom: 1px solid var(--rule); }   /* covers the reel edge to edge */
+  .bar { border-bottom-color: transparent; transition: border-color .2s; }
+  .bar .mark { transition: opacity .2s, visibility .2s; }
+  .top .bar .mark { opacity: 0; visibility: hidden; }   /* the big wordmark is on screen: hero.js */
+  html:not(.top) .bar { border-bottom-color: var(--rule); }
+  .hero { position: relative; isolation: isolate; margin: 0 calc(50% - 50vw); height: clamp(560px, calc(100svh - 58px), 1300px); overflow: hidden; background: var(--sheet); }
+  .hero picture, .hero picture img, .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block; }
   .hero video { opacity: 0; }
   .hero.on video { opacity: 1; }
-  .hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-                 background: linear-gradient(to top, rgba(9,28,74,.92), rgba(9,28,74,.62) 26%, rgba(9,28,74,0) 62%); }
-  .hero .over { position: absolute; z-index: 1; inset: auto 0 0; max-width: 1320px; margin: 0 auto; padding: 0 28px 36px; display: flex; align-items: flex-end; gap: 28px; }
-  .hero .say { margin-right: auto; }
-  .hero h1 { font-size: clamp(38px, 5.6vw, 88px); line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
-  .hero .say p { margin: 16px 0 22px; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.4; max-width: 40ch; }
-  .hero .go-to { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hero::after { content: ''; position: absolute; inset: 0 0 auto; height: 120px; pointer-events: none; background: linear-gradient(var(--sheet), rgba(244,241,232,0)); }
+  .hero .say { position: absolute; z-index: 1; inset: clamp(20px, 8.5%, 110px) 0 auto; padding: 0 20px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .hero .word { display: block; width: clamp(230px, min(40vw, 62svh), 640px); height: auto; aspect-ratio: 3571 / 744; }
+  .hero h1 { margin-top: clamp(14px, 3svh, 30px); font-size: clamp(24px, min(2.7vw, 4.4svh), 40px); font-weight: 600; letter-spacing: -.02em; }
+  .hero .say p { text-wrap: balance; margin: 8px 0 clamp(14px, 2.6svh, 24px); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.4; color: var(--dim); }
+  .hero .go-to { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
   .hero .btn { padding: 14px 18px; font-size: 15px; }
-  .hero .cue { flex: none; display: flex; align-items: center; gap: 14px; text-align: right; font: 14px/1.4 var(--sans); }
+  .hero .btn.quiet { background: var(--sheet); }
+  .hero .btn.quiet:hover { background: var(--sheet-2); }
+  .hero .cue { position: absolute; z-index: 1; right: max(28px, calc(50% - 632px)); bottom: 28px; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 4px;
+               background: var(--sheet); font: 14px/1.35 var(--sans); }
   .hero .cue b { display: block; font-weight: 600; }
   .hero .cue span { color: var(--dim); }
-  .hero .cue button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 50%; background: rgba(9,28,74,.45); color: var(--ink); cursor: pointer; }
-  .hero .cue button:hover { background: var(--sheet-2); }
+  .hero .cue button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 3px; background: var(--ink); color: var(--sheet); cursor: pointer; }
+  .hero .cue button:hover { background: var(--btn); }
   .hero .cue svg { width: 14px; height: 14px; fill: currentColor; }
   .hero .cue .pause, .hero.play .cue .go { display: none; }
   .hero.play .cue .pause { display: block; }
   @media (max-width: 720px) {
-    .hero { height: clamp(500px, 125vw, 82vh); }
-    .hero .over { flex-direction: column; align-items: stretch; gap: 20px; padding: 0 18px 20px; }
-    .hero::after { background: linear-gradient(to top, rgba(9,28,74,.94), rgba(9,28,74,.72) 42%, rgba(9,28,74,0) 82%); }
-    .hero .cue { justify-content: space-between; text-align: left; }
+    .bar .mark { display: none; }   /* the header scrolls away on a phone, so the big wordmark is the only one */
+    .hero { height: clamp(520px, calc(100svh - 104px), 860px); }
+    .hero .word { width: min(64vw, 34svh); }
+    .hero .cue { left: 18px; right: 18px; bottom: 18px; justify-content: space-between; }
   }
   @media print { .hero { display: none; } }
 
@@ -55,9 +64,9 @@
   .specimens { margin: 0; position: relative; }
   .specimens svg { width: 100%; height: auto; max-height: 170px; display: block; overflow: visible; }
   .specimens .county { cursor: pointer; }
-  .specimens .county path { fill: rgba(242,194,48,.08); stroke: var(--contour); stroke-width: 1.4; vector-effect: non-scaling-stroke;
+  .specimens .county path { fill: rgba(31,79,208,.06); stroke: var(--contour); stroke-width: 1.4; vector-effect: non-scaling-stroke;
                             transition: fill .18s, stroke .18s; }
-  .specimens .county:hover path, .specimens .county:focus-visible path { fill: rgba(242,194,48,.26); stroke-width: 2.2; }
+  .specimens .county:hover path, .specimens .county:focus-visible path { fill: rgba(31,79,208,.2); stroke-width: 2.2; }
   .specimens .county:hover text:first-of-type, .specimens .county:focus-visible text:first-of-type { fill: var(--contour); }
   .specimens .county:focus { outline: none; }
   .specimens text { font: 500 13px var(--sans); fill: var(--ink); }
@@ -81,7 +90,7 @@
 <body>
 <div class="wrap">
   <header class="bar">
-    <a class="mark" href="/" aria-current="page"><img src="/brand/ruralsim-wordmark-blueprint.svg" alt="RuralSim" width="108" height="22"></a>
+    <a class="mark" href="/" aria-current="page"><img src="/brand/ruralsim-wordmark.svg" alt="RuralSim" width="108" height="22"></a>
     <nav aria-label="Site">
       <details name="sitemenu"><summary>Counties</summary>
         <div class="menu"><a href="/national">County table</a><a href="/screen">Texas screen</a></div></details>
@@ -94,18 +103,17 @@
   </header>
 
   <section class="hero" id="hero" aria-label="Introduction">
-    <picture><source media="(max-width: 720px)" srcset="/media/hero-phone.jpg"><img src="/media/hero.jpg" alt="The United States drawn as raised county blocks on a blueprint sheet, a band of them lit yellow." width="2560" height="1440" fetchpriority="high"></picture>
+    <picture><source media="(max-width: 720px)" srcset="/media/hero-phone.jpg"><img src="/media/hero.jpg" alt="The green ridges of McDowell County, West Virginia, drawn in 3D on a sheet of drafting paper, with its roads, streams and towns." width="2560" height="1440" fetchpriority="high"></picture>
     <video id="reel" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
-    <div class="over">
-      <div class="say">
-        <h1>Test before you build.</h1>
-        <p>Every U.S. county, rebuilt in 3D from public records.</p>
-        <div class="go-to"><a class="btn" id="find" href="/national">Find your county</a><a class="btn quiet" href="/experiments">See the results</a></div>
-      </div>
-      <div class="cue" id="cue" hidden>
-        <div><b id="place"></b><span id="shows"></span></div>
-        <button type="button" id="reelbtn" aria-label="Play the background video"><svg viewBox="0 0 14 14" aria-hidden="true"><path class="go" d="M3 1l10 6-10 6z"/><path class="pause" d="M2 1h3.5v12H2zM8.500 1H12v12H8.500z"/></svg></button>
-      </div>
+    <div class="say">
+      <img class="word" id="word" src="/brand/ruralsim-wordmark.svg" alt="RuralSim" width="3571" height="744">
+      <h1>Test before you build.</h1>
+      <p>Every U.S. county, rebuilt in 3D from public records.</p>
+      <div class="go-to"><a class="btn" id="find" href="/national">Find your county</a><a class="btn quiet" href="/experiments">See the results</a></div>
+    </div>
+    <div class="cue" id="cue" hidden>
+      <div><b id="place"></b><span id="shows"></span></div>
+      <button type="button" id="reelbtn" aria-label="Play the background video"><svg viewBox="0 0 14 14" aria-hidden="true"><path class="go" d="M3 1l10 6-10 6z"/><path class="pause" d="M2 1h3.5v12H2zM8.500 1H12v12H8.500z"/></svg></button>
     </div>
   </section>
 

@@ -189,13 +189,14 @@ VIEWER_V10 = "RURALSIM_VIEWER v10"      # D-220: large counties open on a phone;
 VIEWER_V11 = "RURALSIM_VIEWER v11"      # D-221: no terrain streaks outside the county; a pinch never zooms the page
 VIEWER_V12 = "RURALSIM_VIEWER v12"      # D-222: terrain drawn in its true position
 VIEWER_V13 = "RURALSIM_VIEWER v13"      # D-224: Hawaiian Home Lands are not called tribal areas
-VIEWER_CURRENT = "RURALSIM_VIEWER v14"  # D-226: blueprint colours
+VIEWER_V14 = "RURALSIM_VIEWER v14"      # D-226: blueprint colours
+VIEWER_CURRENT = "RURALSIM_VIEWER v15"  # D-230: paper page, land in natural colours
 GZ_OFF, GZ_ON = "const USE_GZ = false;", "const USE_GZ = true;"
 THREE_REV = "160"
 SHARED_VENDOR = f"/vendor/three-r{THREE_REV}/"
 # D-070: the click-a-name code is one shared module beside three.js, versioned with the viewer
 # (vendor files are cached as immutable, so a change to it ships in a new folder).
-VIEWER_VENDOR = "/vendor/viewer-v9/"     # v14 (D-226): places.js + detail.js in blueprint colours; v9 to v13 viewers use viewer-v8
+VIEWER_VENDOR = "/vendor/viewer-v10/"    # v15 (D-230): places.js + detail.js for the paper page; v14 viewers use viewer-v9, v9 to v13 viewer-v8
 # Public text names no parent company: there is none (D-422), and no LLC until Texas accepts the filing (Q6, Dec 15 2026). v4 to v9 viewers
 # went out with the old credit; it is swapped in place, without a version bump, so no back-fill treats them as out of date.
 OLD_CREDIT = "RuralSim · A GRAD company"
@@ -227,7 +228,7 @@ def upgrade_viewer(html: str, three_base: str | None = None) -> tuple[str, str]:
     block = html[span[0]:span[1]]
     status = "current"
     if VIEWER_CURRENT not in block:
-        if any(v in block for v in (VIEWER_V2, VIEWER_V3, VIEWER_V4, VIEWER_V5, VIEWER_V6, VIEWER_V7, VIEWER_V8, VIEWER_V9, VIEWER_V10, VIEWER_V11, VIEWER_V12, VIEWER_V13)):   # v2 (D-500) to v4: the one flag says whether it reads .gz
+        if any(v in block for v in (VIEWER_V2, VIEWER_V3, VIEWER_V4, VIEWER_V5, VIEWER_V6, VIEWER_V7, VIEWER_V8, VIEWER_V9, VIEWER_V10, VIEWER_V11, VIEWER_V12, VIEWER_V13, VIEWER_V14)):   # v2 (D-500) to v4: the one flag says whether it reads .gz
             gz = GZ_ON in block
         # v1 viewers: generic script that reads ../viewer_data/ and sets __RURALSIM_READY
         elif "const DATA = '../viewer_data/';" not in block or "__RURALSIM_READY" not in block:
@@ -267,7 +268,7 @@ OLD_SITE_URL = "https://www.ruralsim.io"
 # Vercel at this same-origin path, so it goes only on pages served from this site, never on R2 viewers.
 ANALYTICS = ('<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>\n'
              '<script defer src="/_vercel/insights/script.js"></script>\n')
-OG_IMAGE = f"{SITE_URL}/img/og-card.png"  # 1200x630: the blueprint wordmark on blueprint blue, no claims
+OG_IMAGE = f"{SITE_URL}/img/og-card.png"  # 1200x630: the wordmark over the reel's first frame, no claims
 
 
 def _attr(s):

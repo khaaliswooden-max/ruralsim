@@ -5,27 +5,28 @@
 @font-face { font-family: 'Public Sans Stand-in'; font-weight: 500; src: local('Arial'), local('ArialMT'), local('Liberation Sans'); size-adjust: 104.1%; ascent-override: 91.3%; descent-override: 22.1%; line-gap-override: 0%; }
 @font-face { font-family: 'Public Sans Stand-in'; font-weight: 600 800; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); size-adjust: 98.5%; ascent-override: 96.4%; descent-override: 23.4%; line-gap-override: 0%; }
 
-/* Blueprint palette, from the logo's construction sheet: blueprint blue ground, paper lettering, signal
-   yellow for the few things that lead. One palette on every device: there is no light or dark switch. */
+/* Paper palette: the drafting sheet from the logo's construction drawing, ink lettering, and one cobalt taken from the
+   square on the i. Pictures of land carry the natural colours; the page around them stays out of the way.
+   One palette on every device: there is no light or dark switch. */
 :root {
-  --sheet: #143d8f;      /* blueprint: the ground */
-  --sheet-2: #1f4a9d;    /* township squares: table heads, hover */
-  --rule: #4a6db8;       /* construction lines */
-  --ink: #f4f1e8;        /* paper: lettering */
-  --dim: #bccaea;        /* captions */
-  --contour: #f2c230;    /* signal yellow: headings, outlines, the current page */
-  --water: #a3ccff;      /* links */
-  --met: #92e3ac;        /* criterion met */
-  --miss: #ffc0b1;       /* criterion not met, protection broken */
+  --sheet: #f4f1e8;      /* paper: the ground */
+  --sheet-2: #e7e4d9;    /* table heads, hover */
+  --rule: #cdc9bb;       /* pencil lines */
+  --ink: #1b252e;        /* lettering */
+  --dim: #55616b;        /* captions */
+  --contour: #1f4fd0;    /* cobalt: headings, outlines, the current page */
+  --water: #1f4fd0;      /* links */
+  --met: #1d6a3a;        /* criterion met */
+  --miss: #a5331d;       /* criterion not met, protection broken */
   --flag: #ff8f45;       /* open question, needs a look: orange, used for nothing else */
-  --card: #10337a;       /* tables, inputs and figures sit on this */
-  --hover: rgba(244,241,232,.07);
-  --btn: #f2c230; --btn-hover: #ffd65c; --btn-ink: #0b1b3f;   /* navy lettering on yellow */
-  --shadow: rgba(5,15,40,.5);
-  --met-bg: rgba(146,227,172,.16); --miss-bg: rgba(255,192,177,.16); --flag-bg: rgba(255,143,69,.18); --dim-bg: rgba(188,202,234,.18);
-  /* one-hue scale for maps on the blue ground: dark = little, light = a lot */
-  --s0: #1f4a9d; --s1: #4674c6; --s2: #6b97e0; --s3: #94b8ef; --s4: #bfd6f8; --s5: #f4f1e8;
-  color-scheme: dark;
+  --card: #fcfbf7;       /* tables, inputs and figures sit on this */
+  --hover: rgba(27,37,46,.045);
+  --btn: #1f4fd0; --btn-hover: #173fae; --btn-ink: #fff; --flag-ink: #1b252e;
+  --shadow: rgba(27,37,46,.18);
+  --met-bg: rgba(29,106,58,.12); --miss-bg: rgba(165,51,29,.11); --flag-bg: rgba(255,143,69,.22); --dim-bg: rgba(85,97,107,.14);
+  /* one-hue scale for maps on the paper ground: light = little, dark = a lot */
+  --s0: #e6e6e0; --s1: #a9c0ec; --s2: #7a9ce4; --s3: #4d76db; --s4: #2450c4; --s5: #13307c;
+  color-scheme: light;
   --sans: 'Public Sans', 'Public Sans Stand-in', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --measure: 68ch;
 }
@@ -45,7 +46,7 @@ a:hover { text-decoration-thickness: 2px; }
 .bar { display: flex; align-items: center; gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--rule);
        position: sticky; top: 0; z-index: 20; background: var(--sheet); }
 .bar .mark { font: 750 20px/1 var(--sans); color: var(--ink); text-decoration: none; letter-spacing: -.01em; margin-right: auto; }
-.bar .mark img { display: block; height: 22px; width: auto; }  /* wordmark: outlined Instrument Sans 600, square tittle; baseline = image bottom */
+.bar .mark img { display: block; height: 22.5px; width: auto; }  /* wordmark: outlined Instrument Sans 600, square tittle */
 .bar nav { display: flex; align-items: center; gap: 24px; font: 500 14.5px/1 var(--sans); }
 .bar nav a { color: var(--dim); text-decoration: none; white-space: nowrap; }
 .bar nav a:hover, .bar nav a[aria-current] { color: var(--ink); }
@@ -132,7 +133,7 @@ a.kpi:hover { background: var(--sheet-2); }
 .tag.not_met, .tag.fail { background: var(--miss-bg); color: var(--miss); }
 .tag.conditional { background: var(--dim-bg); color: var(--dim); }
 .tag.ink { background: var(--dim-bg); color: var(--ink); }
-.tag.flag { background: var(--flag); color: var(--btn-ink); }   /* solid, so a flag never reads as the yellow accent */
+.tag.flag { background: var(--flag); color: var(--flag-ink); }   /* solid, so a flag never reads as a plain label */
 /* sticky column heads inside a scrolling table (national, validation) */
 .tablewrap.scroll { max-height: min(72vh, 900px); overflow: auto; }
 
@@ -156,7 +157,7 @@ a.kpi:hover { background: var(--sheet-2); }
 /* printing a view for a meeting: drop the chrome, keep the data and the disclosure */
 @media print {
   :root { --sheet: #fff; --sheet-2: #eef0ec; --rule: #c2c9bc; --ink: #1b252e; --dim: #56636b; --contour: #8f5427; --water: #255d8c;
-          --met: #386033; --miss: #a3361f; --flag: #7a5200; --btn-ink: #fff; --card: #fff; --hover: transparent; color-scheme: light;
+          --met: #386033; --miss: #a3361f; --flag: #7a5200; --flag-ink: #fff; --card: #fff; --hover: transparent; color-scheme: light;
           --s0: #edf0e9; --s1: #84b9f3; --s2: #519ced; --s3: #257de0; --s4: #1b64be; --s5: #0e3d7e; }
   .bar .mark img { filter: brightness(0); }
   html, .grid, .kpis { background: #fff; }

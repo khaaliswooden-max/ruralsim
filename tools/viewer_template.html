@@ -52,8 +52,8 @@ Real deployment requires community consent, engineering review, and regulatory a
 {"imports": {"three": "./vendor/three.module.js"}}
 </script>
 <script type="module">
-// RURALSIM_VIEWER v14 (D-226): the page is drawn in the blueprint colours of the logo. Land cover, roads and
-// every other data layer keep their colours.
+// RURALSIM_VIEWER v15 (D-230): paper page, ink lettering, cobalt controls, and the land, water, roads and
+// buildings in natural colours. Layers whose colour carries a value keep it. v14 (D-226) was blueprint blue.
 // v13 (D-224): Hawaiian Home Lands are named as such, not as tribal areas.
 // v12 (D-222): the terrain sits where it belongs. Its rows follow parallels of latitude,
 // which curve on the map; earlier versions laid them straight, 14 km out at the east end of Bethel AK.
@@ -64,7 +64,7 @@ Real deployment requires community consent, engineering review, and regulatory a
 // county opens below the search bar and view buttons, and one finger moves the flat map.
 // v9 (D-074, D-070 step 4): town detail. Zoomed in close, the 3 km squares near the
 // centre (detail.json) are fetched and drawn over the county mesh: 10 m terrain, 30 m land cover and
-// real building outlines (site/vendor/viewer-v9/detail.js, imported only then). Nothing changes on open.
+// real building outlines (site/vendor/viewer-v10/detail.js, imported only then). Nothing changes on open.
 // v8 (D-073, D-070 step 3): Census town populations and limits, electric service
 // areas, fire and EMS stations, and FCC fiber by hexagon, from areas.json, loaded only when asked.
 // v7 (D-070 step 2): five views (Everyone, County leaders, Utilities, Hospitals & EMS,
@@ -224,7 +224,7 @@ const fetchImg = f => fetch(DATA + f).then(r => r.status === 404 ? null : ok(r).
 
 // ---- page chrome (v4, D-069): built here, not in the HTML, so that upgrading only this script
 // block (build_site.upgrade_viewer) restyles every published viewer, whatever its older markup ----
-const SHEET = 0x143d8f, MAPBG = 0x0f3176;
+const MAPBG = 0xf4f1e8;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STATES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',
   DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',
@@ -251,78 +251,78 @@ document.head.appendChild(fontLink);
 const css = document.createElement('style');
 css.textContent = `
 #hud,#layers,#scrub,#note,#selinfo,#sitehome,#disclose,#osmcredit{display:none!important}
-body{margin:0;background:#143d8f;color:#f4f1e8;font:14px/1.45 'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;overflow:hidden}
+body{margin:0;background:#f4f1e8;color:#1b252e;font:14px/1.45 'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;overflow:hidden}
 #rs-app{position:fixed;inset:0;display:flex;flex-direction:column}
 #rs-app [hidden]{display:none!important}
 #rs-app,#rs-app *{touch-action:pan-x pan-y}   /* scroll, but never zoom the page: the map would fill the screen with no way back (D-221) */
 #rs-hint,#rs-scale{pointer-events:none}
 @media (pointer:coarse){#rs-map .rs-lb{pointer-events:none}}   /* a finger that lands on a name still moves the map */
-#rs-app a{color:#a3ccff;text-underline-offset:3px}
+#rs-app a{color:#1f4fd0;text-underline-offset:3px}
 #rs-app button{font:inherit;color:inherit}
-#rs-app :focus-visible{outline:2px solid #a3ccff;outline-offset:2px}
-#rs-bar{height:56px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:20px;padding:0 24px;border-bottom:1px solid #4a6db8}
+#rs-app :focus-visible{outline:2px solid #1f4fd0;outline-offset:2px}
+#rs-bar{height:56px;flex:none;box-sizing:border-box;display:flex;align-items:center;gap:20px;padding:0 24px;border-bottom:1px solid #cdc9bb}
 #rs-bar .mark{font-weight:750;font-size:20px;letter-spacing:-.01em}
 #rs-bar a{font-weight:500;text-decoration:none}
 #rs-bar .sp{flex:1}
-.rs-btn{height:36px;padding:0 14px;border:1px solid #4a6db8;background:#1f4a9d;border-radius:8px;font-weight:500;cursor:pointer}
-.rs-btn.dark{background:#f2c230;border-color:#f2c230;color:#0b1b3f!important}
+.rs-btn{height:36px;padding:0 14px;border:1px solid #cdc9bb;background:#e7e4d9;border-radius:8px;font-weight:500;cursor:pointer}
+.rs-btn.dark{background:#1f4fd0;border-color:#1f4fd0;color:#ffffff!important}
 #rs-main{flex:1;min-height:0;display:flex;gap:24px;padding:16px 24px}
 #rs-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
 #rs-head{display:flex;gap:10px;align-items:flex-start}
 #rs-head .rs-m{display:none} #rs-head .mb{display:none}
 #rs-head h1{margin:0;font-weight:750;font-size:30px;line-height:1.1;letter-spacing:-.02em}
 #rs-facts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-#rs-facts .sub{font-size:14px;color:#bccaea;margin-right:4px}
-#rs-facts .chip{padding:5px 11px;border-radius:14px;background:#1f4a9d;font-size:13px}
-#rs-map{flex:1;min-height:0;position:relative;border-radius:10px;overflow:hidden;border:1px solid #4a6db8;background:#0f3176}
+#rs-facts .sub{font-size:14px;color:#55616b;margin-right:4px}
+#rs-facts .chip{padding:5px 11px;border-radius:14px;background:#e7e4d9;font-size:13px}
+#rs-map{flex:1;min-height:0;position:relative;border-radius:10px;overflow:hidden;border:1px solid #cdc9bb;background:#ebe7db}
 #scene{position:absolute!important;inset:0}
-.rs-float{position:absolute;z-index:4;background:rgba(16,51,122,.95);border:1px solid #4a6db8;border-radius:8px}
-#rs-hint{left:50%;top:14px;transform:translateX(-50%);border-radius:16px;padding:6px 12px;font-size:12.5px;white-space:nowrap;transition:opacity .4s}
+.rs-float{position:absolute;z-index:4;background:rgba(252,251,247,.95);border:1px solid #cdc9bb;border-radius:8px}
+#rs-hint{left:50%;bottom:14px;transform:translateX(-50%);border-radius:16px;padding:6px 12px;font-size:12.5px;white-space:nowrap;transition:opacity .4s}
 #rs-ctl{position:absolute;z-index:4;right:16px;top:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-.rs-ctl{width:40px;height:40px;border:1px solid #4a6db8;background:#1f4a9d;border-radius:8px;font-weight:600!important;font-size:18px!important;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-#rs-seg{display:flex;flex-direction:column;border:1px solid #4a6db8;border-radius:8px;overflow:hidden}
-#rs-seg button{width:40px;height:34px;border:0;background:#1f4a9d;font-weight:600;font-size:13px;cursor:pointer}
-#rs-seg button[aria-pressed=true]{background:#f2c230;color:#0b1b3f}
+.rs-ctl{width:40px;height:40px;border:1px solid #cdc9bb;background:#e7e4d9;border-radius:8px;font-weight:600!important;font-size:18px!important;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#rs-seg{display:flex;flex-direction:column;border:1px solid #cdc9bb;border-radius:8px;overflow:hidden}
+#rs-seg button{width:40px;height:34px;border:0;background:#e7e4d9;font-weight:600;font-size:13px;cursor:pointer}
+#rs-seg button[aria-pressed=true]{background:#1f4fd0;color:#ffffff}
 #rs-compass{height:52px;flex-direction:column;gap:2px;font-size:12px!important;font-weight:750!important}
 #rs-scale{left:16px;bottom:16px;padding:8px 10px;font-size:11px;font-weight:500;display:flex;flex-direction:column;gap:5px}
 #rs-scale div{display:flex;align-items:center;gap:8px}
-#rs-scale i{display:block;height:5px;border:1.5px solid #f4f1e8;box-sizing:border-box}
-#rs-about{left:16px;top:16px;width:380px;max-width:calc(100% - 96px);max-height:calc(100% - 32px);overflow:auto;box-sizing:border-box;padding:16px 20px;font-size:13px;box-shadow:0 8px 24px rgba(5,15,40,.14);border-radius:10px}
+#rs-scale i{display:block;height:5px;border:1.5px solid #1b252e;box-sizing:border-box}
+#rs-about{left:16px;top:16px;width:380px;max-width:calc(100% - 96px);max-height:calc(100% - 32px);overflow:auto;box-sizing:border-box;padding:16px 20px;font-size:13px;box-shadow:0 8px 24px rgba(27,37,46,.14);border-radius:10px}
 #rs-about h2{margin:0;font-weight:750;font-size:17px}
 #rs-about dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:7px 12px;margin:10px 0}
-#rs-about dt{color:#bccaea} #rs-about dd{margin:0}
-#rs-hl{left:50%;bottom:20px;transform:translateX(-50%);background:#0b1b3f;color:#f4f1e8;border-color:#4a6db8;padding:8px 14px;font-size:13px}
+#rs-about dt{color:#55616b} #rs-about dd{margin:0}
+#rs-hl{left:50%;bottom:20px;transform:translateX(-50%);background:#1b252e;color:#f4f1e8;border-color:#1b252e;padding:8px 14px;font-size:13px}
 #loadstatus{position:absolute!important;top:52px!important}
 #rs-panel{width:352px;flex:none;overflow-y:auto;padding-right:4px}
 #rs-panel .ph{display:flex;align-items:baseline;justify-content:space-between}
 #rs-panel h2{margin:0;font-weight:750;font-size:18px}
-#rs-panel .pnote{margin:4px 0 12px;font-size:13px;color:#bccaea}
+#rs-panel .pnote{margin:4px 0 12px;font-size:13px;color:#55616b}
 #rs-sheet-h{display:none}
-.rs-link{border:0;background:none;color:#a3ccff!important;font-weight:500;font-size:13px;cursor:pointer;padding:6px 0}
-.rs-row{display:flex;align-items:center;gap:10px;min-height:38px;border-top:1px solid #4a6db8}
-.rs-row input{width:16px;height:16px;margin:0;accent-color:#f2c230}
+.rs-link{border:0;background:none;color:#1f4fd0!important;font-weight:500;font-size:13px;cursor:pointer;padding:6px 0}
+.rs-row{display:flex;align-items:center;gap:10px;min-height:38px;border-top:1px solid #cdc9bb}
+.rs-row input{width:16px;height:16px;margin:0;accent-color:#1f4fd0}
 .rs-row label{cursor:pointer}
-.rs-sw{width:28px;height:18px;box-sizing:border-box;padding:0 3px;background:#f4f1e8;border-radius:4px;flex:none;display:flex;justify-content:center;align-items:center}
-.rs-load{margin-left:auto;border:1px solid #4a6db8;background:#1f4a9d;border-radius:8px;padding:4px 9px;font:inherit;font-size:12px;font-weight:600;color:#f4f1e8;cursor:pointer;white-space:nowrap}
+.rs-sw{width:28px;height:18px;box-sizing:border-box;padding:0 3px;background:#8b9d6c;border-radius:4px;flex:none;display:flex;justify-content:center;align-items:center}
+.rs-load{margin-left:auto;border:1px solid #cdc9bb;background:#e7e4d9;border-radius:8px;padding:4px 9px;font:inherit;font-size:12px;font-weight:600;color:#1b252e;cursor:pointer;white-space:nowrap}
 .rs-row input:disabled+.rs-sw,.rs-row input:disabled~label{opacity:.55}
 .rs-load+.rs-chev{margin-left:2px}
-.rs-tag{font-size:11px;font-weight:600;color:#f2c230;border:1px solid #b89a3c;border-radius:10px;padding:1px 7px;white-space:nowrap}
-.rs-src{font-size:12px;color:#bccaea}
-.rs-chev{margin-left:auto;width:32px;height:32px;border:0;background:none;color:#bccaea!important;cursor:pointer;font-size:15px}
-.rs-prov{margin:0 0 10px 48px;padding:10px 12px;background:#1f4a9d;border-radius:8px;font-size:12.5px}
+.rs-tag{font-size:11px;font-weight:600;color:#1f4fd0;border:1px solid #9db2e6;border-radius:10px;padding:1px 7px;white-space:nowrap}
+.rs-src{font-size:12px;color:#55616b}
+.rs-chev{margin-left:auto;width:32px;height:32px;border:0;background:none;color:#55616b!important;cursor:pointer;font-size:15px}
+.rs-prov{margin:0 0 10px 48px;padding:10px 12px;background:#e7e4d9;border-radius:8px;font-size:12.5px}
 .rs-prov b{font-weight:600}
 #rs-lc{display:flex;flex-direction:column;gap:8px;padding:2px 0 12px}
 #rs-bar-lc{display:flex;height:14px;border-radius:4px;overflow:hidden;outline:1px solid rgba(0,0,0,.08)}
 #rs-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px}
 #rs-chips button{display:flex;align-items:center;gap:7px;padding:3px 6px;border:0;border-radius:5px;background:none;font-size:13px;text-align:left;cursor:pointer}
-#rs-chips button:hover,#rs-chips button:focus-visible,#rs-chips button.on{background:#1f4a9d}
-#rs-chips .n{flex:1} #rs-chips .v{color:#bccaea;font-variant-numeric:tabular-nums}
+#rs-chips button:hover,#rs-chips button:focus-visible,#rs-chips button.on{background:#e7e4d9}
+#rs-chips .n{flex:1} #rs-chips .v{color:#55616b;font-variant-numeric:tabular-nums}
 #rs-chips .s{width:11px;height:11px;border-radius:2px;flex:none}
-#rs-gap{display:flex;gap:8px;padding:8px 10px;border-radius:8px;background:#1f4a9d;font-size:12.5px;color:#f4f1e8}
-#rs-gap i{width:14px;height:14px;flex:none;margin-top:1px;border-radius:2px;background:repeating-linear-gradient(45deg,#f2c230 0 2px,transparent 2px 5px)}
-.rs-small{font-size:11.5px;color:#bccaea}
-#rs-foot,#rs-foot-m{display:flex;align-items:center;gap:16px;font-size:12.5px;color:#bccaea}
-#rs-foot{height:44px;flex:none;padding:0 24px;border-top:1px solid #4a6db8}
+#rs-gap{display:flex;gap:8px;padding:8px 10px;border-radius:8px;background:#e7e4d9;font-size:12.5px;color:#1b252e}
+#rs-gap i{width:14px;height:14px;flex:none;margin-top:1px;border-radius:2px;background:repeating-linear-gradient(45deg,#1f4fd0 0 2px,transparent 2px 5px)}
+.rs-small{font-size:11.5px;color:#55616b}
+#rs-foot,#rs-foot-m{display:flex;align-items:center;gap:16px;font-size:12.5px;color:#55616b}
+#rs-foot{height:44px;flex:none;padding:0 24px;border-top:1px solid #cdc9bb}
 #rs-foot .r{margin-left:auto} #rs-foot-m{display:none}
 @media (max-width: 760px){
   #rs-bar,#rs-foot{display:none}
@@ -330,24 +330,24 @@ body{margin:0;background:#143d8f;color:#f4f1e8;font:14px/1.45 'Public Sans',syst
   #rs-left{position:absolute;inset:0;display:block}
   #rs-map{position:absolute;inset:0;border:0;border-radius:0}
   #rs-head{position:absolute;z-index:5;left:12px;right:12px;top:12px}
-  #rs-head .rs-m{display:flex;width:44px;height:44px;flex:none;border-radius:10px;background:rgba(16,51,122,.95);border:1px solid #4a6db8;align-items:center;justify-content:center;text-decoration:none;font-size:18px;color:#f4f1e8!important;cursor:pointer}
-  #rs-head .card{flex:1;background:rgba(16,51,122,.95);border:1px solid #4a6db8;border-radius:10px;padding:8px 12px}
+  #rs-head .rs-m{display:flex;width:44px;height:44px;flex:none;border-radius:10px;background:rgba(252,251,247,.95);border:1px solid #cdc9bb;align-items:center;justify-content:center;text-decoration:none;font-size:18px;color:#1b252e!important;cursor:pointer}
+  #rs-head .card{flex:1;background:rgba(252,251,247,.95);border:1px solid #cdc9bb;border-radius:10px;padding:8px 12px}
   #rs-head h1{font-size:17px;line-height:1.2} #rs-head .dk{display:none} #rs-head .mb{display:inline}
   #rs-facts{margin-top:2px;gap:0 6px}
-  #rs-facts .sub{display:none} #rs-facts .chip{background:none;padding:0;font-size:12.5px;color:#bccaea}
+  #rs-facts .sub{display:none} #rs-facts .chip{background:none;padding:0;font-size:12.5px;color:#55616b}
   #rs-facts .chip+.chip:before{content:'· '}
   #rs-facts .chip.tribal{display:none}
   #rs-ctl{top:80px;right:12px}
-  #rs-hint{top:auto;bottom:calc(38vh + 84px);white-space:normal;width:max-content;max-width:80%;text-align:center}
+  #rs-hint{bottom:calc(38vh + 84px);white-space:normal;width:max-content;max-width:80%;text-align:center}
   #rs-scale{left:12px;bottom:calc(38vh + 12px)}
   #rs-about{top:72px;left:12px;max-width:calc(100% - 80px)}
   #rs-hl{bottom:calc(38vh + 16px)}
   #rs-map #rs-views span{white-space:nowrap}
-  #rs-panel{position:fixed;z-index:6;left:0;right:0;bottom:0;width:auto;height:38vh;box-sizing:border-box;background:#10337a;border-radius:16px 16px 0 0;border-top:1px solid #4a6db8;padding:0 16px;transition:height .25s}
+  #rs-panel{position:fixed;z-index:6;left:0;right:0;bottom:0;width:auto;height:38vh;box-sizing:border-box;background:#fcfbf7;border-radius:16px 16px 0 0;border-top:1px solid #cdc9bb;padding:0 16px;transition:height .25s}
   #rs-panel.open{height:85vh}
-  #rs-sheet-h{display:block;width:100%;height:24px;border:0;background:none;cursor:pointer;position:sticky;top:0;background:#10337a;z-index:1}
-  #rs-sheet-h:before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#4a6db8;margin:0 auto}
-  #rs-foot-m{display:block;font-size:11px;padding:10px 0 16px;border-top:1px solid #4a6db8;margin-top:8px}
+  #rs-sheet-h{display:block;width:100%;height:24px;border:0;background:none;cursor:pointer;position:sticky;top:0;background:#fcfbf7;z-index:1}
+  #rs-sheet-h:before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#cdc9bb;margin:0 auto}
+  #rs-foot-m{display:block;font-size:11px;padding:10px 0 16px;border-top:1px solid #cdc9bb;margin-top:8px}
 }
 @media (prefers-reduced-motion: reduce){#rs-panel,#rs-hint{transition:none}}
 `;
@@ -356,7 +356,7 @@ const app = document.createElement('div');
 app.id = 'rs-app';
 const CNAME = esc(COUNTY.name), STNAME = esc(STATES[COUNTY.st] || COUNTY.st);
 app.innerHTML = `
-<header id="rs-bar"><a class="mark" href="${esc(HOME)}"><img src="${esc(HOME.replace(/\/?$/, '/'))}brand/ruralsim-wordmark-blueprint.svg" alt="RuralSim" width="108" height="22" style="display:block"></a><a href="${esc(HOME)}">← All counties</a><span class="sp"></span>
+<header id="rs-bar"><a class="mark" href="${esc(HOME)}"><img src="${esc(HOME.replace(/\/?$/, '/'))}brand/ruralsim-wordmark.svg" alt="RuralSim" width="108" height="22" style="display:block"></a><a href="${esc(HOME)}">← All counties</a><span class="sp"></span>
 <button type="button" class="rs-btn" id="rs-about-btn" aria-expanded="false" aria-controls="rs-about">About this map</button>
 <button type="button" class="rs-btn dark" id="rs-copy">Copy link</button></header>
 <main id="rs-main">
@@ -372,7 +372,7 @@ app.innerHTML = `
 <button type="button" class="rs-ctl" id="rs-zout" aria-label="Zoom out">−</button>
 <button type="button" class="rs-ctl" id="rs-reset" aria-label="Reset to the top-down, north-up view" title="Reset view">⟲</button>
 <div id="rs-seg" role="group" aria-label="View"><button type="button" id="rs-2d" aria-pressed="true">2D</button><button type="button" id="rs-3d" aria-pressed="false">3D</button></div>
-<button type="button" class="rs-ctl" id="rs-compass" aria-label="Compass: select to face north" title="Face north"><svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><path d="M8 1 L14 20 L8 15 L2 20 Z" fill="#f4f1e8"></path></svg>N</button>
+<button type="button" class="rs-ctl" id="rs-compass" aria-label="Compass: select to face north" title="Face north"><svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><path d="M8 1 L14 20 L8 15 L2 20 Z" fill="#1b252e"></path></svg>N</button>
 </div>
 <div id="rs-scale" class="rs-float" aria-label="Scale bar"></div>
 <div id="rs-about" class="rs-float" hidden role="dialog" aria-label="About this map"></div>
@@ -401,8 +401,8 @@ const addFact = (html, cls='') => { const s = document.createElement('span'); s.
 const statusEl = document.createElement('div');
 statusEl.id = 'loadstatus';
 statusEl.style.cssText = 'position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:9;max-width:min(560px,70vw);' +
-  'font:12px/1.3 system-ui,sans-serif;color:#f4f1e8;background:rgba(11,27,63,.92);' +
-  'border:1px solid #4a6db8;border-radius:6px;padding:5px 10px;pointer-events:none';
+  'font:12px/1.3 system-ui,sans-serif;color:#f4f1e8;background:rgba(27,37,46,.92);' +
+  'border:1px solid #1b252e;border-radius:6px;padding:5px 10px;pointer-events:none';
 mapEl.appendChild(statusEl);
 const LABEL = {boundaries:'county outline', terrain:'terrain', land_cover:'land cover', waterbodies:'lakes',
   roads:'roads', rail:'rail', hydrology:'rivers and streams',
@@ -439,8 +439,8 @@ renderer.setSize(mapSize().w, mapSize().h);
 document.getElementById('scene').appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.maxPolarAngle = Math.PI * 0.47;      // never under the ground; full 360 degrees around
-scene.add(new THREE.HemisphereLight(0xf5f0e0, 0x2a3038, 0.85));
-const sun = new THREE.DirectionalLight(0xfff2d8, 0.95); sun.position.set(40000, 60000, 20000); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x7d8576, 2.15));
+const sun = new THREE.DirectionalLight(0xfff3dc, 2.05); sun.position.set(-45000, 42000, -30000); scene.add(sun);
 camera.position.set(0, 60000, 1); controls.target.set(0, 0, 0); controls.update();
 // draw on demand: a frame when the camera moves or a layer lands, never a busy loop while loading
 let frameQueued = false;
@@ -554,8 +554,8 @@ function ringLine(ring, color, yOf){
 function drawBoundaries(b, yOf){
   const g = groups.boundaries;
   while (g.children.length) g.remove(g.children[0]);
-  for (const r of (b.county_parts || [b.county])) g.add(ringLine(r, 0xf4f1e8, (x, z) => yOf(x, z) + 6));
-  for (const t of (b.tribal || [])) for (const r of t.rings) g.add(ringLine(r, 0xf2c230, (x, z) => yOf(x, z) + 7));
+  for (const r of (b.county_parts || [b.county])) g.add(ringLine(r, 0x1b252e, (x, z) => yOf(x, z) + 6));
+  for (const t of (b.tribal || [])) for (const r of t.rings) g.add(ringLine(r, 0x1f4fd0, (x, z) => yOf(x, z) + 7));
 }
 window.__RURALSIM_VIEW = {camera, controls, THREE};   // for tests and screenshot tooling
 function fitCamera(b){
@@ -607,7 +607,7 @@ function makeMask(b, tm, w, h, margin = 0){   // margin: degrees of latitude and
 let MASK = null;
 const maskReady = Promise.all([P.boundaries, P.terrain_meta]).then(([b, tm]) => (MASK = makeMask(b, mapAxes(tm, b), 1024)))
   .catch(() => null);
-const FADE = 0.8, SHEET_RGB = [20, 61, 143];
+const FADE = 0.8, SHEET_RGB = [244, 241, 232];
 
 const firstDraw = P.boundaries.then(b => {
   fitCamera(b);
@@ -726,6 +726,11 @@ function lineGroup(g, segs, colorFn, T, opacity=1.0){
 // legend's hover highlight are one image; the legend is the classes present, largest share first
 const landCover = {tex: null, T: null, render: null};
 const NODATA = 0x3a4038;   // land_water.py writes palette index 0 (no data) in this colour
+// v15 (D-230): each land cover class is drawn as it looks from the air in summer, here and not in the
+// data, so the published land_cover.png and its classes stay as they are. Keyed by class id.
+const LAND = {1:'#44718f', 2:'#5f7d5a', 3:'#4d6a3c', 4:'#a1976f', 5:'#a2ad6e', 6:'#83985a', 7:'#b3a65f', 8:'#aba69a', 9:'#b39e80', 10:'#e8ecee'};
+const landRGB = id => { const v = LAND[id] && parseInt(LAND[id].slice(1), 16); return v ? [v >> 16, (v >> 8) & 255, v & 255] : null; };
+const landHex = c => LAND[c.id] || c.color;
 function buildCover(bmp, meta, b, T){
   const W = bmp.width, H = bmp.height;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -742,6 +747,8 @@ function buildCover(bmp, meta, b, T){
     const rgb = (src[i*4] << 16) | (src[i*4+1] << 8) | src[i*4+2];
     cls[i] = rgb === NODATA ? 0 : (ids[rgb] ?? 255);
     if (!M || M.data[i]){ inside++; if (!cls[i]) gap++; }
+    const nat = landRGB(cls[i]);
+    if (nat){ src[i*4] = nat[0]; src[i*4+1] = nat[1]; src[i*4+2] = nat[2]; }
   }
   const out = ctx.createImageData(W, H), o = out.data;
   function render(hl){
@@ -778,9 +785,9 @@ function showLegend(m, gapFrac){
   const pct = c => (100 * (sh[c.name] ?? 0)).toFixed(1);
   box.innerHTML =
     `<div id="rs-bar-lc" role="img" aria-label="Land cover shares: ${esc(rows.map(c => c.name + ' ' + pct(c) + '%').join(', '))}">` +
-    rows.map(c => `<span style="width:${pct(c)}%;background:${c.color}"></span>`).join('') + `</div>` +
+    rows.map(c => `<span style="width:${pct(c)}%;background:${landHex(c)}"></span>`).join('') + `</div>` +
     `<div id="rs-chips">` + rows.map(c => `<button type="button" data-id="${c.id}" data-name="${esc(c.name)}" data-pct="${pct(c)}">` +
-    `<span class="s" style="background:${c.color}"></span><span class="n">${esc(c.name)}</span><span class="v">${pct(c)}%</span></button>`).join('') +
+    `<span class="s" style="background:${landHex(c)}"></span><span class="n">${esc(c.name)}</span><span class="v">${pct(c)}%</span></button>`).join('') +
     `</div>` +
     (gapFrac > 0.02 ? `<div id="rs-gap"><i aria-hidden="true"></i><span>No land cover data for ${Math.round(100 * gapFrac)}% of the county, hatched on the map. Shares cover only the mapped part.</span></div>` : '') +
     `<span class="rs-small">Share of the mapped area, county plus margin. ${COARSE ? 'Tap' : 'Hover'} a class to find it on the map.</span>`;
@@ -807,7 +814,7 @@ const work = [
   // re-drape the outline once terrain is in (no status change: the outline is already shown)
   Promise.all([firstDraw, terrainReady]).then(([b, T]) => { drawBoundaries(b, T.terrH); requestRender(); }, () => {}),
   layer('roads', [P.roads], (T, roads) => roads && BUILDERS.roads(T, roads)),
-  layer('rail', [P.rail], (T, rail) => lineGroup(groups.rail, rail, () => new THREE.Color(0x555566), T)),
+  layer('rail', [P.rail], (T, rail) => lineGroup(groups.rail, rail, () => new THREE.Color(0x5a4a3f), T)),
   layer('land_cover', [P.land_cover, P.meta.catch(() => ({})), P.boundaries.catch(() => null)], (T, bmp, meta, b) => {
     if (!bmp) return;   // no land cover for this county: elevation colours stay
     const cover = buildCover(bmp, meta.land_cover, b, T);
@@ -819,11 +826,11 @@ const work = [
   layer('waterbodies', [P.waterbodies], (T, wb) => wb && BUILDERS.waterbodies(T, wb)),
   layer('hydrology', [P.hydrology], (T, h) => h && BUILDERS.hydrology(T, h)),
   layer('grid_lines', [P.power_lines], (T, pl) =>
-    lineGroup(groups.grid_lines, pl, s => new THREE.Color(s.kind === 'line' ? 0xe04ab0 : 0x9a6ab0), T)),
+    lineGroup(groups.grid_lines, pl, s => new THREE.Color(s.kind === 'line' ? 0x2c343b : 0x5b646c), T)),
   layer('buildings', [P.buildings], (T, bl) => bl && BUILDERS.buildings(T, bl)),
 ];
 const BUILDERS = {   // also run on a phone when a held layer is loaded by hand (D-071)
-  hydrology: (T, h) => lineGroup(groups.hydrology, h, s => new THREE.Color(s.name ? 0x5b93e6 : 0x3f64a8), T),
+  hydrology: (T, h) => lineGroup(groups.hydrology, h, s => new THREE.Color(s.name ? 0x3f7ea6 : 0x5e93ad), T),
   waterbodies: (T, wb) => {
     if (!wb || !wb.length) return;
     const pos = [], index = [];
@@ -845,16 +852,16 @@ const BUILDERS = {   // also run on a phone when a held layer is loaded by hand 
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setIndex(index);
     geo.computeVertexNormals();
-    groups.waterbodies.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({color:0x3b78c9, specular:0x2a4a6a,
+    groups.waterbodies.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({color:0x44718f, specular:0x3a5566,
       shininess:40, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4})));
   },
   roads: (T, roads) => {
-    const colors = {motorway:0xd9604a, trunk:0xd9604a, primary:0xe08a3c, secondary:0xd9b84a, tertiary:0xb8b87a};
-    lineGroup(groups.roads, roads, s => new THREE.Color(colors[s.hwy] ?? 0x8a8a8a), T);
+    const colors = {motorway:0xfffdf6, trunk:0xfffdf6, primary:0xf6f1e4, secondary:0xece6d8, tertiary:0xe0d9ca};
+    lineGroup(groups.roads, roads, s => new THREE.Color(colors[s.hwy] ?? 0xcfc8b9), T);
   },
   buildings: (T, bl) => {
     const geo = new THREE.BoxGeometry(1,1,1); geo.translate(0,0.5,0);
-    const mat = new THREE.MeshLambertMaterial({color:0xbfb8ac});
+    const mat = new THREE.MeshLambertMaterial({color:0xf0ebdf});
     const blv = bl.filter(b => T.inGrid(b.c[0], b.c[1], 0));
     const inst = new THREE.InstancedMesh(geo, mat, blv.length);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
@@ -891,7 +898,7 @@ work.push(
   layer('grid_assets', [P.power_points], (T, pp) => {
     if (pp.substations.length){
       const subs = pp.substations.filter(s => T.inGrid(s[0], s[1], 0));
-      const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(28,22,28), new THREE.MeshLambertMaterial({color:0xe04ab0}), subs.length);
+      const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(28,22,28), new THREE.MeshLambertMaterial({color:0x4a545c}), subs.length);
       const m4=new THREE.Matrix4();
       subs.forEach((s,i)=>{ m4.makeTranslation(s[0], T.terrH(s[0], s[1]) + 11, s[1]); inst.setMatrixAt(i,m4); });
       groups.grid_assets.add(inst);
@@ -910,12 +917,12 @@ work.push(
     const rowsEl = $('rs-rows');
     const line = (c, s='solid', w=3) => `<span style="width:22px;border-top:${w}px ${s} ${c}"></span>`;
     const box = (c, r='2px') => `<span style="width:10px;height:10px;border-radius:${r};background:${c}"></span>`;
-    const SHOW = [['land_cover','Land cover'],['hydrology','Rivers and streams', line('#5b93e6')],
-      ['waterbodies','Lakes and reservoirs', box('#3b78c9')],['roads','Roads', line('#e08a3c')],
-      ['rail','Rail', line('#555566','dashed')],['grid_lines','Power lines', line('#e04ab0')],
-      ['grid_assets','Substations and generators', box('#e04ab0')],['buildings','Buildings', box('#a59e92')],
+    const SHOW = [['land_cover','Land cover'],['hydrology','Rivers and streams', line('#4d8db5')],
+      ['waterbodies','Lakes and reservoirs', box('#44718f')],['roads','Roads', line('#d9d3c5')],
+      ['rail','Rail', line('#5a4a3f','dashed')],['grid_lines','Power lines', line('#3a434b')],
+      ['grid_assets','Substations and generators', box('#3a434b')],['buildings','Buildings', box('#a59a8c')],
       ['bridges','Bridges, by condition', box('#d9b81a','50%')],['facilities','Public facilities', box('#e02626','50%')],
-      ['boundaries',HHL ? 'County and Hawaiian Home Land boundaries' : 'County and tribal boundaries', line('#f2c230','dashed',2)],['terrain','Terrain', box('#9a8f78')]];
+      ['boundaries',HHL ? 'County and Hawaiian Home Land boundaries' : 'County and tribal boundaries', line('#1b252e','dashed',2)],['terrain','Terrain', box('#9a8f78')]];
     const TAG = {buildings: 'derived heights', facilities: 'some positions derived'};
     for (const [id, label, sw] of SHOW){
       if ((id === 'land_cover' || id === 'waterbodies') && !meta[id]) continue;   // county has none
@@ -982,7 +989,7 @@ work.push(
 );
 
 // ---- names you can click (v5, D-070): labels, cards, fly-to, search by name, #place= links ----
-// The code is one shared file on ruralsim.io (site/vendor/viewer-v9/places.js), compressed and
+// The code is one shared file on ruralsim.io (site/vendor/viewer-v10/places.js), compressed and
 // cached across counties like three.js, so it adds nothing to this page. It is fetched only for a
 // county that has places.json, after the map is drawn.
 const PLACES_JS = './vendor/places.js';
@@ -1010,7 +1017,7 @@ const startDetail = () => {
   detailOn = true; controls.removeEventListener('change', startDetail);
   Promise.all([terrainReady, fetchOptJ('detail.json')]).then(([T, index]) => index?.tiles?.length &&
     import(DETAIL_JS).then(m => m.mountDetail({THREE, T, index, groups, controls, camera, spherical, requestRender, fetchB, FIT, DATA,
-      mask: () => MASK, SHEET_RGB, FADE, LOW_MEM}))).then(h => { if (h) window.__RURALSIM_DETAIL = h; })
+      mask: () => MASK, SHEET_RGB, FADE, LAND, LOW_MEM}))).then(h => { if (h) window.__RURALSIM_DETAIL = h; })
     .catch(err => console.warn('RuralSim: town detail is unavailable', err));
 };
 controls.addEventListener('change', startDetail);

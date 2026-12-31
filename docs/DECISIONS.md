@@ -1160,3 +1160,14 @@ Asked for by Khaalis on 2026-12-30: a new 4K reel, not a reuse of the earlier gr
 - **Rebuild.** `tools/media/hero/README.md`.
 
 *Invalidated by:* a load test in which the reel delays the headline or search on a rural connection; a published layer it shows being withdrawn.
+
+## D-230 (2026-12-31, site) — Paper page, land in natural colours, on the site, the maps and the reel
+Asked for by Khaalis on 2026-12-31: the site takes the layout of the inverted McDowell wallpaper, "with real world colors where they belong", on the homepage and all 3,144 county maps, and in the reel. It replaces D-226's palette and D-229's look. The rest of both entries stands.
+- **Palette.** Paper `#f4f1e8` ground, ink `#1b252e` lettering, cobalt `#1f4fd0` for links, buttons and outlines, on every page and device. Flags stay orange `#ff8f45`.
+- **Homepage.** The wordmark stands large and centred over open sky, with the land filling the lower half. The small header logo returns once the page scrolls.
+- **What the land colours mean.** Each land cover class has one fixed colour, chosen to look like that cover from the air in summer. It is a stylised legend, not a photograph: a forest pixel is the same green in every county and season.
+- **Reel.** Same counties, terrain and layers as D-229. Land cover comes from the 2025 Cropland Data Layer. The national blocks are coloured by each county's published land cover shares; the 35 counties without published shares are plain stone. Block heights, tree-crown texture, building size and height exaggeration are styling and carry no data. The moving light on power lines is gone. Phones now get their own cut instead of a crop.
+- **Viewer v15.** The county maps recolour land cover as they draw it, so no published data file changes. Water, roads, rail, power lines and buildings take natural tones. Colours that carry a value (bridge condition, facilities, EMS, territories, fiber) are unchanged. Published maps change with "Repack published viewers"; until then they keep the blueprint look and still work, on `vendor/viewer-v9`.
+- **Logo files.** The drawing area was 16 units too short and cut the round bottoms of u, a and s. Fixed in all three.
+
+*Invalidated by:* a reader or accessibility test in which the paper pages are harder to read than the blueprint ones, or in which readers take the land colours for a photograph.
