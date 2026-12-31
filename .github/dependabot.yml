@@ -1,0 +1,11 @@
+# D-231: once a month, one pull request that moves the pinned build steps forward together.
+# Python packages are not listed on purpose: results are reproduced in pinned environments (D-103).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

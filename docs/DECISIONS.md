@@ -1171,3 +1171,11 @@ Asked for by Khaalis on 2026-12-31: the site takes the layout of the inverted Mc
 - **Logo files.** The drawing area was 16 units too short and cut the round bottoms of u, a and s. Fixed in all three.
 
 *Invalidated by:* a reader or accessibility test in which the paper pages are harder to read than the blueprint ones, or in which readers take the land colours for a photograph.
+
+## D-231 (2026-12-31, site) — A privacy page, a private way to report problems, and named scripts
+Asked for by Khaalis on 2026-12-31.
+- **Scripts.** Each page lists the scripts it may run: files from this site, and its own inline scripts by hash. The build works out the hashes, so editing a script needs no extra step. Inline event handlers such as `onclick="…"` do not run; use `addEventListener`.
+- **Privacy and reporting.** `/privacy` says what a visit records. `SECURITY.md` and `/.well-known/security.txt` say how to report a problem privately. The contact file carries an end date, and a test fails once it passes.
+- **Build steps.** GitHub Actions steps are pinned to exact commits, and Dependabot proposes updates monthly in one pull request.
+
+*Invalidated by:* a page that must load a script from another site; a new service that records anything about visitors, which must be added to `/privacy` first.

@@ -112,7 +112,7 @@ def test_every_page_has_the_same_header():
     navs = {}
     for p in sorted((ROOT / "site").glob("*.html")):
         nav = p.read_text().split('<nav aria-label="Site">', 1)[1].split("</nav>", 1)[0]
-        assert nav.count("aria-current") == (0 if p.name in ("404.html", "index.html", "aldrich-khaalis-wooden.html") else 1), p.name
+        assert nav.count("aria-current") == (0 if p.name in ("404.html", "index.html", "aldrich-khaalis-wooden.html", "privacy.html") else 1), p.name
         navs[p.name] = nav.replace(' aria-current="page"', "")
     odd = [n for n, nav in navs.items() if nav != navs["index.html"]]
     assert not odd, f"header differs from index.html: {odd}"
@@ -133,3 +133,39 @@ def test_the_reel_sends_no_more_than_the_reader_wants():
     for size in ("2160", "1080", "phone"):
         for kind in (".av1.mp4", ".mp4"):
             assert (ROOT / f"site/media/hero-{size}{kind}").stat().st_size > 100_000
+
+
+def test_each_page_names_the_scripts_it_may_run():
+    """D-231: every inline script is allowed by hash, so none is allowed by a blanket rule or missed."""
+    import base64, hashlib, re, sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import build_site as bs
+    pages = sorted((ROOT / "site").glob("*.html"))
+    pages += sorted((ROOT / "worlds").glob("*/viewer/index.html"))
+    assert pages
+    for p in pages:
+        html = bs.script_policy(bs.head_tags(p.read_text(), "/x"))
+        policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', html)
+        assert policy and policy.start() < html.index("<script"), p
+        assert "unsafe" not in policy[1], p
+        for attrs, body in re.findall(r"<script\b([^>]*)>(.*?)</script>", html, re.S):
+            if "src=" in attrs:
+                assert re.search(r'src="/(?!/)', attrs), (p, attrs)
+            elif "ld+json" not in attrs:
+                assert base64.b64encode(hashlib.sha256(body.encode()).digest()).decode() in policy[1], p
+        assert not re.search(r"<[a-z][^>]*\son[a-z]+=", html), f"inline event handler in {p}"
+
+
+def test_security_contact_has_not_expired():
+    import datetime, re
+    text = (ROOT / "site/.well-known/security.txt").read_text()
+    assert re.search(r"^Contact: https://", text, re.M)
+    expires = re.search(r"^Expires: (\d{4}-\d\d-\d\d)", text, re.M)[1]
+    assert datetime.date.fromisoformat(expires) > datetime.date.today(), "renew the Expires date"
+
+
+def test_every_build_step_is_pinned_to_an_exact_version():
+    import re
+    for f in (ROOT / ".github/workflows").glob("*.yml"):
+        for use in re.findall(r"uses:\s*(\S+)", f.read_text()):
+            assert re.search(r"@[0-9a-f]{40}$", use), (f.name, use)
