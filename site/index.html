@@ -25,6 +25,7 @@
      Every shot in the reel keeps its horizon at 36% of the height, so the land never climbs into the words.
      The still is frame 0 of the video, so the film starts where the picture was. */
   body { overflow-x: clip; }
+  html:not(.top) .bar::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--sheet); border-bottom: 1px solid var(--rule); }   /* covers the reel edge to edge */
   .bar { border-bottom-color: transparent; transition: border-color .2s; }
   .bar .mark { transition: opacity .2s, visibility .2s; }
   .top .bar .mark { opacity: 0; visibility: hidden; }   /* the big wordmark is on screen: hero.js */
