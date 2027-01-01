@@ -2,7 +2,10 @@
 // when the reader prefers less motion, is saving data, or is on a slow connection.
 const $ = id => document.getElementById(id), hero = $('hero'), v = $('reel'), btn = $('reelbtn');
 
-const LAND = 13.2;   // seconds into the loop: people and places before, pale county maps after (cuts are set in tools/media/opening/build.sh)
+// seconds into the loop, then what the county map shows (cuts are set in tools/media/opening/build.sh). The people and
+// places before the first map carry no caption.
+const MAPS = [[13.2, 'McDowell County, West Virginia', 'Forested ridges around Welch'], [16.95, 'Teton County, Idaho', 'The valley around Driggs'],
+  [20.45, 'Wilcox County, Alabama', 'The Alabama River'], [23.95, 'United States', 'County blocks, colored by land cover']];
 
 export function pickReel({ width, dpr = 1, av1 = false, net = {} }) {
   const px = width * Math.min(dpr, 3), down = net.downlink ?? 10;   // downlink in Mbps, capped at 10 by browsers
@@ -16,7 +19,12 @@ if (hero) {
   const av1 = v.canPlayType('video/mp4; codecs="av01.0.13M.10"') === 'probably';
   let wanted = !holdBack({ reduce: reduce.matches, net });
   let past = false;   // the hero has scrolled up behind the header
-  const tone = () => document.documentElement.classList.toggle('land', past || v.currentTime >= LAND);
+  const tone = () => {
+    const m = MAPS.findLast(q => v.currentTime >= q[0]);
+    document.documentElement.classList.toggle('land', past || !!m);
+    $('cue').hidden = !m;
+    if (m && $('place').textContent !== m[1]) { $('place').textContent = m[1]; $('shows').textContent = m[2]; }
+  };
   const show = () => { hero.classList.toggle('play', wanted); btn.setAttribute('aria-label', `${wanted ? 'Pause' : 'Play'} the background video`); };
   const start = () => {
     if (!v.getAttribute('src')) v.src = pickReel({ width: innerWidth, dpr: devicePixelRatio, av1, net });

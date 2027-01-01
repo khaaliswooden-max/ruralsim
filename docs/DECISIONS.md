@@ -1187,7 +1187,7 @@ Asked for by Khaalis on 2027-01-01. The page should show who rural America is be
 - **Nobody is identifiable by face.** Only backs, hands, distance and one shot darkened to a silhouette. Public domain covers the video, not a person's right to their likeness, so the page names nobody, places nobody, and never calls them customers. The footer says no agency or hospital shown endorses RuralSim.
 - **The header.** Logo, Get started, county search and a menu, floating over the film. Other pages keep the existing bar.
 - **What moved.** The pilot county outlines and table, and "Read before use", are now on `/experiments`, and the menu on every page links to the pilot counties. The headline counts were already on `/validation`, `/national` and `/experiments`; the funding pledge was already on `/company`.
-- **What each visitor gets.** Unchanged from D-229: file size by screen and connection, a still for readers who prefer less motion or save data, and a pause button, now one small mark with no caption. Phones get their own crop at full source resolution.
+- **What each visitor gets.** Unchanged from D-229: file size by screen and connection, a still for readers who prefer less motion or save data, and a pause button, now one small mark. Only the county maps carry a caption. Phones get their own crop at full source resolution.
 - **Rebuild.** `tools/media/opening/build.sh`.
 
 *Invalidated by:* anyone in the footage asking to be removed; an agency objecting to the use; evidence that visitors cannot find the county search or the results from the new header.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # The homepage film (D-232): public footage of people at work and two photographs of a rural hospital, 13.2 s,
-# then the county reel of D-230 cut to 14 s. If the people section changes length, change LAND in site/hero.js.
+# then the county reel of D-230 cut to 14 s. If the people section changes length, change MAPS in site/hero.js.
 #   bash build.sh CLIPS REEL_4K REEL_PHONE [OUT]
 # CLIPS holds <dvidshub id>.mp4, each downloaded from https://www.dvidshub.net/video/<id>, and two USDA Rural
 # Development photographs of a parish hospital in Louisiana, June 2019, in the 3840-pixel version from Wikimedia Commons:
