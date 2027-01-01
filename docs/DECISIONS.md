@@ -1179,3 +1179,15 @@ Asked for by Khaalis on 2026-12-31.
 - **Build steps.** GitHub Actions steps are pinned to exact commits, and Dependabot proposes updates monthly in one pull request.
 
 *Invalidated by:* a page that must load a script from another site; a new service that records anything about visitors, which must be added to `/privacy` first.
+
+## D-232 (2027-01-01, site) — The homepage is a film, a floating header and the footer
+Asked for by Khaalis on 2027-01-01. The page should show who rural America is before it says anything about the software.
+- **The film.** 27 seconds, silent, looping. Thirteen seconds of people at work and a rural hospital (forest crew, rancher, farmer, pipeline crew, hospital entrance and emergency room, ranch hands, a family orchard), then 14 seconds of the D-230 county reel. "Test before you build." stays on screen throughout.
+- **Where the people come from.** Public video from the U.S. Forest Service and USDA's Natural Resources Conservation Service, published on dvidshub.net: items 1013048, 1024804, 1009141, 1027970 and 1029795. The hospital is two USDA Rural Development photographs of the parish hospital in West Feliciana, Louisiana, with a slow camera move, because no public 4K video of a rural hospital was found. The hospital's logo and place name were retouched off its wall, leaving the word Hospital, so the film does not imply its endorsement. No generated people and no paid stock.
+- **Nobody is identifiable by face.** Only backs, hands, distance and one shot darkened to a silhouette. Public domain covers the video, not a person's right to their likeness, so the page names nobody, places nobody, and never calls them customers. The footer says no agency or hospital shown endorses RuralSim.
+- **The header.** Logo, Get started, county search and a menu, floating over the film. Other pages keep the existing bar.
+- **What moved.** The pilot county outlines and table, and "Read before use", are now on `/experiments`, and the menu on every page links to the pilot counties. The headline counts were already on `/validation`, `/national` and `/experiments`; the funding pledge was already on `/company`.
+- **What each visitor gets.** Unchanged from D-229: file size by screen and connection, a still for readers who prefer less motion or save data, and a pause button, now one small mark. Only the county maps carry a caption. Phones get their own crop at full source resolution.
+- **Rebuild.** `tools/media/opening/build.sh`.
+
+*Invalidated by:* anyone in the footage asking to be removed; an agency objecting to the use; evidence that visitors cannot find the county search or the results from the new header.

@@ -21,247 +21,120 @@
 <link rel="me" href="https://github.com/ruralsimio">
 <link rel="me" href="https://huggingface.co/ruralsimio">
 <style>
-  /* Opening screen, laid out like the wallpaper: open paper sky, the wordmark, a drafting grid, then the land.
-     Every shot in the reel keeps its horizon at 36% of the height, so the land never climbs into the words.
-     The still is frame 0 of the video, so the film starts where the picture was. */
+  /* The homepage is the film, the floating header and the footer (D-232). */
   body { overflow-x: clip; }
-  html:not(.top) .bar::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--sheet); border-bottom: 1px solid var(--rule); }   /* covers the reel edge to edge */
-  .bar { border-bottom-color: transparent; transition: border-color .2s; }
-  .bar .mark { transition: opacity .2s, visibility .2s; }
-  .top .bar .mark { opacity: 0; visibility: hidden; }   /* the big wordmark is on screen: hero.js */
-  html:not(.top) .bar { border-bottom-color: var(--rule); }
-  .hero { position: relative; isolation: isolate; margin: 0 calc(50% - 50vw); height: clamp(560px, calc(100svh - 58px), 1300px); overflow: hidden; background: var(--sheet); }
-  .hero picture, .hero picture img, .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block; }
+  .bar { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 20; height: 64px; padding: 0 10px 0 18px; gap: 12px; flex-wrap: nowrap;
+         border: 0; background: rgba(14,18,22,.62); color: #fff; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); transition: background .25s, color .25s; }
+  .land .bar { background: rgba(244,241,232,.88); color: var(--ink); box-shadow: 0 0 0 1px var(--rule); }   /* over pale sky and the footer: hero.js */
+  .bar .mark { width: auto; display: flex; align-items: center; min-height: 44px; color: inherit; }
+  .bar .mark svg { display: block; height: 24px; width: auto; }
+  .bar details { position: static; }
+  .bar summary { display: grid; place-items: center; height: 46px; padding: 0; color: var(--ink); background: var(--card); border: 1px solid var(--ink); font: 500 17px/1 var(--sans); }
+  .bar summary::after { display: none; }
+  .bar summary:hover, .bar details[open] summary { color: #fff; background: var(--ink); }
+  .bar .start summary { padding: 0 44px; }
+  .bar .icon summary { width: 47px; }
+  .bar .icon + .icon { margin-left: -13px; }   /* the two squares share one line */
+  .bar .icon svg { fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .bar .shut, .bar details[open] .burger { display: none; }
+  .bar details[open] .shut { display: block; }
+  .bar .panel { position: absolute; top: 72px; right: 0; margin: 0; width: 440px; max-width: 100%; max-height: calc(100svh - 92px); overflow: auto; padding: 24px 26px;
+                background: var(--sheet); color: var(--ink); box-shadow: 0 18px 50px rgba(0,0,0,.28); }
+  .bar .panel h2 { margin: 0 0 12px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--dim); }
+  .bar .panel a { color: var(--ink); text-decoration: none; }
+  .bar .panel a:hover { color: var(--contour); }
+  .door { display: block; padding: 17px 0; border-top: 1px solid var(--rule); font: 600 20px/1.25 var(--sans); }
+  .door span { display: block; margin-top: 4px; font: 400 15px/1.4 var(--sans); color: var(--dim); }
+  .bar .find { overflow: visible; }
+  .find .jump, .find .jump:empty, .find .jump input { width: 100%; }
+  .find .jump:empty, .find .jump input { height: 52px; font-size: 18px; }
+  .find .jump ul { width: 100%; }
+  .bar nav.panel { left: 0; width: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 24px; padding: 34px 40px 40px; }
+  .bar nav.panel a { display: block; padding: 8px 0; font: 600 26px/1.2 var(--sans); letter-spacing: -.02em; white-space: normal; }
+
+  .hero { position: relative; isolation: isolate; height: 100svh; min-height: 520px; overflow: hidden; background: #14100c; color: #fff; }
+  .hero img, .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .hero video { opacity: 0; }
   .hero.on video { opacity: 1; }
-  .hero::after { content: ''; position: absolute; inset: 0 0 auto; height: 120px; pointer-events: none; background: linear-gradient(var(--sheet), rgba(244,241,232,0)); }
-  .hero .say { position: absolute; z-index: 1; inset: clamp(20px, 8.5%, 110px) 0 auto; padding: 0 20px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .hero .word { display: block; width: clamp(230px, min(40vw, 62svh), 640px); height: auto; aspect-ratio: 3571 / 744; }
-  .hero h1 { margin-top: clamp(14px, 3svh, 30px); font-size: clamp(24px, min(2.7vw, 4.4svh), 40px); font-weight: 600; letter-spacing: -.02em; }
-  .hero .say p { text-wrap: balance; margin: 8px 0 clamp(14px, 2.6svh, 24px); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.4; color: var(--dim); }
-  .hero .go-to { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .hero .btn { padding: 14px 18px; font-size: 15px; }
-  .hero .btn.quiet { background: var(--sheet); }
-  .hero .btn.quiet:hover { background: var(--sheet-2); }
-  .hero .cue { position: absolute; z-index: 1; right: max(28px, calc(50% - 632px)); bottom: 28px; display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 4px;
-               background: var(--sheet); font: 14px/1.35 var(--sans); }
+  .hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(10,12,14,.84), rgba(10,12,14,.52) 26%, rgba(10,12,14,0) 58%); }
+  .hero .say { position: absolute; z-index: 1; left: 40px; right: 40px; bottom: 40px; }
+  .hero h1, .hero .say p { max-width: calc(100% - 320px); }
+  .hero h1 { font-size: clamp(44px, 5.3vw, 84px); font-weight: 600; letter-spacing: -.03em; line-height: 1.02; text-wrap: balance; }
+  .hero .say p { margin: 14px 0 0; font-size: 20px; line-height: 1.4; color: #f1efe8; text-wrap: balance; }
+  .hero .cue { position: absolute; right: 44px; bottom: -2px; text-align: right; font: 15px/1.35 var(--sans); }
   .hero .cue b { display: block; font-weight: 600; }
-  .hero .cue span { color: var(--dim); }
-  .hero .cue button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; border-radius: 3px; background: var(--ink); color: var(--sheet); cursor: pointer; }
-  .hero .cue button:hover { background: var(--btn); }
-  .hero .cue svg { width: 14px; height: 14px; fill: currentColor; }
-  .hero .cue .pause, .hero.play .cue .go { display: none; }
-  .hero.play .cue .pause { display: block; }
-  @media (max-width: 720px) {
-    .bar .mark { display: none; }   /* the header scrolls away on a phone, so the big wordmark is the only one */
-    .hero { height: clamp(520px, calc(100svh - 104px), 860px); }
-    .hero .word { width: min(64vw, 34svh); }
-    .hero .cue { left: 18px; right: 18px; bottom: 18px; justify-content: space-between; }
+  .hero .cue span { color: #dedbd1; }
+  /* a 14px mark in a 44px tap area */
+  .hero .hold { position: absolute; z-index: 1; right: 25px; bottom: 25px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: #fff; opacity: .7; cursor: pointer; }
+  .hero .hold[hidden] { display: none; }
+  .hero .hold:hover, .hero .hold:focus-visible { opacity: 1; }
+  .hero .hold svg { width: 14px; height: 14px; fill: currentColor; }
+  .hero :focus-visible, .bar .mark:focus-visible { outline-color: currentColor; }
+  .hero .hold .pause, .hero.play .hold .go { display: none; }
+  .hero.play .hold .pause { display: block; }
+  .wrap { max-width: none; padding: 0 40px; }   /* the footer starts where the words above it do */
+  .foot { margin-top: 0; border-top: 0; padding-top: 48px; }
+  @media (max-width: 860px) {
+    .wrap { padding: 0 20px; }
+    .hero .say { left: 20px; right: 64px; bottom: 28px; }
+    .hero h1, .hero .say p { max-width: none; }
+    .hero .hold { right: 5px; bottom: 13px; }
+    .hero .cue { left: 0; right: 0; bottom: calc(100% + 18px); text-align: left; }
+    .hero::after { background: linear-gradient(0deg, rgba(10,12,14,.9), rgba(10,12,14,.72) 34%, rgba(10,12,14,0) 62%); }
   }
-  @media print { .hero { display: none; } }
-
-  /* same-scale county outlines: navigation into each 3D world */
-  .specimens { margin: 0; position: relative; }
-  .specimens svg { width: 100%; height: auto; max-height: 170px; display: block; overflow: visible; }
-  .specimens .county { cursor: pointer; }
-  .specimens .county path { fill: rgba(31,79,208,.06); stroke: var(--contour); stroke-width: 1.4; vector-effect: non-scaling-stroke;
-                            transition: fill .18s, stroke .18s; }
-  .specimens .county:hover path, .specimens .county:focus-visible path { fill: rgba(31,79,208,.2); stroke-width: 2.2; }
-  .specimens .county:hover text:first-of-type, .specimens .county:focus-visible text:first-of-type { fill: var(--contour); }
-  .specimens .county:focus { outline: none; }
-  .specimens text { font: 500 13px var(--sans); fill: var(--ink); }
-  .specimens text.sub { font-weight: 400; fill: var(--dim); }
-  .scale { font: 13px/1 var(--sans); color: var(--dim); margin-top: 10px; display: flex; align-items: center; gap: 10px; }
-  .scale i { display: inline-block; height: 6px; border: 1px solid var(--dim); border-top: 0; }
-
-  .pilots td.thumb { width: 92px; padding-right: 0; }
-  .pilots img { width: 80px; height: 50px; object-fit: cover; border-radius: 2px; display: block; background: var(--sheet-2); }
-  .pilots .arch { color: var(--dim); font-size: 13px; }
-  .pilots td.name, .pilots td.val { white-space: nowrap; }
-  .pilots td.open a { margin-right: 12px; white-space: nowrap; }
-  .pilots td.open a:last-child { margin-right: 0; }
-
-  .limits { margin: 0; padding-left: 20px; max-width: 100ch; font-size: 15px; }
-  .limits li { margin-bottom: 6px; }
-  .two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 40px; }
-  @media (max-width: 960px) { .two { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) {
+    .bar { padding: 0 9px 0 12px; gap: 8px; }
+    .bar .start summary { padding: 0 14px; font-size: 16px; }
+    .bar .icon + .icon { margin-left: -9px; }
+    .bar nav.panel { grid-template-columns: 1fr; gap: 18px; padding: 22px; }
+    .bar nav.panel a { padding: 9px 0; font-size: 24px; }
+  }
+  @media (max-width: 374px) { .bar .mark svg { height: 18px; } .bar .start summary { padding: 0 9px; font-size: 15px; } .bar .icon summary { width: 44px; } }
+  @media print { .hero, .bar details { display: none; } .bar { position: static; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="bar">
-    <a class="mark" href="/" aria-current="page"><img src="/brand/ruralsim-wordmark.svg" alt="RuralSim" width="108" height="22"></a>
-    <nav aria-label="Site">
-      <details name="sitemenu"><summary>Counties</summary>
-        <div class="menu"><a href="/national">County table</a><a href="/screen">Texas screen</a></div></details>
-      <details name="sitemenu"><summary>Evidence</summary>
-        <div class="menu"><a href="/evidence">County evidence</a><a href="/validation">Validation</a><a href="/experiments">Experiments</a></div></details>
-      <a href="https://www.truecounty.io">TrueCounty</a>
-      <a href="/company">Company</a>
-    </nav>
-    <div class="jump"></div>
-  </header>
+<header class="bar">
+  <a class="mark" href="/" aria-current="page"><svg viewBox="40 -745 3630 775" role="img" aria-label="RuralSim"><path fill="currentColor" d="M67 0V-510H190V-416Q208 -460 241 -486Q284 -520 344 -520Q365 -520 374 -516V-397Q369 -399 360.0 -399.5Q351 -400 338 -400Q265 -400 229.0 -368.0Q193 -336 193 -266V0Z M591 10Q538 10 499.5 -12.5Q461 -35 440.5 -74.0Q420 -113 420 -162V-510H546V-188Q546 -141 569.5 -117.0Q593 -93 636 -93Q675 -93 704.5 -111.0Q734 -129 751.5 -161.5Q769 -194 769 -235V-510H896V0H773V-95Q749 -51 708 -24Q658 10 591 10Z M1005 0V-510H1128V-416Q1146 -460 1179 -486Q1222 -520 1282 -520Q1303 -520 1312 -516V-397Q1307 -399 1298.0 -399.5Q1289 -400 1276 -400Q1203 -400 1167.0 -368.0Q1131 -336 1131 -266V0Z M1670 0Q1665 -20 1663 -44Q1661 -60 1660 -80Q1640 -41 1605 -19Q1559 10 1493 10Q1416 10 1370.5 -28.5Q1325 -67 1325 -132Q1325 -202 1376.0 -243.0Q1427 -284 1520 -298L1656 -319V-344Q1656 -384 1633.5 -404.5Q1611 -425 1565 -425Q1520 -425 1493.5 -408.5Q1467 -392 1461 -361H1340Q1348 -432 1408.0 -476.0Q1468 -520 1569 -520Q1674 -520 1728.0 -472.5Q1782 -425 1782 -333V-102Q1782 -78 1785.5 -53.0Q1789 -28 1796 0ZM1656 -239 1541 -221Q1496 -214 1473.5 -196.0Q1451 -178 1451 -146Q1451 -117 1472.0 -101.5Q1493 -86 1530 -86Q1584 -86 1620.0 -113.0Q1656 -140 1656 -179Z M1885 0V-720H2011V0Z M2315 10Q2209 10 2146.0 -34.5Q2083 -79 2077 -158H2192Q2197 -119 2229.0 -99.0Q2261 -79 2315 -79Q2364 -79 2388.5 -94.5Q2413 -110 2413 -139Q2413 -160 2399.0 -173.5Q2385 -187 2346 -196L2264 -215Q2180 -233 2139.5 -271.5Q2099 -310 2099 -368Q2099 -439 2153.5 -479.5Q2208 -520 2304 -520Q2399 -520 2456.5 -479.5Q2514 -439 2520 -368H2405Q2400 -399 2373.5 -415.0Q2347 -431 2301 -431Q2258 -431 2236.0 -417.5Q2214 -404 2214 -378Q2214 -358 2231.0 -344.5Q2248 -331 2288 -321L2376 -301Q2451 -284 2489.5 -242.0Q2528 -200 2528 -143Q2528 -70 2472.0 -30.0Q2416 10 2315 10Z M2590 0V-510H2716V0Z M2825 0V-510H2948V-416Q2973 -459 3013 -487Q3062 -520 3127 -520Q3205 -520 3250 -476Q3274 -452 3285 -421Q3309 -460 3349 -487Q3400 -520 3467 -520Q3547 -520 3592.5 -474.5Q3638 -429 3638 -354V0H3511V-329Q3511 -374 3489.0 -395.5Q3467 -417 3426 -417Q3389 -417 3359.0 -400.0Q3329 -383 3312.0 -352.0Q3295 -321 3295 -280V0H3168V-329Q3168 -374 3145.5 -395.5Q3123 -417 3082 -417Q3046 -417 3016.0 -400.0Q2986 -383 2968.5 -352.0Q2951 -321 2951 -280V0Z"></path><rect x="2590.0" y="-727.5" width="126" height="126" fill="#5b8cff"></rect></svg></a>
+  <details class="start" name="sitemenu"><summary>Get started</summary>
+    <div class="panel"><h2>Where do you want to start?</h2>
+      <a class="door" href="/national">Find your county<span>Open its 3D map and its numbers</span></a>
+      <a class="door" href="/screen">Screen a Texas project<span>Check a proposal against one county</span></a>
+      <a class="door" href="/experiments">See the results<span>What worked and what fell short</span></a>
+    </div></details>
+  <details class="icon" name="sitemenu"><summary aria-label="Find a county"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="11.5" cy="8.5" r="6"/><path d="M7 13L2 18"/></svg></summary>
+    <div class="panel find"><h2>Find a county</h2><div class="jump"></div></div></details>
+  <details class="icon" name="sitemenu"><summary aria-label="Menu"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path class="burger" d="M0 2H22M0 9H22M0 16H22"/><path class="shut" d="M3 1L19 17M19 1L3 17"/></svg></summary>
+    <nav class="panel" aria-label="Site">
+      <div><h2>Counties</h2><a href="/national">County table</a><a href="/screen">Texas screen</a><a href="/experiments#pilots">Pilot counties</a></div>
+      <div><h2>Evidence</h2><a href="/evidence">County evidence</a><a href="/validation">Validation</a><a href="/experiments">Experiments</a></div>
+      <div><h2>RuralSim</h2><a href="https://www.truecounty.io">TrueCounty</a><a href="/company">Company</a><a href="/privacy">Privacy</a></div>
+    </nav></details>
+</header>
 
+<main>
   <section class="hero" id="hero" aria-label="Introduction">
-    <picture><source media="(max-width: 720px)" srcset="/media/hero-phone.jpg"><img src="/media/hero.jpg" alt="The green ridges of McDowell County, West Virginia, drawn in 3D on a sheet of drafting paper, with its roads, streams and towns." width="2560" height="1440" fetchpriority="high"></picture>
+    <picture><source media="(max-width: 720px)" srcset="/media/hero-phone.jpg"><img src="/media/hero.jpg" alt="A forest worker in a hard hat, in silhouette against low sun between burned trees." width="2560" height="1440" fetchpriority="high"></picture>
     <video id="reel" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
     <div class="say">
-      <img class="word" id="word" src="/brand/ruralsim-wordmark.svg" alt="RuralSim" width="3571" height="744">
       <h1>Test before you build.</h1>
       <p>Every U.S. county, rebuilt in 3D from public records.</p>
-      <div class="go-to"><a class="btn" id="find" href="/national">Find your county</a><a class="btn quiet" href="/experiments">See the results</a></div>
+      <div class="cue" id="cue" hidden><b id="place"></b><span id="shows"></span></div>
     </div>
-    <div class="cue" id="cue" hidden>
-      <div><b id="place"></b><span id="shows"></span></div>
-      <button type="button" id="reelbtn" aria-label="Play the background video"><svg viewBox="0 0 14 14" aria-hidden="true"><path class="go" d="M3 1l10 6-10 6z"/><path class="pause" d="M2 1h3.5v12H2zM8.500 1H12v12H8.500z"/></svg></button>
-    </div>
+    <button type="button" id="reelbtn" class="hold" hidden aria-label="Play the background video"><svg viewBox="0 0 14 14" aria-hidden="true"><path class="go" d="M3 1l10 6-10 6z"/><path class="pause" d="M2 1h3.5v12H2zM8.500 1H12v12H8.500z"/></svg></button>
   </section>
+</main>
 
-  <div class="pagehead"><p>All 3,144 U.S. counties rebuilt in 3D from public records, with a statistical table covering every one, and pre-registered experiments run on synthetic households in the pilot counties. Screening-grade decision support: every result is graded SPECULATIVE.</p></div>
-
-  <div class="kpis" id="kpis" aria-live="polite"></div>
-
-  <section class="panel" id="counties" aria-labelledby="pilots-h">
-    <header><h2 id="pilots-h">Pilot counties</h2><span class="meta">Each chosen by a written rule to represent a different kind of rural America</span></header>
-    <figure class="specimens">
-      <svg id="spec" role="group" aria-label="The five pilot counties drawn at the same scale"></svg>
-      <figcaption class="scale"><i id="scalebar"></i><span id="scalelabel"></span><span>Same scale, real boundaries. Select one to open it in 3D.</span></figcaption>
-    </figure>
-    <div class="gridwrap" style="margin-top:18px">
-      <table class="grid pilots">
-        <thead><tr><th scope="col"><span class="visually-hidden">3D view</span></th><th scope="col">County</th><th scope="col" class="n">People (2024)</th><th scope="col" class="n">Share of peak</th>
-          <th scope="col" class="n">Median income</th><th scope="col" class="n">Poverty</th><th scope="col">Hospital</th><th scope="col">Validation</th><th scope="col">Open</th></tr></thead>
-        <tbody id="pilotrows"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <div class="two">
-    <section class="panel" aria-labelledby="exp-h">
-      <header><h2 id="exp-h">Experiment results</h2><span class="meta">20 runs each, success line set in advance, misses first</span><a href="/experiments">All results</a></header>
-      <div class="gridwrap">
-        <table class="grid">
-          <thead><tr><th scope="col">Result</th><th scope="col">Idea</th><th scope="col">County</th></tr></thead>
-          <tbody id="exprows"></tbody>
-        </table>
-      </div>
-      <p class="small" id="withdrawn" hidden style="margin-top:10px"></p>
-    </section>
-
-    <section class="panel" aria-labelledby="limits-h">
-      <header><h2 id="limits-h">Read before use</h2></header>
-      <ul class="limits">
-        <li>These are screening results, not findings. The simulations are simplified models with assumed equipment numbers: good for deciding which ideas deserve a closer look, not for claims about real people.</li>
-        <li>Every household in the experiments is synthetic. No real person's records are used. Political and election data are excluded from every model.</li>
-        <li>Some layers are incomplete in ways we report rather than patch. OpenStreetMap misses many rural buildings, and federal water-system records have no locations, so some systems are counted but not placed on the map. See <a href="/validation">Validation</a>.</li>
-      </ul>
-    </section>
-  </div>
-
+<div class="wrap">
   <footer class="foot">
     <p class="disclose">RuralSim is a free, open-source county simulation. Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</p>
     <p>Data: U.S. Census Bureau, USDA ERS, CMS, USGS 3DEP and NHD, EPA SDWIS, FHWA National Bridge Inventory, EIA, BTS, USGS PAD-US, and Open-Meteo. Code and full provenance are on <a href="https://github.com/khaaliswooden-max/ruralsim">GitHub</a>.</p>
     <p>Code: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/LICENSE">Apache 2.0</a>. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Other data keeps its publisher's terms; RuralSim's own results and writing are CC BY 4.0. <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/DATA_LICENSE.md">Details</a>.</p>
+    <p>Opening film: public footage from the U.S. Forest Service and USDA's Natural Resources Conservation Service, hospital photographs from USDA Rural Development, then RuralSim's own county maps. No agency or hospital shown endorses RuralSim.</p>
     <p><a href="https://github.com/khaaliswooden-max/ruralsim">Source code on GitHub</a> · <a href="/privacy">Privacy and security</a></p>
   </footer>
 </div>
 
 <script type="module" src="/hero.js"></script>
-<script type="module">
-import { getJSON, esc } from '/app.js';
-const [pilots, exps, val, nat] = await Promise.all(['pilots', 'experiments', 'validation', 'national'].map(getJSON));
-const fmt = n => Number(n).toLocaleString('en-US');
-const viewer = p => `/worlds/${p.dir}/viewer/`;
-const valBy = Object.fromEntries((val?.counties || []).map(c => [c.fips5, c]));
-
-// headline figures, each a link to the page that explains it
-const g = { met: 0, not_met: 0, conditional: 0 };
-exps.forEach(e => g[e.verdict]++);
-const untested = exps.filter(e => e.verdict === 'met').map(e => e.constraints.filter(c => c.passed === null).length);
-const [uLo, uHi] = [Math.min(...untested), Math.max(...untested)], nProt = exps[0]?.constraints.length;
-const caveat = uHi > 0 ? `, but ${uLo === uHi ? uHi : `${uLo} to ${uHi}`} of ${nProt} resident protections were not tested on ${g.met > 1 ? 'each' : 'it'}` : '';
-const built = val?.counties?.length ?? 0, flagged = (val?.counties || []).filter(c => c.flag || c.fail).length;
-const noHosp = (nat || []).filter(r => r.hosp === 0);
-document.getElementById('kpis').innerHTML = [
-  ['/validation', `${fmt(built)} of ${fmt(val?.universe ?? 3144)}`, 'counties rebuilt in 3D and checked'],
-  ['/validation?status=flag', flagged, 'of them have open validation flags'],
-  ['/experiments', `${g.met} of ${exps.length}`, `ideas cleared the bar${caveat} (${g.not_met} fell short)`],
-  ['/national', fmt(nat?.length ?? 3144), 'counties in the national table'],
-  ['/national?nohosp=1', fmt(noHosp.length), `counties with no hospital (${fmt(noHosp.filter(r => r.nonmetro === 1).length)} rural)`],
-].map(([h, b, t]) => `<a class="kpi" href="${h}"><b>${b}</b><span>${t}</span></a>`).join('');
-
-// specimen row: one shared km-per-unit scale, bottoms on a common baseline
-const svg = document.getElementById('spec');
-const gap = 22, labelH = 46;
-const totalW = pilots.reduce((s, p) => s + p.width_km, 0) + gap * (pilots.length - 1);
-const maxH = Math.max(...pilots.map(p => p.height_km));
-svg.setAttribute('viewBox', `0 0 ${totalW} ${maxH + labelH}`);
-const NS = 'http://www.w3.org/2000/svg';
-let x = 0;
-const pxPerKm = () => svg.getBoundingClientRect().width / totalW;
-for (const p of pilots) {
-  const a = document.createElementNS(NS, 'a');
-  a.setAttribute('href', viewer(p));
-  a.setAttribute('class', 'county');
-  a.setAttribute('aria-label', `${p.name}, ${p.state}: open in 3D`);
-  const path = document.createElementNS(NS, 'path');
-  path.setAttribute('d', p.path);
-  path.setAttribute('transform', `translate(${x} ${maxH - p.height_km})`);
-  a.append(path);
-  const cx = x + p.width_km / 2;
-  const t1 = document.createElementNS(NS, 'text');
-  t1.setAttribute('x', cx); t1.setAttribute('y', maxH + 18); t1.setAttribute('text-anchor', 'middle');
-  t1.textContent = p.name.replace(' County', '');
-  const t2 = document.createElementNS(NS, 'text');
-  t2.setAttribute('x', cx); t2.setAttribute('y', maxH + 36); t2.setAttribute('text-anchor', 'middle');
-  t2.setAttribute('class', 'sub'); t2.textContent = p.state;
-  a.append(t1, t2);
-  svg.append(a);
-  x += p.width_km + gap;
-}
-// text must stay legible whatever the svg scale
-const fixText = () => {
-  const k = pxPerKm();
-  if (!k) return;
-  svg.querySelectorAll('text').forEach(t => t.style.fontSize = `${13 / k}px`);
-  svg.querySelectorAll('text').forEach((t, i) => t.setAttribute('y', maxH + (i % 2 ? 36 : 18) / k));
-  const bar = 20; // km
-  document.getElementById('scalebar').style.width = `${bar * k}px`;
-  document.getElementById('scalelabel').textContent = `${bar} km`;
-  svg.setAttribute('viewBox', `0 0 ${totalW} ${maxH + labelH / k}`);
-};
-fixText(); addEventListener('resize', fixText);
-
-// pilot table
-const hosp = h => h.split(';').map(x => x.split(' [')[0].trim()).join(', ').replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase());
-const valCell = v => !v ? '<span class="dim">—</span>'
-  : `<span class="tag ${v.fail ? 'fail' : v.flag ? 'flag' : 'clean'}">${v.fail ? `${v.fail} failed` : v.flag ? `${v.flag} flagged` : 'No flags'}</span> <span class="dim">${v.pass} of ${v.pass + v.flag + v.fail} passed</span>`;
-document.getElementById('pilotrows').innerHTML = pilots.map(p => `
-  <tr>
-    <td class="thumb"><a href="${viewer(p)}" tabindex="-1" aria-hidden="true"><img src="/img/${p.fips}.jpg" alt="" loading="lazy"></a></td>
-    <td class="name"><a href="${viewer(p)}">${esc(p.name)}, ${esc(p.state)}</a><div class="arch">${esc(p.archetype)}</div></td>
-    <td class="n">${fmt(p.pop_2024)}</td>
-    <td class="n">${p.peak_decade === '2020' ? 'At peak' : `${p.pct_of_peak}% <span class="dim">of ${p.peak_decade}</span>`}</td>
-    <td class="n">$${fmt(p.median_income)}</td>
-    <td class="n">${p.poverty_rate}%</td>
-    <td>${p.fips === '31173' ? esc(hosp(p.hospitals)) : `<a href="/evidence?c=${p.fips}&v=hospital">${esc(hosp(p.hospitals))}</a>`}</td>
-    <td class="val">${valCell(valBy[p.fips])}</td>
-    <td class="open"><a href="${viewer(p)}">3D</a><a href="/national?q=${p.fips}">Data</a><a href="/validation?q=${p.fips}">Checks</a>${p.fips === '31173' ? '' : `<a href="/evidence?c=${p.fips}">Evidence</a>`}</td>
-  </tr>`).join('');
-
-// experiment results, misses first
-const label = { met: 'Cleared the bar', not_met: 'Fell short', conditional: 'Conditional' };
-const order = { not_met: 0, met: 1, conditional: 2 };
-document.getElementById('exprows').innerHTML = [...exps].sort((a, b) => order[a.verdict] - order[b.verdict]).map(e => `
-  <tr><td><span class="tag ${e.verdict}">${label[e.verdict]}</span></td>
-      <td><a href="/experiments#${e.id}">${esc(e.title)}</a>${e.premise && !e.premise.held ? `<div class="small">${esc(e.premise.short)}</div>` : ''}</td>
-      <td>${esc(e.county.split(',')[0].replace(' County', ''))}</td></tr>`).join('');
-const w = await getJSON('withdrawn');
-if (w?.notice) {
-  const el = document.getElementById('withdrawn');
-  el.innerHTML = `${esc(w.notice)} <a href="${esc(w.url)}">${esc(w.decision)}</a>`;
-  el.hidden = false;
-}
-</script>
 </body>
 </html>

@@ -79,7 +79,6 @@ def test_the_drone_premise_is_reported_and_the_verdict_is_untouched():
 def test_pages_say_how_many_protections_were_not_tested():
     met = [e for e in experiments().values() if e["verdict"] == "met"]
     assert met and all(any(c["passed"] is None for c in e["constraints"]) for e in met)
-    assert "resident protections were not tested" in (ROOT / "site/index.html").read_text()
     assert "not tested`" in (ROOT / "site/experiments.html").read_text()
 
 
@@ -107,16 +106,42 @@ def test_no_page_says_only_the_pilots_are_in_3d():
         assert not stale.search(page.read_text()), page.name
 
 
-def test_every_page_has_the_same_header():
+def nav_of(page):
+    return page.read_text().split('aria-label="Site">', 1)[1].split("</nav>", 1)[0]
+
+
+def test_every_page_but_the_homepage_has_the_same_header():
     """The header is copied into each page by hand; only the mark on the current page may differ."""
     navs = {}
     for p in sorted((ROOT / "site").glob("*.html")):
-        nav = p.read_text().split('<nav aria-label="Site">', 1)[1].split("</nav>", 1)[0]
-        assert nav.count("aria-current") == (0 if p.name in ("404.html", "index.html", "aldrich-khaalis-wooden.html", "privacy.html") else 1), p.name
+        if p.name == "index.html":
+            continue
+        nav = nav_of(p)
+        assert nav.count("aria-current") == (0 if p.name in ("404.html", "aldrich-khaalis-wooden.html", "privacy.html") else 1), p.name
         navs[p.name] = nav.replace(' aria-current="page"', "")
-    odd = [n for n, nav in navs.items() if nav != navs["index.html"]]
-    assert not odd, f"header differs from index.html: {odd}"
-    assert "https://www.truecounty.io" in navs["index.html"]
+    odd = [n for n, nav in navs.items() if nav != navs["404.html"]]
+    assert not odd, f"header differs from 404.html: {odd}"
+    assert "https://www.truecounty.io" in navs["404.html"]
+
+
+def test_the_homepage_is_the_film_the_header_and_the_footer():
+    """D-232: nothing else on the page, and its menu reaches everything the other pages' menu does."""
+    import re
+    html = (ROOT / "site/index.html").read_text()
+    assert html.count("<section") == 1 and "<table" not in html and html.count("<header") == html.count("<footer") == 1
+    links = lambda s: set(re.findall(r'href="([^"]+)"', s))
+    assert links(nav_of(ROOT / "site/404.html")) <= links(nav_of(ROOT / "site/index.html"))
+    moved = (ROOT / "site/experiments.html").read_text()
+    assert 'id="pilots"' in moved and "Read before use" in moved
+    assert "RuralSim takes no money from data center developers" in (ROOT / "site/company.html").read_text()
+
+
+def test_the_film_calls_nobody_a_customer():
+    """D-232: nobody in the footage is a customer or has agreed to be named."""
+    for f in ("index.html", "hero.js"):
+        text = (ROOT / "site" / f).read_text().lower()
+        assert not any(w in text for w in ("customer", "client", "idaho farm", "national forest")), f
+    assert "No agency or hospital shown endorses RuralSim" in (ROOT / "site/index.html").read_text()
 
 
 @pytest.mark.skipif(NODE is None, reason="node not installed")

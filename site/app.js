@@ -113,6 +113,7 @@ function mountJump() {
       .sort(([a, x], [b, y]) => a - b || y.pop - x.pop).slice(0, 8).map(([, r]) => r);
     sel = 0; paint();
   };
+  box.closest('details')?.addEventListener('toggle', e => { if (e.target.open) input.focus(); });
   input.addEventListener('focus', () => { countyIndex().then(i => index ??= i); });
   input.addEventListener('input', search);
   input.addEventListener('keydown', e => {
@@ -126,7 +127,9 @@ function mountJump() {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
     if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-    e.preventDefault(); input.focus();
+    e.preventDefault();
+    const shut = box.closest('details'); if (shut) shut.open = true;   // the homepage keeps the box behind its search button
+    input.focus();
   });
 }
 
