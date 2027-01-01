@@ -429,19 +429,19 @@ output_schema:
     - {topic: "fiscal impact: public-service costs, school-finance and other state offsets, sales-tax revenue and any net fiscal figure are not estimated",
        status: not_modelled, who_can_answer: "county appraisal district or assessor; state comptroller or revenue department; school district business office",
        note: "D-430 (F1) public tax facts and questions in fiscal_facts; D-431 property-tax and abatement ranges in fiscal_ranges, SPECULATIVE, never one figure (D-117, PR F)"}
-    - {topic: noise (cooling plant, backup generators, substation), status: not_modelled, who_can_answer: "applicant's acoustic study; county noise ordinance"}
-    - {topic: air emissions (backup generators, on-site combustion, grid-attributable), status: not_modelled, who_can_answer: "state air permit (generators); EPA eGRID for grid emissions"}
-    - {topic: setbacks and distance to homes, schools and other buildings, status: not_modelled, who_can_answer: "county ordinance; site plan"}
-    - {topic: appearance, height, lighting and viewshed, status: not_modelled, who_can_answer: "site plan and elevations; county planning staff"}
-    - {topic: jobs, construction workforce, traffic and housing demand, status: not_modelled, who_can_answer: "applicant; any development agreement's job terms"}
-    - {topic: construction timeline and phasing dynamics (phases are screened as steady states), status: not_modelled, who_can_answer: "applicant; utility interconnection queue"}
-    - {topic: which utility serves the site, status: not_observed, why: "no public retail territory polygons; every candidate utility is run", who_can_answer: "the utilities; state commission territory maps"}
-    - {topic: N-1 contingency and regional through-flow, status: not_modelled, who_can_answer: "utility or RTO interconnection study"}
-    - {topic: middle-mile and long-haul fiber, status: not_observed, who_can_answer: "carriers; state broadband office"}
-    - {topic: sustainable groundwater yield (water_within_recharge), status: indeterminate_every_run, who_can_answer: "groundwater conservation district; state water agency"}
-    - {topic: nearby property values, land use change and other development of the same site under no_build, status: not_modelled, who_can_answer: "county appraisal district; planning staff"}
-    - {topic: ecology, cultural and archaeological resources, status: not_modelled, who_can_answer: "state historic preservation office; tribal historic preservation officers; wildlife agencies"}
-    - {topic: actual contract and tariff terms between the site and its utility, status: not_observed, who_can_answer: "the utility; state commission filings"}
+    - {topic: "noise (cooling plant, backup generators, substation)", status: not_modelled, who_can_answer: "applicant's acoustic study; county noise ordinance"}
+    - {topic: "air emissions (backup generators, on-site combustion, grid-attributable)", status: not_modelled, who_can_answer: "state air permit (generators); EPA eGRID for grid emissions"}
+    - {topic: "setbacks and distance to homes, schools and other buildings", status: not_modelled, who_can_answer: "county ordinance; site plan"}
+    - {topic: "appearance, height, lighting and viewshed", status: not_modelled, who_can_answer: "site plan and elevations; county planning staff"}
+    - {topic: "jobs, construction workforce, traffic and housing demand", status: not_modelled, who_can_answer: "applicant; any development agreement's job terms"}
+    - {topic: "construction timeline and phasing dynamics (phases are screened as steady states)", status: not_modelled, who_can_answer: "applicant; utility interconnection queue"}
+    - {topic: "which utility serves the site", status: not_observed, why: "no public retail territory polygons; every candidate utility is run", who_can_answer: "the utilities; state commission territory maps"}
+    - {topic: "N-1 contingency and regional through-flow", status: not_modelled, who_can_answer: "utility or RTO interconnection study"}
+    - {topic: "middle-mile and long-haul fiber", status: not_observed, who_can_answer: "carriers; state broadband office"}
+    - {topic: "sustainable groundwater yield (water_within_recharge)", status: indeterminate_every_run, who_can_answer: "groundwater conservation district; state water agency"}
+    - {topic: "nearby property values, land use change and other development of the same site under no_build", status: not_modelled, who_can_answer: "county appraisal district; planning staff"}
+    - {topic: "ecology, cultural and archaeological resources", status: not_modelled, who_can_answer: "state historic preservation office; tribal historic preservation officers; wildlife agencies"}
+    - {topic: "actual contract and tariff terms between the site and its utility", status: not_observed, who_can_answer: "the utility; state commission filings"}
   # Conditional entries appended by the run, never removed when they apply:
   #   tribal land masked (D-420), naming the nation(s), whenever tribal_mask is non-null;
   #   fiscal_facts not yet built for this state, whenever fiscal_facts is null;
