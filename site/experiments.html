@@ -42,9 +42,9 @@
   .chart .baselabel { font: 12px var(--sans); fill: var(--dim); }
   .chart .sum { font: 14px/1.5 var(--sans); margin-top: 6px; }
 
-  details { margin-top: 22px; font: 14px/1.5 var(--sans); }
-  summary { cursor: pointer; color: var(--water); font-weight: 500; }
-  details[open] summary { margin-bottom: 12px; }
+  .exp details { margin-top: 22px; font: 14px/1.5 var(--sans); }
+  .exp summary { cursor: pointer; color: var(--water); font-weight: 500; }
+  .exp details[open] summary { margin-bottom: 12px; }
   .cons { list-style: none; margin: 0 0 16px; padding: 0; }
   .cons li { display: flex; gap: 10px; padding: 3px 0; }
   .cons .ok { color: var(--met); width: 5.2em; flex: none; }
@@ -56,6 +56,31 @@
   table.rq th { color: var(--dim); font-weight: 500; }
   .risk { margin-top: 14px; }
 
+  /* same-scale county outlines: navigation into each 3D world */
+  .specimens { margin: 0; position: relative; }
+  .specimens svg { width: 100%; height: auto; max-height: 170px; display: block; overflow: visible; }
+  .specimens .county { cursor: pointer; }
+  .specimens .county path { fill: rgba(31,79,208,.06); stroke: var(--contour); stroke-width: 1.4; vector-effect: non-scaling-stroke;
+                            transition: fill .18s, stroke .18s; }
+  .specimens .county:hover path, .specimens .county:focus-visible path { fill: rgba(31,79,208,.2); stroke-width: 2.2; }
+  .specimens .county:hover text:first-of-type, .specimens .county:focus-visible text:first-of-type { fill: var(--contour); }
+  .specimens .county:focus { outline: none; }
+  .specimens text { font: 500 13px var(--sans); fill: var(--ink); }
+  .specimens text.sub { font-weight: 400; fill: var(--dim); }
+  .scale { font: 13px/1 var(--sans); color: var(--dim); margin-top: 10px; display: flex; align-items: center; gap: 10px; }
+  .scale i { display: inline-block; height: 6px; border: 1px solid var(--dim); border-top: 0; }
+
+  .pilots td.thumb { width: 92px; padding-right: 0; }
+  .pilots img { width: 80px; height: 50px; object-fit: cover; border-radius: 2px; display: block; background: var(--sheet-2); }
+  .pilots .arch { color: var(--dim); font-size: 13px; }
+  .pilots td.name, .pilots td.val { white-space: nowrap; }
+  .pilots td.open a { margin-right: 12px; white-space: nowrap; }
+  .pilots td.open a:last-child { margin-right: 0; }
+
+  .limits { margin: 0; padding-left: 20px; max-width: 100ch; font-size: 15px; }
+  .limits li { margin-bottom: 6px; }
+  #pilots { scroll-margin-top: 70px; }
+
   @media (max-width: 900px) { .exp { grid-template-columns: 1fr; gap: 24px; } }
 </style>
 </head>
@@ -65,7 +90,7 @@
     <a class="mark" href="/"><img src="/brand/ruralsim-wordmark.svg" alt="RuralSim" width="108" height="22"></a>
     <nav aria-label="Site">
       <details name="sitemenu"><summary>Counties</summary>
-        <div class="menu"><a href="/national">County table</a><a href="/screen">Texas screen</a></div></details>
+        <div class="menu"><a href="/national">County table</a><a href="/screen">Texas screen</a><a href="/experiments#pilots">Pilot counties</a></div></details>
       <details name="sitemenu"><summary>Evidence</summary>
         <div class="menu"><a href="/evidence">County evidence</a><a href="/validation">Validation</a><a href="/experiments" aria-current="page">Experiments</a></div></details>
       <a href="https://www.truecounty.io">TrueCounty</a>
@@ -104,6 +129,30 @@
 
   <main id="list"></main>
 
+  <section class="panel" id="pilots" aria-labelledby="pilots-h">
+    <header><h2 id="pilots-h">Pilot counties</h2><span class="meta">Each chosen by a written rule to represent a different kind of rural America</span></header>
+    <figure class="specimens">
+      <svg id="spec" role="group" aria-label="The five pilot counties drawn at the same scale"></svg>
+      <figcaption class="scale"><i id="scalebar"></i><span id="scalelabel"></span><span>Same scale, real boundaries. Select one to open it in 3D.</span></figcaption>
+    </figure>
+    <div class="gridwrap" style="margin-top:18px">
+      <table class="grid pilots">
+        <thead><tr><th scope="col"><span class="visually-hidden">3D view</span></th><th scope="col">County</th><th scope="col" class="n">People (2024)</th><th scope="col" class="n">Share of peak</th>
+          <th scope="col" class="n">Median income</th><th scope="col" class="n">Poverty</th><th scope="col">Hospital</th><th scope="col">Validation</th><th scope="col">Open</th></tr></thead>
+        <tbody id="pilotrows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="limits-h">
+    <header><h2 id="limits-h">Read before use</h2></header>
+    <ul class="limits">
+      <li>These are screening results, not findings. The simulations are simplified models with assumed equipment numbers: good for deciding which ideas deserve a closer look, not for claims about real people.</li>
+      <li>Every household in the experiments is synthetic. No real person's records are used. Political and election data are excluded from every model.</li>
+      <li>Some layers are incomplete in ways we report rather than patch. OpenStreetMap misses many rural buildings, and federal water-system records have no locations, so some systems are counted but not placed on the map. See <a href="/validation">Validation</a>.</li>
+    </ul>
+  </section>
+
   <footer class="foot">
     <p class="disclose">RuralSim is a free, open-source county simulation. Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</p>
     <p>Full run records, all 20 seeds per idea, are in <a href="https://github.com/khaaliswooden-max/ruralsim/tree/main/experiments/ledger">experiments/ledger</a>. The resident-protection rules are defined in <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/specs/rqli_spec.yaml">the quality-of-life spec</a>.</p>
@@ -113,7 +162,7 @@
 </div>
 
 <script type="module">
-import { urlState } from '/app.js';
+import { urlState, getJSON } from '/app.js';
 const [exps, pilots] = await Promise.all(['experiments', 'pilots'].map(async f => (await fetch(`/data/${f}.json`)).json()));
 const dirOf = Object.fromEntries(pilots.map(p => [p.fips, p.dir]));
 const verdictText = { met: 'Cleared the bar', not_met: 'Fell short', conditional: 'Conditional statement only' };
@@ -232,6 +281,70 @@ const apply = v => {
 };
 filt.forEach(b => b.addEventListener('click', () => apply(b.dataset.v)));
 apply(S.show);
+// pilot counties: outlines and table (moved here from the homepage, D-232)
+const val = await getJSON('validation');
+const fmt = n => Number(n).toLocaleString('en-US');
+const viewer = p => `/worlds/${p.dir}/viewer/`;
+const valBy = Object.fromEntries((val?.counties || []).map(c => [c.fips5, c]));
+
+// specimen row: one shared km-per-unit scale, bottoms on a common baseline
+const svg = document.getElementById('spec');
+const gap = 22, labelH = 46;
+const totalW = pilots.reduce((s, p) => s + p.width_km, 0) + gap * (pilots.length - 1);
+const maxH = Math.max(...pilots.map(p => p.height_km));
+svg.setAttribute('viewBox', `0 0 ${totalW} ${maxH + labelH}`);
+const NS = 'http://www.w3.org/2000/svg';
+let x = 0;
+const pxPerKm = () => svg.getBoundingClientRect().width / totalW;
+for (const p of pilots) {
+  const a = document.createElementNS(NS, 'a');
+  a.setAttribute('href', viewer(p));
+  a.setAttribute('class', 'county');
+  a.setAttribute('aria-label', `${p.name}, ${p.state}: open in 3D`);
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', p.path);
+  path.setAttribute('transform', `translate(${x} ${maxH - p.height_km})`);
+  a.append(path);
+  const cx = x + p.width_km / 2;
+  const t1 = document.createElementNS(NS, 'text');
+  t1.setAttribute('x', cx); t1.setAttribute('y', maxH + 18); t1.setAttribute('text-anchor', 'middle');
+  t1.textContent = p.name.replace(' County', '');
+  const t2 = document.createElementNS(NS, 'text');
+  t2.setAttribute('x', cx); t2.setAttribute('y', maxH + 36); t2.setAttribute('text-anchor', 'middle');
+  t2.setAttribute('class', 'sub'); t2.textContent = p.state;
+  a.append(t1, t2);
+  svg.append(a);
+  x += p.width_km + gap;
+}
+// text must stay legible whatever the svg scale
+const fixText = () => {
+  const k = pxPerKm();
+  if (!k) return;
+  svg.querySelectorAll('text').forEach(t => t.style.fontSize = `${13 / k}px`);
+  svg.querySelectorAll('text').forEach((t, i) => t.setAttribute('y', maxH + (i % 2 ? 36 : 18) / k));
+  const bar = 20; // km
+  document.getElementById('scalebar').style.width = `${bar * k}px`;
+  document.getElementById('scalelabel').textContent = `${bar} km`;
+  svg.setAttribute('viewBox', `0 0 ${totalW} ${maxH + labelH / k}`);
+};
+fixText(); addEventListener('resize', fixText);
+
+// pilot table
+const hosp = h => h.split(';').map(x => x.split(' [')[0].trim()).join(', ').replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase());
+const valCell = v => !v ? '<span class="dim">—</span>'
+  : `<span class="tag ${v.fail ? 'fail' : v.flag ? 'flag' : 'clean'}">${v.fail ? `${v.fail} failed` : v.flag ? `${v.flag} flagged` : 'No flags'}</span> <span class="dim">${v.pass} of ${v.pass + v.flag + v.fail} passed</span>`;
+document.getElementById('pilotrows').innerHTML = pilots.map(p => `
+  <tr>
+    <td class="thumb"><a href="${viewer(p)}" tabindex="-1" aria-hidden="true"><img src="/img/${p.fips}.jpg" alt="" loading="lazy"></a></td>
+    <td class="name"><a href="${viewer(p)}">${esc(p.name)}, ${esc(p.state)}</a><div class="arch">${esc(p.archetype)}</div></td>
+    <td class="n">${fmt(p.pop_2024)}</td>
+    <td class="n">${p.peak_decade === '2020' ? 'At peak' : `${p.pct_of_peak}% <span class="dim">of ${p.peak_decade}</span>`}</td>
+    <td class="n">$${fmt(p.median_income)}</td>
+    <td class="n">${p.poverty_rate}%</td>
+    <td>${p.fips === '31173' ? esc(hosp(p.hospitals)) : `<a href="/evidence?c=${p.fips}&v=hospital">${esc(hosp(p.hospitals))}</a>`}</td>
+    <td class="val">${valCell(valBy[p.fips])}</td>
+    <td class="open"><a href="${viewer(p)}">3D</a><a href="/national?q=${p.fips}">Data</a><a href="/validation?q=${p.fips}">Checks</a>${p.fips === '31173' ? '' : `<a href="/evidence?c=${p.fips}">Evidence</a>`}</td>
+  </tr>`).join('');
 if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 </script>
 </body>

@@ -2,9 +2,12 @@
 // when the reader prefers less motion, is saving data, or is on a slow connection.
 const $ = id => document.getElementById(id), hero = $('hero'), v = $('reel'), btn = $('reelbtn');
 
-// seconds into the loop, then what the picture shows (cuts are set in tools/media/hero/reel.js)
-const CUES = [[0, 'McDowell County, West Virginia', 'Forested ridges around Welch'], [5.65, 'Teton County, Idaho', 'The valley around Driggs'],
-  [11.45, 'Wilcox County, Alabama', 'The Alabama River'], [17.45, 'United States', 'County blocks, colored by land cover'], [23.65, 'McDowell County, West Virginia', 'Forested ridges around Welch']];
+// seconds into the loop, then what the picture shows (cuts are set in tools/media/opening/build.sh)
+const LAND = 10;   // people before this second, county maps after it
+const CUES = [[0, 'Forest crew', 'Clears timber after a wildfire'], [1.8, 'Rancher', 'Brings the herd in on horseback'], [3.4, 'Farmer', 'Runs irrigation from a phone'],
+  [5, 'Pipeline crew', 'Trenches a water line for livestock'], [6.6, 'Ranch hands', 'Move cattle at the end of the season'], [8.2, 'Family farm', 'Two generations walk their orchard'],
+  [LAND, 'McDowell County, West Virginia', 'Forested ridges around Welch'], [13.75, 'Teton County, Idaho', 'The valley around Driggs'],
+  [17.25, 'Wilcox County, Alabama', 'The Alabama River'], [20.75, 'United States', 'County blocks, colored by land cover']];
 
 export function pickReel({ width, dpr = 1, av1 = false, net = {} }) {
   const px = width * Math.min(dpr, 3), down = net.downlink ?? 10;   // downlink in Mbps, capped at 10 by browsers
@@ -17,7 +20,8 @@ if (hero) {
   const net = navigator.connection || {}, reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const av1 = v.canPlayType('video/mp4; codecs="av01.0.13M.10"') === 'probably';
   let wanted = !holdBack({ reduce: reduce.matches, net });
-  const cue = () => { const c = CUES.findLast(q => v.currentTime >= q[0]) || CUES[0]; if ($('place').textContent !== c[1]) { $('place').textContent = c[1]; $('shows').textContent = c[2]; } };
+  let past = false;   // the hero has scrolled up behind the header
+  const cue = () => { document.documentElement.classList.toggle('land', past || v.currentTime >= LAND); const c = CUES.findLast(q => v.currentTime >= q[0]) || CUES[0]; if ($('place').textContent !== c[1]) { $('place').textContent = c[1]; $('shows').textContent = c[2]; } };
   const show = () => { hero.classList.toggle('play', wanted); btn.setAttribute('aria-label', `${wanted ? 'Pause' : 'Play'} the background video`); };
   const start = () => {
     if (!v.getAttribute('src')) v.src = pickReel({ width: innerWidth, dpr: devicePixelRatio, av1, net });
@@ -31,8 +35,7 @@ if (hero) {
   reduce.addEventListener('change', () => { if (reduce.matches) { wanted = false; show(); v.pause(); } });
   // plays only while on screen
   new IntersectionObserver(([e]) => { if (!wanted) return; e.isIntersecting ? start() : v.pause(); }, { threshold: .05 }).observe(hero);
-  // the header's small wordmark steps in once the big one has scrolled away
-  new IntersectionObserver(([e]) => document.documentElement.classList.toggle('top', e.isIntersecting), { rootMargin: '-56px 0px 0px' }).observe($('word'));
+  // over pale maps and the footer the header turns from dark glass to paper
+  new IntersectionObserver(([e]) => { past = !e.isIntersecting; cue(); }, { rootMargin: '-74px 0px 0px' }).observe(hero);
   cue(); show(); $('cue').hidden = false;
-  $('find').addEventListener('click', e => { const box = document.querySelector('.jump input'); if (box) { e.preventDefault(); box.focus(); } });
 }

@@ -1,4 +1,6 @@
-# The homepage reel (D-229, look changed by D-230)
+# The county reel (D-229, look changed by D-230)
+
+Since D-232 the homepage film is `tools/media/opening/build.sh`, which takes its last 14 seconds from this reel. Run `encode.sh` with another output folder, or it overwrites the film.
 
 Draws `site/media/hero-*.mp4` from the pilot counties in `worlds/`, one frame at a time: 3840 by 2160 for wide screens, and a separate 1080 by 2160 cut, with its own camera, for phones.
 
