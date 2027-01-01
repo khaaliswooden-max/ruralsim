@@ -1207,3 +1207,11 @@ Approved by Khaalis on 2027-01-01. No new rural site with a public water record 
 - **Gate.** The engine refuses ordinary runs on all ten candidate counties.
 
 *Invalidated by:* any engine output for these sites dated before the merge; a source showing a scored site is cooled another way.
+
+## D-234 (2027-01-01, rollout step 3) — Back-test v4 result: the water interval holds at metro Meta campuses
+Run once after PR #183 merged. 6 of 6 sites and 27 of 28 site-years; the one-line rule got 22. The miss: Stanton Springs 2023, engine too high. Full table: `validation/backtest/v4/RESULTS.md`.
+- **Grade.** PLAUSIBLE for annual withdrawal at large Meta campuses cooled by outside air and evaporation, given actual electricity use. Nothing else changes: water on public and rural runs stays SPECULATIVE, and v2's rural misses stand.
+- **Weight.** Intervals are 5 to 10 times wide, and the lead over the one-line rule comes from two sites. Public text must not call the water forecast validated.
+- **v4 is frozen.** Narrowing the interval needs new sites.
+
+*Invalidated by:* a source showing a scored site used another cooling design in the scored years.

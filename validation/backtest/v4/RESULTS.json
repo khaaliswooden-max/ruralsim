@@ -1,0 +1,552 @@
+{
+ "backtest": "v4",
+ "decision": "D-233",
+ "registration_commit": "1c476d65081d802055b27138a0afc8b5022e55f5",
+ "run_utc": "2027-01-01T19:31:35+00:00",
+ "data_host": "https://data.ruralsim.io",
+ "frozen": {
+  "tools/engines/ai_infra/physics_exact.py": "dde4e896c53841ae3bed2aeee29c5a07df22a7ffcddebb111952319254bf9692",
+  "tools/engines/ai_infra/cooling_water.py": "c6871e842099fc61ffb9d8ad86d46f58da1faf2674c46dfc71a08ad55b6f633e",
+  "tools/engines/ai_infra/power_flow.py": "25c4fbb9c1712093ed936a9ea9f7849c929056cbe36f2397890b0eb3052affa8",
+  "tools/engines/ai_infra/params/assumed.yaml": "d0e5a64afaa127f7c6a2a6dc857c6adc6490eb040c5e830e81118bdb7608d3b6"
+ },
+ "simple_rule_m3_per_mwh": 0.3079347405736384,
+ "summary": {
+  "verdict": "PASS",
+  "conditions": {
+   "at_most_one_site_misses": true,
+   "two_explicit_sites_pass": true,
+   "beats_simple_rule": true
+  },
+  "sites_passed": 6,
+  "sites_scored": 6,
+  "explicit_sites_passed": 3,
+  "site_years": 28,
+  "engine_site_years_right": 27,
+  "simple_rule_site_years_right": 22,
+  "grade": "PLAUSIBLE, for the \u00a76 statement only"
+ },
+ "sites": [
+  {
+   "id": "V4-01",
+   "fips5": "48439",
+   "county": "Tarrant County, TX",
+   "site": "Meta Fort Worth",
+   "cooling": "adiabatic_hybrid",
+   "cooling_wording": "explicit",
+   "years": [
+    {
+     "year": 2020,
+     "m3": 300000,
+     "mwh": 941000,
+     "low_m3": 115486.3945879059,
+     "high_m3": 554109.985824932,
+     "verdict": "PASS",
+     "observed_over_high": 0.5414087594060853,
+     "observed_over_low": 2.5977085965017817,
+     "rule_m3": [
+      132286.56345676963,
+      634718.1073876552
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2021,
+     "m3": 254000,
+     "mwh": 1014447,
+     "low_m3": 124500.34700373796,
+     "high_m3": 597359.4184804935,
+     "verdict": "PASS",
+     "observed_over_high": 0.42520464588321255,
+     "observed_over_low": 2.040154956294009,
+     "rule_m3": [
+      142611.8038671941,
+      684259.1709724594
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2022,
+     "m3": 346000,
+     "mwh": 959419,
+     "low_m3": 117746.90883011062,
+     "high_m3": 564956.0557812649,
+     "verdict": "PASS",
+     "observed_over_high": 0.6124370142763129,
+     "observed_over_low": 2.9385060163169205,
+     "rule_m3": [
+      134875.92181204088,
+      647141.9892367233
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2023,
+     "m3": 404000,
+     "mwh": 1029570,
+     "low_m3": 126356.35204662092,
+     "high_m3": 606264.6313557652,
+     "verdict": "PASS",
+     "observed_over_high": 0.6663756701369022,
+     "observed_over_low": 3.1973066130536805,
+     "rule_m3": [
+      144737.80779828515,
+      694459.8531595197
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2024,
+     "m3": 311000,
+     "mwh": 1109004,
+     "low_m3": 136105.07284119664,
+     "high_m3": 653039.5225502581,
+     "verdict": "PASS",
+     "observed_over_high": 0.47623457579639117,
+     "observed_over_low": 2.2849993281504326,
+     "rule_m3": [
+      155904.70565335956,
+      748039.2348197014
+     ],
+     "rule_right": true
+    }
+   ],
+   "years_passed": 5,
+   "years_scored": 5,
+   "verdict": "PASS"
+  },
+  {
+   "id": "V4-02",
+   "fips5": "31153",
+   "county": "Sarpy County, NE",
+   "site": "Meta Papillion",
+   "cooling": "adiabatic_hybrid",
+   "cooling_wording": "explicit",
+   "years": [
+    {
+     "year": 2020,
+     "m3": 108000,
+     "mwh": 519000,
+     "low_m3": 27791.65624776379,
+     "high_m3": 197431.34177512376,
+     "verdict": "PASS",
+     "observed_over_high": 0.5470256091508159,
+     "observed_over_low": 3.8860584283705673,
+     "rule_m3": [
+      59961.87599162015,
+      425967.9065846138
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2021,
+     "m3": 106000,
+     "mwh": 736810,
+     "low_m3": 39455.04863182049,
+     "high_m3": 280287.83609504614,
+     "verdict": "PASS",
+     "observed_over_high": 0.37818266206905676,
+     "observed_over_low": 2.68660168155289,
+     "rule_m3": [
+      85126.22321654265,
+      604734.9002901914
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2022,
+     "m3": 101000,
+     "mwh": 1007635,
+     "low_m3": 53957.31318538624,
+     "high_m3": 383311.61863116914,
+     "verdict": "PASS",
+     "observed_over_high": 0.263493186981072,
+     "observed_over_low": 1.8718500614177127,
+     "rule_m3": [
+      116415.57787055138,
+      827013.8180180873
+     ],
+     "rule_right": false
+    },
+    {
+     "year": 2023,
+     "m3": 123000,
+     "mwh": 1148091,
+     "low_m3": 61478.51717370206,
+     "high_m3": 436742.0936607776,
+     "verdict": "PASS",
+     "observed_over_high": 0.2816307422282393,
+     "observed_over_low": 2.0006988726236594,
+     "rule_m3": [
+      132642.94830268816,
+      942292.7164520923
+     ],
+     "rule_right": false
+    },
+    {
+     "year": 2024,
+     "m3": 142000,
+     "mwh": 1258239,
+     "low_m3": 67376.77411470147,
+     "high_m3": 478643.1869822541,
+     "verdict": "PASS",
+     "observed_over_high": 0.29667193404606995,
+     "observed_over_low": 2.107551183116318,
+     "rule_m3": [
+      145368.730030482,
+      1032696.4023374139
+     ],
+     "rule_right": false
+    }
+   ],
+   "years_passed": 5,
+   "years_scored": 5,
+   "verdict": "PASS"
+  },
+  {
+   "id": "V4-03",
+   "fips5": "49049",
+   "county": "Utah County, UT",
+   "site": "Meta Eagle Mountain",
+   "cooling": "adiabatic_hybrid",
+   "cooling_wording": "explicit",
+   "years": [
+    {
+     "year": 2021,
+     "m3": 58000,
+     "mwh": 229946,
+     "low_m3": 7217.860939606811,
+     "high_m3": 69308.28943993605,
+     "verdict": "PASS",
+     "observed_over_high": 0.8368407367817663,
+     "observed_over_low": 8.035621700846942,
+     "rule_m3": [
+      22850.52655994532,
+      219418.3182417905
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2022,
+     "m3": 89000,
+     "mwh": 504049,
+     "low_m3": 15821.782456524028,
+     "high_m3": 151925.9912497296,
+     "verdict": "PASS",
+     "observed_over_high": 0.5858115472401659,
+     "observed_over_low": 5.62515634661007,
+     "rule_m3": [
+      50089.08640295495,
+      480971.9842548087
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2023,
+     "m3": 87000,
+     "mwh": 787740,
+     "low_m3": 24726.6652890934,
+     "high_m3": 237433.6232133424,
+     "verdict": "PASS",
+     "observed_over_high": 0.36641819647349383,
+     "observed_over_low": 3.518468785937525,
+     "rule_m3": [
+      78280.43885230151,
+      751674.6801935587
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2024,
+     "m3": 133000,
+     "mwh": 1115619,
+     "low_m3": 35018.58176955987,
+     "high_m3": 336260.01129261655,
+     "verdict": "PASS",
+     "observed_over_high": 0.3955272572814559,
+     "observed_over_low": 3.797983621244511,
+     "rule_m3": [
+      110862.9051615581,
+      1064542.3046219028
+     ],
+     "rule_right": true
+    }
+   ],
+   "years_passed": 4,
+   "years_scored": 4,
+   "verdict": "PASS"
+  },
+  {
+   "id": "V4-04",
+   "fips5": "19153",
+   "county": "Polk County, IA",
+   "site": "Meta Altoona",
+   "cooling": "adiabatic_hybrid",
+   "cooling_wording": "outside_air",
+   "years": [
+    {
+     "year": 2020,
+     "m3": 151000,
+     "mwh": 980000,
+     "low_m3": 40721.28021046317,
+     "high_m3": 354479.21700236294,
+     "verdict": "PASS",
+     "observed_over_high": 0.4259770185595773,
+     "observed_over_low": 3.7081348921147415,
+     "rule_m3": [
+      102282.20600560255,
+      890367.7907656818
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2021,
+     "m3": 140000,
+     "mwh": 950705,
+     "low_m3": 39504.00479845754,
+     "high_m3": 343882.82040839945,
+     "verdict": "PASS",
+     "observed_over_high": 0.40711542331115663,
+     "observed_over_low": 3.54394448649587,
+     "rule_m3": [
+      99224.69863322079,
+      863752.1535917219
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2022,
+     "m3": 199000,
+     "mwh": 1043606,
+     "low_m3": 43364.25750542922,
+     "high_m3": 377486.36503976333,
+     "verdict": "PASS",
+     "observed_over_high": 0.527171358835803,
+     "observed_over_low": 4.589032799076178,
+     "rule_m3": [
+      108920.73865375799,
+      948156.2945406226
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2023,
+     "m3": 173000,
+     "mwh": 1243306,
+     "low_m3": 51662.257156479725,
+     "high_m3": 449720.5483411632,
+     "verdict": "PASS",
+     "observed_over_high": 0.38468333421305045,
+     "observed_over_low": 3.3486728904623853,
+     "rule_m3": [
+      129763.34736734864,
+      1129591.4453731803
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2024,
+     "m3": 242000,
+     "mwh": 1585392,
+     "low_m3": 65876.72640349656,
+     "high_m3": 573457.6681651126,
+     "verdict": "PASS",
+     "observed_over_high": 0.42200150670985925,
+     "observed_over_low": 3.673528015307623,
+     "rule_m3": [
+      165466.7256567696,
+      1440389.7678954958
+     ],
+     "rule_right": true
+    }
+   ],
+   "years_passed": 5,
+   "years_scored": 5,
+   "verdict": "PASS"
+  },
+  {
+   "id": "V4-05",
+   "fips5": "35061",
+   "county": "Valencia County, NM",
+   "site": "Meta Los Lunas",
+   "cooling": "adiabatic_hybrid",
+   "cooling_wording": "outside_air",
+   "years": [
+    {
+     "year": 2020,
+     "m3": 140000,
+     "mwh": 571000,
+     "low_m3": 41502.798430209696,
+     "high_m3": 252620.73933874868,
+     "verdict": "PASS",
+     "observed_over_high": 0.55419044519646,
+     "observed_over_low": 3.3732665096167262,
+     "rule_m3": [
+      71268.72441561171,
+      433801.05762931774
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2021,
+     "m3": 153000,
+     "mwh": 717932,
+     "low_m3": 52182.46424272732,
+     "high_m3": 317626.1166986804,
+     "verdict": "PASS",
+     "observed_over_high": 0.48169842451949624,
+     "observed_over_low": 2.9320194479187256,
+     "rule_m3": [
+      89607.87715787905,
+      545428.4779438379
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2022,
+     "m3": 161000,
+     "mwh": 929488,
+     "low_m3": 67559.28740332532,
+     "high_m3": 411222.32183274056,
+     "verdict": "PASS",
+     "observed_over_high": 0.39151571170177063,
+     "observed_over_low": 2.3830920394236643,
+     "rule_m3": [
+      116013.00196080227,
+      706152.149656321
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2023,
+     "m3": 283000,
+     "mwh": 1110100,
+     "low_m3": 80686.96416353027,
+     "high_m3": 491128.3410506917,
+     "verdict": "PASS",
+     "observed_over_high": 0.576224127881861,
+     "observed_over_low": 3.507381928838429,
+     "rule_m3": [
+      138555.88611868746,
+      843366.9948761922
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2024,
+     "m3": 252000,
+     "mwh": 1143067,
+     "low_m3": 83083.15112648775,
+     "high_m3": 505713.5387981183,
+     "verdict": "PASS",
+     "observed_over_high": 0.4983058207199765,
+     "observed_over_low": 3.033105949681052,
+     "rule_m3": [
+      142670.6252391944,
+      868412.7382507382
+     ],
+     "rule_right": true
+    }
+   ],
+   "years_passed": 5,
+   "years_scored": 5,
+   "verdict": "PASS"
+  },
+  {
+   "id": "V4-06",
+   "fips5": "13217",
+   "county": "Newton County, GA",
+   "site": "Meta Stanton Springs",
+   "cooling": "adiabatic_hybrid",
+   "cooling_wording": "outside_air",
+   "years": [
+    {
+     "year": 2021,
+     "m3": 105000,
+     "mwh": 215279,
+     "low_m3": 21054.790344873054,
+     "high_m3": 114910.79365506905,
+     "verdict": "PASS",
+     "observed_over_high": 0.9137522826200422,
+     "observed_over_low": 4.986988627296782,
+     "rule_m3": [
+      28376.27627415325,
+      154869.28980190307
+     ],
+     "rule_right": true
+    },
+    {
+     "year": 2022,
+     "m3": 77000,
+     "mwh": 636266,
+     "low_m3": 62228.30482105082,
+     "high_m3": 339623.6095287332,
+     "verdict": "PASS",
+     "observed_over_high": 0.22672157600246448,
+     "observed_over_low": 1.2373790387096026,
+     "rule_m3": [
+      83867.2596948629,
+      457722.5997198873
+     ],
+     "rule_right": false
+    },
+    {
+     "year": 2023,
+     "m3": 61000,
+     "mwh": 968565,
+     "low_m3": 94727.92520581184,
+     "high_m3": 516996.8870931301,
+     "verdict": "MISS, engine too high",
+     "observed_over_high": 0.11798910500792177,
+     "observed_over_low": 0.6439494992365511,
+     "rule_m3": [
+      127668.1331178389,
+      696774.7605524934
+     ],
+     "rule_right": false
+    },
+    {
+     "year": 2024,
+     "m3": 146000,
+     "mwh": 1184380,
+     "low_m3": 115835.13760590095,
+     "high_m3": 632193.7847592691,
+     "verdict": "PASS",
+     "observed_over_high": 0.2309418465029593,
+     "observed_over_low": 1.2604120219266037,
+     "rule_m3": [
+      156115.06042661675,
+      852029.6427221324
+     ],
+     "rule_right": false
+    }
+   ],
+   "years_passed": 3,
+   "years_scored": 4,
+   "verdict": "PASS"
+  }
+ ],
+ "not_scored": [
+  {
+   "fips5": "17037",
+   "county": "DeKalb County, IL",
+   "reason": "no source found that names the cooling design"
+  },
+  {
+   "fips5": "47165",
+   "county": "Sumner County, TN",
+   "reason": "no source found that names the cooling design"
+  },
+  {
+   "fips5": "51087",
+   "county": "Henrico County, VA",
+   "reason": "no source found that names the cooling design"
+  },
+  {
+   "fips5": "01089",
+   "county": "Madison County, AL",
+   "reason": "no source found that names the cooling design"
+  }
+ ],
+ "label": "Simulated, screening-grade results with assumed parameters. Decision support, not a finding."
+}
