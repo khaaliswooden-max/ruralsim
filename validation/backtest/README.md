@@ -23,4 +23,4 @@ No runs yet. Every RuralSim result is SPECULATIVE unless it passes this pre-regi
 
 v1 is frozen after run 1 (D-206). **Back-test v2** (held-out sites, fixed rules) is in `v2/` (D-207).
 
-**Back-test v4** (cooling water at metro Meta campuses, D-233) is in `v4/`. It cannot upgrade rural water.
+**Back-test v4** (cooling water at metro Meta campuses, D-233) is in `v4/`. It passed on 2027-01-01 (`v4/RESULTS.md`). It cannot upgrade rural water.
