@@ -29,7 +29,7 @@
   .bar .mark { width: auto; display: flex; align-items: center; min-height: 44px; color: inherit; }
   .bar .mark svg { display: block; height: 24px; width: auto; }
   .bar details { position: static; }
-  .bar summary { display: grid; place-items: center; height: 46px; padding: 0; color: var(--ink); background: #fff; border: 1px solid var(--ink); font: 500 17px/1 var(--sans); }
+  .bar summary { display: grid; place-items: center; height: 46px; padding: 0; color: var(--ink); background: var(--card); border: 1px solid var(--ink); font: 500 17px/1 var(--sans); }
   .bar summary::after { display: none; }
   .bar summary:hover, .bar details[open] summary { color: #fff; background: var(--ink); }
   .bar .start summary { padding: 0 44px; }
@@ -64,7 +64,7 @@
   .hero .cue b { display: block; font-weight: 600; }
   .hero .cue span { color: #dedbd1; }
   .hero .cue button { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border: 1px solid #fff; background: rgba(10,12,14,.35); color: #fff; cursor: pointer; }
-  .hero .cue button:hover { background: #fff; color: var(--ink); }
+  .hero .cue button:hover { background: var(--card); color: var(--ink); }
   .hero .cue svg { width: 14px; height: 14px; fill: currentColor; }
   .hero :focus-visible, .bar .mark:focus-visible { outline-color: currentColor; }
   .hero .cue .pause, .hero.play .cue .go { display: none; }
