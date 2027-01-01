@@ -68,6 +68,25 @@ def test_not_modelled_core_cannot_be_shortened_and_validation_refuses_records_wi
     assert "## Not modelled" in not_modelled.markdown(b)
 
 
+def test_not_modelled_core_topics_are_printed_in_full(monkeypatch, tmp_path):
+    """Unquoted commas once cut 7 of the 14 topics short ("noise (cooling plant")."""
+    text = not_modelled.SPEC.read_text()
+    topics = {e["topic"] for e in not_modelled.core()}
+    assert "noise (cooling plant, backup generators, substation)" in topics
+    assert "ecology, cultural and archaeological resources" in topics
+    assert all(t.count("(") == t.count(")") for t in topics)
+    bad = tmp_path / "spec.yaml"
+    bad.write_text(text.replace('"noise (cooling plant, backup generators, substation)"',
+                                "noise (cooling plant, backup generators, substation)"))
+    monkeypatch.setattr(not_modelled, "SPEC", bad)
+    not_modelled.core.cache_clear()
+    try:
+        with pytest.raises(not_modelled.Invalid):
+            not_modelled.core()
+    finally:
+        not_modelled.core.cache_clear()
+
+
 def test_fiscal_facts_ks_and_null_elsewhere(monkeypatch):
     monkeypatch.setattr(fiscal.data, "fiscal_table", lambda st, t: None)
     f, ent = fiscal.build("20019", "KS")

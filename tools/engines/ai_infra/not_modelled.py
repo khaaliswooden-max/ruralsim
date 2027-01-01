@@ -17,6 +17,9 @@ SPEC = Path(__file__).resolve().parents[3] / "specs" / "ai_infra_engine.yaml"
 STATUSES = ("not_modelled", "not_observed", "indeterminate_every_run", "blocked_this_run")
 
 
+CORE_KEYS = {"topic", "status", "why", "note", "who_can_answer"}
+
+
 class Invalid(Exception):
     pass
 
@@ -26,6 +29,8 @@ def core() -> tuple:
     spec = yaml.safe_load(SPEC.read_text())
     out = []
     for e in spec["output_schema"]["not_modelled_core"]:
+        if set(e) - CORE_KEYS:   # an unquoted comma in a topic makes YAML cut it short and add stray keys
+            raise Invalid(f"quote this topic in the spec, YAML cut it short: {e['topic']!r}")
         out.append({"topic": e["topic"], "status": e["status"], "why": e.get("why") or e.get("note"),
                     "who_can_answer": e.get("who_can_answer"), "applies_to": "all options"})
     if not out:

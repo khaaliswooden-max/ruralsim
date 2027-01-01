@@ -1191,3 +1191,10 @@ Asked for by Khaalis on 2027-01-01. The page should show who rural America is be
 - **Rebuild.** `tools/media/opening/build.sh`.
 
 *Invalidated by:* anyone in the footage asking to be removed; an agency objecting to the use; evidence that visitors cannot find the county search or the results from the new header.
+
+## D-142 (2027-01-01, rollout step 2) — "Not modelled" topics print in full again
+D-111 says the core list is printed in full on every output. Seven of its 14 topics were not: their names held unquoted commas, so YAML cut them short. "Noise (cooling plant, backup generators, substation)" printed as "noise (cooling plant", and "jobs, construction workforce, traffic and housing demand" printed as "jobs".
+- **Fix.** Every topic is quoted in `specs/ai_infra_engine.yaml`, and the engine now refuses a spec whose entry has stray keys, which is what a cut topic leaves behind. A test covers both.
+- **Unchanged.** No topic, status, parameter or result. Records already in `experiments/ledger` keep the short names, because ledger records are never rewritten.
+
+*Invalidated by:* a topic that prints differently from the spec text.
