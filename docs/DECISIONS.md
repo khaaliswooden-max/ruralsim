@@ -1198,3 +1198,12 @@ D-111 says the core list is printed in full on every output. Seven of its 14 top
 - **Unchanged.** No topic, status, parameter or result. Records already in `experiments/ledger` keep the short names, because ledger records are never rewritten.
 
 *Invalidated by:* a topic that prints differently from the spec text.
+
+## D-233 (2027-01-01, rollout step 3) — Back-test v4: cooling water at metro Meta campuses, registered
+Approved by Khaalis on 2027-01-01. No new rural site with a public water record was found, so v4 tests the deterministic water interval (D-126) at six Meta campuses in metro counties, 28 site-years. Rules, limits and sources: `validation/backtest/v4/PREREGISTRATION.md`.
+- **It can fail on width.** The heat is fixed to reported electricity, and the engine must beat a one-line rule that uses no weather and no physics.
+- **It cannot upgrade rural water.** A pass covers one owner and one cooling design, given actual electricity use. Water on every public or rural run stays SPECULATIVE.
+- **It runs once,** after this entry is merged. The scorer was merged with the rules. The author had seen the water figures; no engine output had been computed.
+- **Gate.** The engine refuses ordinary runs on all ten candidate counties.
+
+*Invalidated by:* any engine output for these sites dated before the merge; a source showing a scored site is cooled another way.

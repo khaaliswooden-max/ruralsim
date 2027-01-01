@@ -1,0 +1,97 @@
+# Back-test v4 sites (D-233). Water only. Rules and source keys: PREREGISTRATION.md.
+# m3 = reported megaliters x 1,000. mwh = reported whole-site electricity. Both from [M1].
+frozen:
+  tools/engines/ai_infra/physics_exact.py: dde4e896c53841ae3bed2aeee29c5a07df22a7ffcddebb111952319254bf9692
+  tools/engines/ai_infra/cooling_water.py: c6871e842099fc61ffb9d8ad86d46f58da1faf2674c46dfc71a08ad55b6f633e
+  tools/engines/ai_infra/power_flow.py: 25c4fbb9c1712093ed936a9ea9f7849c929056cbe36f2397890b0eb3052affa8
+  tools/engines/ai_infra/params/assumed.yaml: d0e5a64afaa127f7c6a2a6dc857c6adc6490eb040c5e830e81118bdb7608d3b6
+
+scored_sites:
+  - id: V4-01
+    fips5: "48439"
+    county: Tarrant County, TX
+    site: Meta Fort Worth
+    rucc_2023: 1
+    cooling: adiabatic_hybrid
+    cooling_wording: explicit
+    cooling_source: [C1]
+    years:
+      - {year: 2020, m3: 300000, mwh: 941000}
+      - {year: 2021, m3: 254000, mwh: 1014447}
+      - {year: 2022, m3: 346000, mwh: 959419}
+      - {year: 2023, m3: 404000, mwh: 1029570}
+      - {year: 2024, m3: 311000, mwh: 1109004}
+  - id: V4-02
+    fips5: "31153"
+    county: Sarpy County, NE
+    site: Meta Papillion
+    rucc_2023: 2
+    cooling: adiabatic_hybrid
+    cooling_wording: explicit
+    cooling_source: [C2]
+    years:
+      - {year: 2020, m3: 108000, mwh: 519000}
+      - {year: 2021, m3: 106000, mwh: 736810}
+      - {year: 2022, m3: 101000, mwh: 1007635}
+      - {year: 2023, m3: 123000, mwh: 1148091}
+      - {year: 2024, m3: 142000, mwh: 1258239}
+  - id: V4-03
+    fips5: "49049"
+    county: Utah County, UT
+    site: Meta Eagle Mountain
+    rucc_2023: 2
+    cooling: adiabatic_hybrid
+    cooling_wording: explicit
+    cooling_source: [C3]
+    years:
+      - {year: 2021, m3: 58000, mwh: 229946}
+      - {year: 2022, m3: 89000, mwh: 504049}
+      - {year: 2023, m3: 87000, mwh: 787740}
+      - {year: 2024, m3: 133000, mwh: 1115619}
+  - id: V4-04
+    fips5: "19153"
+    county: Polk County, IA
+    site: Meta Altoona
+    rucc_2023: 2
+    cooling: adiabatic_hybrid
+    cooling_wording: outside_air
+    cooling_source: [C4, C5]
+    years:
+      - {year: 2020, m3: 151000, mwh: 980000}
+      - {year: 2021, m3: 140000, mwh: 950705}
+      - {year: 2022, m3: 199000, mwh: 1043606}
+      - {year: 2023, m3: 173000, mwh: 1243306}
+      - {year: 2024, m3: 242000, mwh: 1585392}
+  - id: V4-05
+    fips5: "35061"
+    county: Valencia County, NM
+    site: Meta Los Lunas
+    rucc_2023: 2
+    cooling: adiabatic_hybrid
+    cooling_wording: outside_air
+    cooling_source: [C6]
+    years:
+      - {year: 2020, m3: 140000, mwh: 571000}
+      - {year: 2021, m3: 153000, mwh: 717932}
+      - {year: 2022, m3: 161000, mwh: 929488}
+      - {year: 2023, m3: 283000, mwh: 1110100}
+      - {year: 2024, m3: 252000, mwh: 1143067}
+  - id: V4-06
+    fips5: "13217"
+    county: Newton County, GA
+    site: Meta Stanton Springs
+    rucc_2023: 1
+    cooling: adiabatic_hybrid
+    cooling_wording: outside_air
+    cooling_source: [C7]
+    years:
+      - {year: 2021, m3: 105000, mwh: 215279}
+      - {year: 2022, m3: 77000, mwh: 636266}
+      - {year: 2023, m3: 61000, mwh: 968565}
+      - {year: 2024, m3: 146000, mwh: 1184380}
+
+not_selected:
+  - {fips5: "17037", county: "DeKalb County, IL", reason: "no source found that names the cooling design"}
+  - {fips5: "47165", county: "Sumner County, TN", reason: "no source found that names the cooling design"}
+  - {fips5: "51087", county: "Henrico County, VA", reason: "no source found that names the cooling design"}
+  - {fips5: "01089", county: "Madison County, AL", reason: "no source found that names the cooling design"}

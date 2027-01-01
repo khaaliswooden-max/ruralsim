@@ -22,3 +22,5 @@ Rebuild the observed values (EIA zips from https://www.eia.gov/electricity/data/
 No runs yet. Every RuralSim result is SPECULATIVE unless it passes this pre-registered method, and public screening runs stay SPECULATIVE.
 
 v1 is frozen after run 1 (D-206). **Back-test v2** (held-out sites, fixed rules) is in `v2/` (D-207).
+
+**Back-test v4** (cooling water at metro Meta campuses, D-233) is in `v4/`. It cannot upgrade rural water.
