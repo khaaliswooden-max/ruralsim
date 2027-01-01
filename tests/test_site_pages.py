@@ -141,7 +141,7 @@ def test_the_film_calls_nobody_a_customer():
     for f in ("index.html", "hero.js"):
         text = (ROOT / "site" / f).read_text().lower()
         assert not any(w in text for w in ("customer", "client", "idaho farm", "national forest")), f
-    assert "Neither agency endorses RuralSim" in (ROOT / "site/index.html").read_text()
+    assert "No agency or hospital shown endorses RuralSim" in (ROOT / "site/index.html").read_text()
 
 
 @pytest.mark.skipif(NODE is None, reason="node not installed")

@@ -9,4 +9,4 @@ Draws `site/media/hero-*.mp4` from the pilot counties in `worlds/`, one frame at
 3. Copy `site/vendor/three-r160/three.module.js` here, then `bash all.sh wide` and `bash all.sh tall`: twelve 60-frame parts each in `out/`, two at a time (about 9 GB of memory).
 4. `bash encode.sh`: joins the parts and writes every size and both stills.
 
-`node fr.js` draws single test frames. `reel.js` holds the look, camera paths and cut times. If a cut moves, change `CUES` in `site/hero.js` too.
+`node fr.js` draws single test frames. `reel.js` holds the look, camera paths and cut times. If a cut moves, change the start times in `tools/media/opening/build.sh` too.

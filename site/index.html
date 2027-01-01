@@ -57,24 +57,23 @@
   .hero video { opacity: 0; }
   .hero.on video { opacity: 1; }
   .hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(10,12,14,.84), rgba(10,12,14,.52) 26%, rgba(10,12,14,0) 58%); }
-  .hero .say { position: absolute; z-index: 1; left: 40px; bottom: 40px; max-width: calc(100% - 420px); }
+  .hero .say { position: absolute; z-index: 1; left: 40px; bottom: 40px; max-width: calc(100% - 130px); }
   .hero h1 { font-size: clamp(44px, 5.3vw, 84px); font-weight: 600; letter-spacing: -.03em; line-height: 1.02; text-wrap: balance; }
   .hero .say p { margin: 14px 0 0; font-size: 20px; line-height: 1.4; color: #f1efe8; text-wrap: balance; }
-  .hero .cue { position: absolute; z-index: 1; right: 40px; bottom: 40px; display: flex; align-items: center; gap: 16px; text-align: right; font: 15px/1.35 var(--sans); }
-  .hero .cue b { display: block; font-weight: 600; }
-  .hero .cue span { color: #dedbd1; }
-  .hero .cue button { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border: 1px solid #fff; background: rgba(10,12,14,.35); color: #fff; cursor: pointer; }
-  .hero .cue button:hover { background: var(--card); color: var(--ink); }
-  .hero .cue svg { width: 14px; height: 14px; fill: currentColor; }
+  /* a 14px mark in a 44px tap area */
+  .hero .hold { position: absolute; z-index: 1; right: 25px; bottom: 25px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: #fff; opacity: .7; cursor: pointer; }
+  .hero .hold[hidden] { display: none; }
+  .hero .hold:hover, .hero .hold:focus-visible { opacity: 1; }
+  .hero .hold svg { width: 14px; height: 14px; fill: currentColor; }
   .hero :focus-visible, .bar .mark:focus-visible { outline-color: currentColor; }
-  .hero .cue .pause, .hero.play .cue .go { display: none; }
-  .hero.play .cue .pause { display: block; }
+  .hero .hold .pause, .hero.play .hold .go { display: none; }
+  .hero.play .hold .pause { display: block; }
   .wrap { max-width: none; padding: 0 40px; }   /* the footer starts where the words above it do */
   .foot { margin-top: 0; border-top: 0; padding-top: 48px; }
   @media (max-width: 860px) {
     .wrap { padding: 0 20px; }
-    .hero .say { left: 20px; right: 20px; bottom: 104px; max-width: none; }
-    .hero .cue { left: 20px; right: 20px; bottom: 24px; text-align: left; justify-content: space-between; }
+    .hero .say { left: 20px; right: 64px; bottom: 28px; max-width: none; }
+    .hero .hold { right: 5px; bottom: 13px; }
     .hero::after { background: linear-gradient(0deg, rgba(10,12,14,.9), rgba(10,12,14,.72) 34%, rgba(10,12,14,0) 62%); }
   }
   @media (max-width: 720px) {
@@ -114,10 +113,7 @@
       <h1>Test before you build.</h1>
       <p>Every U.S. county, rebuilt in 3D from public records.</p>
     </div>
-    <div class="cue" id="cue" hidden>
-      <div><b id="place"></b><span id="shows"></span></div>
-      <button type="button" id="reelbtn" aria-label="Play the background video"><svg viewBox="0 0 14 14" aria-hidden="true"><path class="go" d="M3 1l10 6-10 6z"/><path class="pause" d="M2 1h3.5v12H2zM8.500 1H12v12H8.500z"/></svg></button>
-    </div>
+    <button type="button" id="reelbtn" class="hold" hidden aria-label="Play the background video"><svg viewBox="0 0 14 14" aria-hidden="true"><path class="go" d="M3 1l10 6-10 6z"/><path class="pause" d="M2 1h3.5v12H2zM8.500 1H12v12H8.500z"/></svg></button>
   </section>
 </main>
 
@@ -126,7 +122,7 @@
     <p class="disclose">RuralSim is a free, open-source county simulation. Simulated, screening-grade results with assumed parameters. Decision support, not a finding.</p>
     <p>Data: U.S. Census Bureau, USDA ERS, CMS, USGS 3DEP and NHD, EPA SDWIS, FHWA National Bridge Inventory, EIA, BTS, USGS PAD-US, and Open-Meteo. Code and full provenance are on <a href="https://github.com/khaaliswooden-max/ruralsim">GitHub</a>.</p>
     <p>Code: <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/LICENSE">Apache 2.0</a>. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Other data keeps its publisher's terms; RuralSim's own results and writing are CC BY 4.0. <a href="https://github.com/khaaliswooden-max/ruralsim/blob/main/DATA_LICENSE.md">Details</a>.</p>
-    <p>Opening film: public footage from the U.S. Forest Service and USDA's Natural Resources Conservation Service, then RuralSim's own county maps. Neither agency endorses RuralSim.</p>
+    <p>Opening film: public footage from the U.S. Forest Service and USDA's Natural Resources Conservation Service, hospital photographs from USDA Rural Development, then RuralSim's own county maps. No agency or hospital shown endorses RuralSim.</p>
     <p><a href="https://github.com/khaaliswooden-max/ruralsim">Source code on GitHub</a> · <a href="/privacy">Privacy and security</a></p>
   </footer>
 </div>
