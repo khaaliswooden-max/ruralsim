@@ -24,8 +24,8 @@ BRIEF_CANDIDATES = {
 }
 
 
-# Each back-test version: its site file and its pre-registration (D-207 adds v2).
-VERSIONS = {"v1": BT, "v2": BT / "v2"}
+# Each back-test version: its site file and its pre-registration (D-207 adds v2, D-233 adds v4).
+VERSIONS = {"v1": BT, "v2": BT / "v2", "v4": BT / "v4"}
 
 
 def backtest_sites() -> dict:
