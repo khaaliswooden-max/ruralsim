@@ -3,9 +3,9 @@
 const $ = id => document.getElementById(id), hero = $('hero'), v = $('reel'), btn = $('reelbtn');
 
 // seconds into the loop, then what the county map shows (cuts are set in tools/media/opening/build.sh). The people and
-// places before the first map carry no caption.
+// places before the first map carry no caption, and neither does the national map at the end.
 const MAPS = [[13.2, 'McDowell County, West Virginia', 'Forested ridges around Welch'], [16.95, 'Teton County, Idaho', 'The valley around Driggs'],
-  [20.45, 'Wilcox County, Alabama', 'The Alabama River'], [23.95, 'United States', 'County blocks, colored by land cover']];
+  [20.45, 'Wilcox County, Alabama', 'The Alabama River'], [23.95]];
 
 export function pickReel({ width, dpr = 1, av1 = false, net = {} }) {
   const px = width * Math.min(dpr, 3), down = net.downlink ?? 10;   // downlink in Mbps, capped at 10 by browsers
@@ -22,8 +22,8 @@ if (hero) {
   const tone = () => {
     const m = MAPS.findLast(q => v.currentTime >= q[0]);
     document.documentElement.classList.toggle('land', past || !!m);
-    $('cue').hidden = !m;
-    if (m && $('place').textContent !== m[1]) { $('place').textContent = m[1]; $('shows').textContent = m[2]; }
+    $('cue').hidden = !m?.[1];
+    if (m?.[1] && $('place').textContent !== m[1]) { $('place').textContent = m[1]; $('shows').textContent = m[2]; }
   };
   const show = () => { hero.classList.toggle('play', wanted); btn.setAttribute('aria-label', `${wanted ? 'Pause' : 'Play'} the background video`); };
   const start = () => {
