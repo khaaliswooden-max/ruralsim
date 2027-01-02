@@ -197,7 +197,7 @@ SHARED_VENDOR = f"/vendor/three-r{THREE_REV}/"
 # D-070: the click-a-name code is one shared module beside three.js, versioned with the viewer
 # (vendor files are cached as immutable, so a change to it ships in a new folder).
 VIEWER_VENDOR = "/vendor/viewer-v10/"    # v15 (D-230): places.js + detail.js for the paper page; v14 viewers use viewer-v9, v9 to v13 viewer-v8
-# Public text names no parent company: there is none (D-422), and no LLC until Texas accepts the filing (Q6, Dec 15 2026). v4 to v9 viewers
+# Viewers name no company: the site's /company page and footers do (D-422, D-423). v4 to v9 viewers
 # went out with the old credit; it is swapped in place, without a version bump, so no back-fill treats them as out of date.
 OLD_CREDIT = "RuralSim · A GRAD company"
 CREDIT = "RuralSim is a free, open-source county simulation."
