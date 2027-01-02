@@ -194,3 +194,14 @@ def test_every_build_step_is_pinned_to_an_exact_version():
     for f in (ROOT / ".github/workflows").glob("*.yml"):
         for use in re.findall(r"uses:\s*(\S+)", f.read_text()):
             assert re.search(r"@[0-9a-f]{40}$", use), (f.name, use)
+
+
+def test_every_page_names_the_company_by_its_exact_legal_name():
+    """D-423: 'RuralSim, LLC' with the comma, in every footer; GRAD stays gone (D-422)."""
+    import re
+    for p in (ROOT / "site").glob("*.html"):
+        html = p.read_text()
+        assert html.split('<footer class="foot">', 1)[1].count("© 2027 RuralSim, LLC") == 1, p.name
+        assert not re.search(r"RuralSim,? LLC", html.replace("RuralSim, LLC", "")), p.name
+        assert not re.search(r"in formation|Get Rural America", html), p.name
+    assert "RuralSim is built by RuralSim, LLC, a Texas company" in (ROOT / "site/company.html").read_text()

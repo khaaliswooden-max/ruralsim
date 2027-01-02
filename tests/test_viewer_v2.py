@@ -137,7 +137,7 @@ def test_v4_draws_north_up_and_builds_its_own_chrome():
     for old in ("#hud", "#scrub", "#note", "#disclose"):
         assert old in block
     assert "Screening-grade" in block and bs.CREDIT in block and "A GRAD company" not in block
-    assert "RuralSim, LLC" not in block                      # public naming rule (Dec 15 2026)
+    assert "RuralSim, LLC" not in block                      # the site names the company, the viewers do not (D-423)
 
 
 def test_old_credit_is_swapped_in_a_current_viewer_and_repack_no_longer_skips_it():
